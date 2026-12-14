@@ -1,4 +1,5 @@
-name = "home-lights-tuya"
+name = "home-lights-app"
+keep_vars = true
 main = "src/index.js"
 compatibility_date = "2025-01-01"
 
