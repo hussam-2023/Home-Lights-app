@@ -492,7 +492,7 @@ function start() {
 }
 /* ---------- Spotify (real connection, login stays on this phone) ---------- */
 const SP_ID = '69099df869024529b203e6988e3bb57e';
-const SP_REDIRECT = location.origin + location.pathname.replace(/index\.html$/, '');
+const SP_REDIRECT = location.origin + location.pathname.replace(/index\.html$/, '').replace(/\/?$/, '/');
 const SP_SCOPES = 'user-read-playback-state user-modify-playback-state user-read-currently-playing';
 const store = {
   get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
