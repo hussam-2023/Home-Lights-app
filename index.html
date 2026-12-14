@@ -33,6 +33,12 @@ button:focus:not(:focus-visible){outline:none}
 .top small{display:block;color:var(--muted);font-size:13px}
 h1{margin:0;font:600 22px/1.1 'Space Grotesk',Inter,sans-serif;letter-spacing:-.02em}
 .btns{display:flex;gap:8px;flex:none}
+.keyform{position:fixed;left:50%;top:25%;transform:translateX(-50%);width:min(340px,90vw);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:10px;z-index:10;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+.keyform[hidden]{display:none}
+.keyform input{height:44px;border-radius:12px;border:1px solid var(--line);background:#0f1217;color:var(--ink);padding:0 12px;font-size:16px}
+.row2{display:flex;gap:8px}
+.real{display:flex;align-items:center;gap:10px}
+.real select{flex:1;height:36px;border-radius:10px;background:#0f1217;color:var(--ink);border:1px solid var(--line);font-size:14px;padding:0 8px}
 .pill{height:40px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--panel);font-weight:500}
 .tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:8px max(4vw,16px)}
 .tab{flex:none;height:36px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--panel);font-size:14px;font-weight:500;display:flex;align-items:center;gap:8px}
@@ -104,7 +110,7 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--accent)}
 <div class="app">
   <header class="top">
     <div><small id="summary">Loading your home…</small><h1>My Home</h1></div>
-    <button class="pill" id="alloff">All off</button>
+    <div class="btns"><button class="pill" id="linkbtn">Connect lights</button><button class="pill" id="alloff">All off</button></div>
   </header>
   <nav class="tabs" id="tabs" aria-label="Rooms"></nav>
   <section class="stage" id="stage" aria-label="3D room view">
@@ -137,7 +143,9 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--accent)}
     <div class="ctl"><input id="bri" type="range" min="1" max="100" value="50" aria-label="Brightness"><strong id="briv">0%</strong>
       <button class="cbtn" id="cbtn" aria-label="White and colour" aria-expanded="false" aria-controls="chips"></button></div>
     <div class="chips" id="chips" hidden></div>
+    <div class="real" id="realrow" hidden><label for="tdev" class="sub">Real bulb</label><select id="tdev"></select></div>
   </section>
+  <form class="keyform" id="keyform" hidden><label for="tkey">Light helper password</label><input id="tkey" type="password" autocomplete="current-password"><div class="row2"><button type="submit" class="pill">Save</button><button type="button" class="pill" id="tcancel">Cancel</button></div><p class="sub" id="tmsg"></p></form>
   </div>
 </div>
 
@@ -256,15 +264,16 @@ function renderUI() {
   document.documentElement.style.setProperty('--accent', l.color);
   $('#chips').innerHTML = WHITES.concat(COLOURS).map((c) => '<button class="chip" data-c="' + c[0] + '" aria-label="' + c[1] + '" aria-pressed="' + (l.color === c[0]) + '" style="background:' + c[0] + '"></button>').join('');
   document.querySelectorAll('.tag').forEach((t) => t.setAttribute('aria-pressed', t.dataset.id === sel));
+  renderLink();
 }
 
 $('#tabs').addEventListener('click', (e) => { const b = e.target.closest('.tab'); if (!b) return; room = b.dataset.room; sel = ids.find((k) => LIGHTS[k].room === room); build(); renderUI(); });
-$('#power').addEventListener('click', () => { LIGHTS[sel].on = !LIGHTS[sel].on; applyLight(sel); renderUI(); });
-$('#bri').addEventListener('input', (e) => { const l = LIGHTS[sel]; l.bri = +e.target.value; l.on = true; $('#briv').textContent = l.bri + '%'; applyLight(sel); $('#power').setAttribute('aria-pressed', true); });
+$('#power').addEventListener('click', () => { LIGHTS[sel].on = !LIGHTS[sel].on; applyLight(sel); sendReal(sel); renderUI(); });
+$('#bri').addEventListener('input', (e) => { const l = LIGHTS[sel]; l.bri = +e.target.value; l.on = true; $('#briv').textContent = l.bri + '%'; applyLight(sel); sendReal(sel); $('#power').setAttribute('aria-pressed', true); });
 $('#bri').addEventListener('change', renderUI);
-$('#chips').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (!b) return; LIGHTS[sel].color = b.dataset.c; LIGHTS[sel].on = true; applyLight(sel); renderUI(); });
+$('#chips').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (!b) return; LIGHTS[sel].color = b.dataset.c; LIGHTS[sel].on = true; applyLight(sel); sendReal(sel); renderUI(); });
 $('#cbtn').addEventListener('click', () => { const c = $('#chips'), open = c.hidden; c.hidden = !open; $('#cbtn').setAttribute('aria-expanded', open); });
-$('#alloff').addEventListener('click', () => { const any = ids.some((k) => LIGHTS[k].on); ids.forEach((k) => { LIGHTS[k].on = !any; applyLight(k); }); renderUI(); });
+$('#alloff').addEventListener('click', () => { const any = ids.some((k) => LIGHTS[k].on); ids.forEach((k) => { LIGHTS[k].on = !any; applyLight(k); sendReal(k); }); renderUI(); });
 
 /* ---------- 3D ---------- */
 let fitBox = [-10, 10, -6, 6];
@@ -586,10 +595,65 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) spPo
 spHandleRedirect().then(() => { renderPlayer(); spPoll(); });
 
 
+
+/* ---------- Real lights via the Tuya helper on Cloudflare ---------- */
+const TUYA_URL = 'https://home-lights-app.hussam-a-almutairi.workers.dev';
+let tkey = store.get('tuya_key'), tdevs = [], tmap = store.get('tuya_map') || {};
+const tTimers = {};
+async function tReq(path, body) {
+  const r = await fetch(TUYA_URL + path, { method: body ? 'POST' : 'GET', headers: Object.assign({ 'x-app-key': tkey || '' }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || ('Helper error ' + r.status));
+  return j;
+}
+function tNote(m) { $('#lsub').textContent = m; }
+function tApplyStatus() {
+  tdevs.forEach((d) => {
+    const id = Object.keys(tmap).find((k) => tmap[k] === d.id); if (!id) return;
+    const st = {}; (d.status || []).forEach((x) => { st[x.code] = x.value; });
+    const sw = st.switch_led !== undefined ? st.switch_led : st.switch_1 !== undefined ? st.switch_1 : st.switch;
+    if (sw !== undefined) LIGHTS[id].on = !!sw;
+    const b = st.bright_value_v2 !== undefined ? st.bright_value_v2 : st.bright_value !== undefined ? st.bright_value * 1000 / 255 : undefined;
+    if (b !== undefined) LIGHTS[id].bri = Math.max(1, Math.min(100, Math.round((b - 10) / 990 * 100)));
+    applyLight(id);
+  });
+}
+async function tLoad() {
+  if (!tkey) return;
+  try { tdevs = await tReq('/devices'); $('#linkbtn').textContent = 'Lights ✓'; tApplyStatus(); renderUI(); }
+  catch (e) { $('#linkbtn').textContent = 'Connect lights'; tNote(/key/i.test(e.message) ? 'Wrong helper password' : e.message); if (/key/i.test(e.message)) { tkey = null; store.set('tuya_key', null); } }
+}
+function sendReal(id) {
+  if (!tkey || !tmap[id]) return;
+  clearTimeout(tTimers[id]);
+  tTimers[id] = setTimeout(async () => {
+    const l = LIGHTS[id];
+    try { await tReq('/devices/' + encodeURIComponent(tmap[id]), { on: l.on, bri: l.bri, color: l.color }); }
+    catch (e) { if (sel === id) tNote('Bulb not reached: ' + e.message); }
+  }, 250);
+}
+function renderLink() {
+  $('#realrow').hidden = !tkey || !tdevs.length;
+  if (!tdevs.length) return;
+  $('#tdev').innerHTML = '<option value="">Not linked</option>' + tdevs.map((d) => '<option value="' + esc(d.id) + '"' + (tmap[sel] === d.id ? ' selected' : '') + '>' + esc(d.name) + (d.online ? '' : ' (offline)') + '</option>').join('');
+}
+$('#tdev').addEventListener('change', (e) => { if (e.target.value) tmap[sel] = e.target.value; else delete tmap[sel]; store.set('tuya_map', tmap); tApplyStatus(); renderUI(); });
+$('#linkbtn').addEventListener('click', () => { $('#keyform').hidden = false; $('#tkey').focus(); });
+$('#tcancel').addEventListener('click', () => { $('#keyform').hidden = true; });
+$('#keyform').addEventListener('submit', async (e) => {
+  e.preventDefault(); const prev = tkey; tkey = $('#tkey').value.trim(); $('#tmsg').textContent = 'Checking…';
+  try {
+    tdevs = await tReq('/devices'); store.set('tuya_key', tkey);
+    $('#keyform').hidden = true; $('#tkey').value = ''; $('#tmsg').textContent = ''; $('#linkbtn').textContent = 'Lights ✓';
+    renderUI(); tNote(tdevs.length + ' real lights found. Link one under Real bulb.');
+  } catch (err) { $('#tmsg').textContent = /key/i.test(err.message) ? 'That password does not match APP_KEY in Cloudflare.' : err.message; tkey = prev; }
+});
+tLoad();
+
 let lastId = null, lastT = 0;
 function pick(id) {
   const now = performance.now();
-  if (id === lastId && now - lastT < 400) { LIGHTS[id].on = !LIGHTS[id].on; applyLight(id); lastId = null; }
+  if (id === lastId && now - lastT < 400) { LIGHTS[id].on = !LIGHTS[id].on; applyLight(id); sendReal(id); lastId = null; }
   else { lastId = id; lastT = now; }
   sel = id; renderUI();
 }
