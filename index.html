@@ -628,7 +628,7 @@ function sendReal(id) {
   clearTimeout(tTimers[id]);
   tTimers[id] = setTimeout(async () => {
     const l = LIGHTS[id];
-    try { await tReq('/devices/' + encodeURIComponent(tmap[id]), { on: l.on, bri: l.bri, color: l.color }); }
+    try { await tReq('/devices/' + encodeURIComponent(tmap[id]), { on: l.on, bri: l.bri, color: l.color }); if (sel === id) { tNote('\u2713 Real bulb updated'); setTimeout(renderUI, 2500); } }
     catch (e) { if (sel === id) tNote('Bulb not reached: ' + e.message); }
   }, 250);
 }

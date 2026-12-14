@@ -32,8 +32,13 @@ async function tuya(env, method, path, body, useToken = true) {
 
 async function functions(env, id) {
   if (!fnCache.has(id)) {
-    const j = await tuya(env, 'GET', '/v1.0/devices/' + id + '/functions');
-    fnCache.set(id, Object.fromEntries((j.result.functions || []).map((f) => [f.code, f])));
+    const fns = {};
+    try { const j = await tuya(env, 'GET', '/v1.0/devices/' + id + '/functions'); (j.result.functions || []).forEach((f) => { fns[f.code] = f; }); } catch (e) {}
+    if (!Object.keys(fns).length) {
+      const st = await tuya(env, 'GET', '/v1.0/devices/' + id + '/status');
+      (st.result || []).forEach((x) => { fns[x.code] = { code: x.code, value: x.value }; });
+    }
+    if (Object.keys(fns).length) fnCache.set(id, fns); else return {};
   }
   return fnCache.get(id);
 }
@@ -69,8 +74,9 @@ async function setLight(env, id, want) {
       }
     } else if (want.bri !== undefined && briCode) cmds.push({ code: briCode, value: scale(want.bri) });
   }
-  if (!cmds.length) return { ok: true, sent: [] };
-  await tuya(env, 'POST', '/v1.0/devices/' + id + '/commands', { commands: cmds });
+  if (!cmds.length) throw new Error('No known controls on this device. Its codes: ' + (Object.keys(fns).join(', ') || 'none'));
+  const r = await tuya(env, 'POST', '/v1.0/devices/' + id + '/commands', { commands: cmds });
+  if (r.result === false) throw new Error('Tuya did not accept: ' + JSON.stringify(cmds));
   return { ok: true, sent: cmds };
 }
 
