@@ -24,6 +24,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
+[hidden]{display:none!important}
 button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:focus:not(:focus-visible){outline:none}
 .stage,.stage *{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -116,7 +117,7 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--accent)}
   <section class="stage" id="stage" aria-label="3D room view">
     <div class="msg" id="msg">Loading the 3D view…</div>
     <div class="tags" id="tags"></div>
-    <span class="hint">Double-tap a lamp to switch it · pinch to zoom · v6</span>
+    <span class="hint">Double-tap a lamp to switch it · pinch to zoom · v7</span>
     <button class="reset" id="reset">Reset view</button>
   </section>
   <div class="side">
@@ -226,6 +227,7 @@ const LIGHTS = {
   w1: { name: 'Window vase 1', room: 'living', brand: 'Lepro', bulbs: 1, kind: 'lamp', base: '#C9A66B', shade: '#B9BCC0', x: 3.9, y: 0.25, z0: 1.23, z: 2.05, on: true, bri: 70, color: '#FFB45C' },
   w2: { name: 'Window vase 2', room: 'living', brand: 'Lepro', bulbs: 1, kind: 'lamp', base: '#C9A66B', shade: '#B9BCC0', x: 7.9, y: 0.25, z0: 1.23, z: 2.05, on: true, bri: 70, color: '#FFB45C' },
   ls: { name: 'Sofa standing light', room: 'living', brand: 'Lepro', bulbs: 1, kind: 'pole', x: 7.6, y: 7.1, z: 3.4, on: true, bri: 55, color: '#FFB45C' },
+  xm: { name: 'Christmas tree', room: 'living', brand: 'Tuya smart plug', bulbs: 1, kind: 'xmas', plug: true, x: 6.8, y: 9.6, z: 1.6, on: true, bri: 100, color: '#FFB45C' },
   tv: { name: 'TV light', room: 'living', brand: 'Lepro', bulbs: 1, kind: 'lamp', base: '#5A3E2A', shade: '#DDD5C6', x: 0.45, y: 1.6, z0: 0.8, z: 2.6, on: true, bri: 40, color: '#4C8DFF' },
   sv: { name: 'Sideboard vase', room: 'living', brand: 'Lepro', bulbs: 1, kind: 'lamp', base: '#D8D2C6', shade: '#B9BCC0', x: 4.8, y: 11.55, z0: 1.45, z: 2.4, on: false, bri: 60, color: '#FFB45C' },
   st: { name: 'Standing light', room: 'dining', brand: 'Lepro', bulbs: 1, kind: 'pole', x: 0.9, y: 1.1, z: 3.6, on: false, bri: 80, color: '#FFF1DC' },
@@ -235,7 +237,7 @@ const LIGHTS = {
   nr: { name: 'Night light right', room: 'bedroom', brand: 'Lepro', bulbs: 1, kind: 'lamp', base: '#8C8577', shade: '#D9D2C4', x: 8.55, y: 0.85, z0: 1, z: 1.75, on: true, bri: 25, color: '#FF6FB5' },
   s2: { name: 'Sideboard lamp', room: 'bedroom', brand: 'Lepro', bulbs: 2, kind: 'lamp', base: '#D9CFC0', shade: '#F1ECE2', x: 11.4, y: 7.7, z0: 1.5, z: 2.7, on: false, bri: 60, color: '#FFB45C' },
   s1: { name: 'Second sideboard', room: 'bedroom', brand: 'Lepro', bulbs: 1, kind: 'dome', base: '#C9A55A', x: 6.9, y: 10.45, z0: 1.1, z: 1.95, on: false, bri: 60, color: '#FFB45C' },
-  os: { name: 'Standing light', room: 'office', brand: 'Tuya', bulbs: 1, kind: 'pole', x: 1.6, y: 1.2, z: 4, on: false, bri: 80, color: '#FFF1DC' },
+  os: { name: 'Standing light', room: 'office', brand: 'Lepro', bulbs: 1, kind: 'pole', x: 1.6, y: 1.2, z: 4, on: false, bri: 80, color: '#FFF1DC' },
   oc: { name: 'Ceiling light', room: 'office', brand: 'Tapo', bulbs: 1, kind: 'ceiling', x: 6.5, y: 5, z: 4.85, on: true, bri: 100, color: '#DCEBFF' },
   kd: { name: 'Nightstand LED strip', room: 'kid', brand: 'Smart Life (Tuya)', bulbs: 1, kind: 'strip', x: 0.1, x2: 1.1, y: 3.8, z: 1.02, on: true, bri: 40, color: '#9B6BFF' }
 };
@@ -265,6 +267,8 @@ function renderUI() {
   document.documentElement.style.setProperty('--accent', l.color);
   $('#chips').innerHTML = WHITES.concat(COLOURS).map((c) => '<button class="chip" data-c="' + c[0] + '" aria-label="' + c[1] + '" aria-pressed="' + (l.color === c[0]) + '" style="background:' + c[0] + '"></button>').join('');
   document.querySelectorAll('.tag').forEach((t) => t.setAttribute('aria-pressed', t.dataset.id === sel));
+  document.querySelector('.ctl').hidden = !!l.plug;
+  if (l.plug) $('#chips').hidden = true;
   renderLink();
 }
 
@@ -378,6 +382,14 @@ function lightFixture(id) {
     const sm = mat('#FFFFFF', { emissive: col(l.color), emissiveIntensity: 0, roughness: 0.3 }), rim = mat('#E8E6E2');
     l.pts.forEach((q) => { parts.push(cyl(q[0], q[1], l.z - 0.04, 0.15, 0.15, 0.05, sm, 24)); parts.push(cyl(q[0], q[1], l.z, 0.22, 0.22, 0.02, rim, 24)); });
     parts.glow = sm; bulbAt = [l.x, l.y, 4.2];
+  } else if (l.kind === 'xmas') {
+    parts.push(cyl(l.x, l.y, 0, 0.32, 0.26, 0.45, mat('#8A3B2E', { roughness: 0.6 })));
+    const green = mat('#2F6B3A', { roughness: 0.85 });
+    [[0.45, 1.05, 1.1], [1.15, 0.85, 0.9], [1.8, 0.62, 0.75]].forEach((c) => { const m = put(new THREE.Mesh(new THREE.ConeGeometry(c[1], c[2], 24), green), l.x, l.y, c[0] + c[2] / 2); parts.push(m); });
+    const fm = mat('#FFFFFF', { emissive: col(l.color), emissiveIntensity: 0, roughness: 0.3 });
+    for (let i = 0; i < 26; i++) { const t = i / 26, h = 0.55 + t * 1.85, rad = 1.0 * (1 - t * 0.85), a = t * Math.PI * 9; parts.push(put(new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), fm), l.x + Math.cos(a) * rad, l.y + Math.sin(a) * rad, h)); }
+    parts.push(put(new THREE.Mesh(new THREE.OctahedronGeometry(0.14), mat('#E8C35A', { metalness: 0.7, roughness: 0.3 })), l.x, l.y, 2.65));
+    parts.glow = fm; bulbAt = [l.x, l.y, 1.6];
   } else if (l.kind === 'strip') {
     const m = new THREE.Mesh(new THREE.BoxGeometry(l.x2 - l.x, 0.04, 0.05), mat('#FFFFFF', { emissive: col(l.color), emissiveIntensity: 0 }));
     parts.push(put(m, (l.x + l.x2) / 2, l.y, l.z)); parts[0].userData.glow = parts[0].material; bulbAt = [(l.x + l.x2) / 2, l.y, l.z + 0.05];
