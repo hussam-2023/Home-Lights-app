@@ -1,0 +1,13 @@
+name = "home-lights-tuya"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+[vars]
+TUYA_ID = "87jtgxuwxm5q8tysnw4e"
+TUYA_HOST = "https://openapi.tuyaeu.com"
+APP_ORIGIN = "https://hussam-2023.github.io"
+# Set these two as secrets in the Cloudflare dashboard (never here):
+#   TUYA_SECRET  - the Access Secret from the Tuya cloud project
+#   APP_KEY      - a password you choose; the app sends it with every request
+# And this one as a plain variable:
+#   TUYA_UID     - the UID shown under Devices > Link App Account
