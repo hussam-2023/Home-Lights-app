@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Home Lights">
+<meta name="theme-color" content="#0f1217">
+<title>Home Lights 3D</title>
+<meta name="claude:search" content="A smart home lighting app shown as a 3D dollhouse view of each room. Tap a lamp in the room to switch it on or off, dim it and change its colour, and watch its glow spread over the walls and furniture. Room tabs switch between living room, dining, kitchen, bedroom, office and kid's room; pinch or scroll to zoom and drag to move around. A slim now playing bar connected to Spotify shows the song and lets you pause, skip and pick which speaker plays.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, a calm evening control app
+   IDEA a lit dollhouse of the flat you can reach into
+   PICTURE the room in real 3D with lamps casting coloured light
+   COLOUR night ink #0f1217 ground, warm lamp amber accent, cream walls inside the scene
+   TYPE Space Grotesk headings + Inter
+   LAYOUT phone: header, room tabs, 3D stage, controls sheet; laptop: stage left, controls right */
+:root{color-scheme:dark;--bg:#0f1217;--panel:#171b22;--line:#262c36;--ink:#f2f2f2;--muted:#a3abb7;--accent:#ffb45c}
+:root[data-theme=light]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus:not(:focus-visible){outline:none}
+.stage,.stage *{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.app{height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;padding-top:env(safe-area-inset-top,0px)}
+.tabs{padding-bottom:4px!important}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px max(4vw,16px,env(safe-area-inset-right,0px)) 0 max(4vw,16px,env(safe-area-inset-left,0px))}
+.top small{display:block;color:var(--muted);font-size:13px}
+h1{margin:0;font:600 22px/1.1 'Space Grotesk',Inter,sans-serif;letter-spacing:-.02em}
+.btns{display:flex;gap:8px;flex:none}
+.pill{height:40px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--panel);font-weight:500}
+.tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:8px max(4vw,16px)}
+.tab{flex:none;height:36px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--panel);font-size:14px;font-weight:500;display:flex;align-items:center;gap:8px}
+.tab span{font-size:12px;opacity:.7}
+.tab[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stage{position:relative;overflow:hidden;touch-action:none;background:radial-gradient(120% 90% at 50% 40%,#1d2330,#0f1217 70%)}
+.stage canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
+.tags{position:absolute;inset:0;pointer-events:none}
+.tag{touch-action:manipulation;position:absolute;transform:translate(-50%,-22px);display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:0;pointer-events:auto}
+.tag i{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.35);display:grid;place-items:center;font:600 11px Inter,sans-serif;font-style:normal}
+.tag b{font-weight:500;font-size:11px;background:rgba(15,18,23,.82);padding:2px 8px;border-radius:7px;border:1px solid var(--line);white-space:nowrap}
+.tag[aria-pressed=true] i{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.18)}
+.tag[aria-pressed=true] b{border-color:#fff}
+.hint{position:absolute;left:12px;bottom:10px;font-size:12px;color:var(--muted);pointer-events:none}
+.reset{position:absolute;right:12px;bottom:8px;height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:rgba(23,27,34,.85);font-size:13px}
+.msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);text-align:center;padding:24px}
+.side{display:grid;gap:8px;margin:8px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+.player{padding:8px 10px;border-radius:20px;background:var(--panel);border:1px solid var(--line);display:grid;gap:6px}
+.prow{display:flex;align-items:center;gap:8px}
+.cover{flex:none;width:40px;height:40px;border-radius:8px}
+.ptext{flex:1;display:grid;line-height:1.25;text-align:left;border:0;background:none;padding:0}
+.player.mini{padding:4px 8px}
+.player.mini .cover{width:32px;height:32px}
+.player.mini #prev,.player.mini #next,.player.mini .spk,.player.mini .spks{display:none}
+.player.mini .bar{height:2px}
+.ptext b,.ptext span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ptext b{font-weight:600;font-size:14px}
+.ptext span{color:var(--muted);font-size:12px}
+.ib{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:none;display:grid;place-items:center}
+.ib svg{width:20px;height:20px;fill:currentColor;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.ib.play{background:#1ed760;color:#0f1217;width:40px;height:40px}
+.bar{height:3px;border-radius:2px;background:#2d3440;overflow:hidden}
+.bar i{display:block;height:100%;background:#1ed760;width:0}
+.spk{display:flex;align-items:center;gap:8px;border:0;background:none;padding:2px 0;font-size:13px;text-align:left}
+.spk svg{width:18px;height:18px;fill:none;stroke:#1ed760;stroke-width:2}
+.spk small{margin-left:auto;color:var(--muted);font-size:11px}
+.connect{flex:none;height:36px;padding:0 14px;border-radius:18px;border:0;background:#1ed760;color:#0f1217;font-weight:600;font-size:13px}
+.vol{display:flex;align-items:center;gap:10px}
+.vol input{flex:1;accent-color:#1ed760}
+.link{border:0;background:none;color:var(--muted);font-size:12px;justify-self:start;padding:2px 0;text-decoration:underline}
+.player.mini .vol,.player.mini .link{display:none!important}
+.spks{display:flex;flex-wrap:wrap;gap:8px}
+.spks button{height:34px;padding:0 12px;border-radius:17px;border:1px solid var(--line);background:#11151b;font-size:13px}
+.spks button[aria-pressed=true]{border-color:#1ed760;color:#1ed760}
+.panel{margin:0;padding:10px 14px;border-radius:20px;background:var(--panel);border:1px solid var(--line);display:grid;gap:8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h2{margin:0;font:600 17px/1.2 'Space Grotesk',Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{color:var(--muted);font-size:12px}
+.ctl{display:flex;align-items:center;gap:10px}
+.ctl input{flex:1}
+.ctl strong{width:3ch;text-align:right;font-size:13px}
+.cbtn{flex:none;width:36px;height:36px;border-radius:50%;border:2px solid var(--line);background:conic-gradient(#ff5a5a,#ffb45c,#3ddc84,#4c8dff,#9b6bff,#ff6fb5,#ff5a5a)}
+.cbtn[aria-expanded=true]{border-color:#fff}
+.sw{flex:none;width:64px;height:36px;border-radius:18px;border:0;position:relative;background:#3a4250;transition:background .2s}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:left .2s}
+.sw[aria-pressed=true]{background:var(--accent)}
+.sw[aria-pressed=true]::after{left:32px}
+input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--accent)}
+.chips{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.chip{flex:none;width:36px;height:36px;border-radius:50%;border:3px solid transparent;outline:1px solid rgba(255,255,255,.12)}
+.chip[aria-pressed=true]{border-color:#fff}
+@media(min-width:900px){.app{grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto auto minmax(0,1fr)}.top,.tabs{grid-column:1/3}.stage{grid-row:3}.side{grid-row:3;align-self:start;margin:0 16px 16px 0}}
+@media(prefers-reduced-motion:reduce){.sw,.sw::after{transition:none}}
+</style>
+</head>
+<body>
+
+
+<div class="app">
+  <header class="top">
+    <div><small id="summary">Loading your home…</small><h1>My Home</h1></div>
+    <button class="pill" id="alloff">All off</button>
+  </header>
+  <nav class="tabs" id="tabs" aria-label="Rooms"></nav>
+  <section class="stage" id="stage" aria-label="3D room view">
+    <div class="msg" id="msg">Loading the 3D view…</div>
+    <div class="tags" id="tags"></div>
+    <span class="hint">Double-tap a lamp to switch it · pinch to zoom</span>
+    <button class="reset" id="reset">Reset view</button>
+  </section>
+  <div class="side">
+  <section class="player mini" id="player" aria-label="Now playing on Spotify">
+    <div class="prow">
+      <div class="cover" id="cover" aria-hidden="true"></div>
+      <button class="ptext" id="pexp" aria-expanded="false" aria-label="Show music controls"><b id="ptitle"></b><span id="partist"></span></button>
+      <button class="ib" id="prev" aria-label="Previous track"><svg viewBox="0 0 24 24"><path d="M6 5v14M18 6l-9 6 9 6z"/></svg></button>
+      <button class="connect" id="sconn" hidden>Connect Spotify</button>
+      <button class="ib play" id="play" aria-label="Pause"><svg viewBox="0 0 24 24" id="playicon"></svg></button>
+      <button class="ib" id="next" aria-label="Next track"><svg viewBox="0 0 24 24"><path d="M18 5v14M6 6l9 6-9 6z"/></svg></button>
+    </div>
+    <div class="bar"><i id="prog"></i></div>
+    <button class="spk" id="spk" aria-expanded="false" aria-controls="spks"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="3"/><circle cx="12" cy="14" r="3"/><circle cx="12" cy="7" r="1"/></svg><span id="spkname"></span><small>Spotify Connect</small></button>
+    <div class="spks" id="spks" hidden></div>
+    <label class="vol" id="volrow" hidden><span class="sub">Volume</span><input id="vol" type="range" min="0" max="100" value="50"></label>
+    <button class="link" id="sdisc" hidden>Disconnect Spotify</button>
+  </section>
+  <section class="panel" aria-label="Light controls">
+    <div class="row">
+      <div><h2 id="lname">—</h2><div class="sub" id="lsub"></div></div>
+      <button class="sw" id="power" aria-label="Power" aria-pressed="false"></button>
+    </div>
+    <div class="ctl"><input id="bri" type="range" min="1" max="100" value="50" aria-label="Brightness"><strong id="briv">0%</strong>
+      <button class="cbtn" id="cbtn" aria-label="White and colour" aria-expanded="false" aria-controls="chips"></button></div>
+    <div class="chips" id="chips" hidden></div>
+  </section>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const WOOD = '#5A3E2A';
+const ROOMS = {
+  living: { name: 'Living room', floor: '#C29A6B', w: 8.5, d: 12,
+    win: [['y', 3.4, 8.3, 1.25, 4.4, 1], ['x', 0.9, 11, 0.05, 5, 1]],
+    rugs: [{ x: 2, y: 2.6, w: 4, d: 3.6, c: '#DCD2C1' }],
+    prisms: [{ poly: [[3.3, 3.1], [4.3, 3.1], [5, 3.8], [5, 4.8], [4.3, 5.5], [3.3, 5.5], [2.6, 4.8], [2.6, 3.8]], z: 0.8, h: 0.06, c: '#BFD2D4', glass: 1 }],
+    trees: [{ x: 2.9, y: 0.45, z: 0.8, h: 2.6, r: 0.55, pot: '#6E6A64' }, { x: 3.6, y: 0.55, z: 0, h: 1.9, r: 0.35, pot: '#3F7A68', leaf: '#D9C9A8' }, { x: 0.6, y: 11.4, h: 2.9, r: 0.7, pot: '#2B2B2B', leaf: '#2F5A2E' }],
+    boxes: [
+      { x: 3.4, y: 0, z: 1.15, w: 4.9, d: 0.5, h: 0.08, c: '#EEEAE3' },
+      { x: 0, y: 0, w: 0.9, d: 7.5, h: 0.8, c: '#4A3A30' }, { x: 0.9, y: 0, w: 2.3, d: 0.9, h: 0.8, c: '#4A3A30' },
+      { x: 1.6, y: 0.1, z: 0.8, w: 1, d: 0.1, h: 1.1, c: '#B89B6A' },
+      { x: 0.45, y: 4.9, z: 0.8, w: 0.1, d: 0.1, h: 0.5, c: '#E4E1DC' }, { x: 0.4, y: 3.3, z: 1.3, w: 0.1, d: 3.4, h: 2, c: '#121418', screen: 1 },
+      { x: 4.1, y: 0.5, w: 4.4, d: 0.5, h: 1.15, c: '#D6CFC0', r: 0.18 }, { x: 8, y: 1, w: 0.5, d: 5.5, h: 1.15, c: '#D6CFC0', r: 0.18 },
+      { x: 4.1, y: 1, w: 3.9, d: 1.4, h: 0.7, c: '#E8E2D6', r: 0.16 }, { x: 6.6, y: 2.4, w: 1.4, d: 4.1, h: 0.7, c: '#E8E2D6', r: 0.16 },
+      { x: 3.55, y: 4.05, w: 0.5, d: 0.5, h: 0.8, c: '#8B6E4E' },
+      { x: 1.5, y: 11.1, z: 0.45, w: 3.8, d: 0.9, h: 1, c: '#7A5A3E' },
+      { x: 1.65, y: 11.85, w: 0.06, d: 0.06, h: 0.45, c: '#C9A55A' }, { x: 5.15, y: 11.85, w: 0.06, d: 0.06, h: 0.45, c: '#C9A55A' }] },
+  dining: { name: 'Dining', floor: '#C9A77E', win: [['y', 2.4, 10, 0.05, 5, 1]],
+    art: [['x', 3.2, 7.2, 1.6, 4, '#B5577A'], ['x', 4.3, 6.1, 2.3, 3.3, '#E6C4CC']],
+    rugs: [{ x: 1.6, y: 2, w: 6.8, d: 6, c: '#B9B5AE' }],
+    prisms: [{ poly: [[3.1, 3.8], [6.9, 3.8], [7.4, 4.6], [7.4, 5.4], [6.9, 6.2], [3.1, 6.2], [2.6, 5.4], [2.6, 4.6]], z: 1.25, h: 0.1, c: '#5A3826' }],
+    trees: [{ x: 1.7, y: 0.55, h: 2.9, r: 0.55, pot: '#3A3A3A' }],
+    boxes: [
+      { x: 4.3, y: 4.75, w: 1.4, d: 0.5, h: 1.25, c: '#4A2E20' },
+      { x: 3.4, y: 2.55, w: 1, d: 0.2, h: 1.9, c: '#7E7A74', r: 0.1 }, { x: 3.4, y: 2.75, w: 1, d: 0.9, h: 0.9, c: '#8E8A84', r: 0.12 },
+      { x: 5.6, y: 2.55, w: 1, d: 0.2, h: 1.9, c: '#7E7A74', r: 0.1 }, { x: 5.6, y: 2.75, w: 1, d: 0.9, h: 0.9, c: '#8E8A84', r: 0.12 },
+      { x: 1.45, y: 4.5, w: 0.2, d: 1, h: 1.9, c: '#7E7A74', r: 0.1 }, { x: 1.65, y: 4.5, w: 0.9, d: 1, h: 0.9, c: '#8E8A84', r: 0.12 },
+      { x: 7.45, y: 4.5, w: 0.9, d: 1, h: 0.9, c: '#8E8A84', r: 0.12 }, { x: 8.35, y: 4.5, w: 0.2, d: 1, h: 1.9, c: '#7E7A74', r: 0.1 },
+      { x: 3.4, y: 6.35, w: 1, d: 0.9, h: 0.9, c: '#8E8A84', r: 0.12 }, { x: 3.4, y: 7.25, w: 1, d: 0.2, h: 1.9, c: '#7E7A74', r: 0.1 },
+      { x: 5.6, y: 6.35, w: 1, d: 0.9, h: 0.9, c: '#8E8A84', r: 0.12 }, { x: 5.6, y: 7.25, w: 1, d: 0.2, h: 1.9, c: '#7E7A74', r: 0.1 }] },
+  kitchen: { name: 'Kitchen', floor: '#C6A47C', w: 10, d: 8,
+    art: [['y', 0.3, 6.2, 1.9, 3.2, '#C8486E']],
+    boxes: [
+      { x: 0.3, y: 0, w: 5.9, d: 1.2, h: 1.8, c: '#4E2A5C' }, { x: 0.25, y: 0, z: 1.8, w: 6, d: 1.3, h: 0.08, c: '#EAE6DF', r: 0.02 },
+      { x: 2, y: 0.3, z: 1.88, w: 1.2, d: 0.7, h: 0.02, c: '#1A1A1A', r: 0.01 },
+      { x: 0.3, y: 0, z: 3.25, w: 5.9, d: 0.7, h: 1.6, c: '#4E2A5C' },
+      { x: 6.5, y: 0, w: 3.3, d: 1.3, h: 4.85, c: '#4E2A5C' },
+      { x: 3, y: 4.3, w: 4.6, d: 1.6, h: 1.8, c: '#4E2A5C' }, { x: 2.9, y: 4.2, z: 1.8, w: 4.8, d: 1.9, h: 0.08, c: '#EAE6DF', r: 0.02 },
+      { x: 3.4, y: 6.6, w: 0.6, d: 0.6, h: 1.25, c: '#2E2E2E', r: 0.2 }, { x: 5, y: 6.6, w: 0.6, d: 0.6, h: 1.25, c: '#2E2E2E', r: 0.2 }, { x: 6.6, y: 6.6, w: 0.6, d: 0.6, h: 1.25, c: '#2E2E2E', r: 0.2 }] },
+  bedroom: { name: 'Bedroom', floor: '#BF9D74', w: 12, d: 11, win: [['x', 5, 8, 1.3, 4]],
+    art: [['y', 4.7, 5.7, 2.6, 4.1, '#3A2F28'], ['y', 4.85, 5.55, 2.8, 3.9, '#C9CFC4'], ['y', 6.3, 7.3, 2.6, 4.1, '#3A2F28'], ['y', 6.45, 7.15, 2.8, 3.9, '#C9CFC4'],
+      ['x', 1.2, 2.2, 2.3, 3.9, '#B89B6A'], ['x', 1.3, 2.1, 2.45, 3.75, '#A9ADA8'], ['x', 2.5, 3.1, 2.9, 3.5, '#3E5A4C'], ['x', 2.5, 3.1, 2.2, 2.8, '#B89B6A']],
+    rugs: [{ x: 3.5, y: 4, w: 5, d: 5, c: '#C9C4BC' }],
+    trees: [{ x: 0.8, y: 0.8, h: 3.1, r: 0.55, pot: '#2B2B2B' }, { x: 9, y: 10.45, z: 1.1, h: 1.1, r: 0.45, pot: '#E6E1D8', leaf: '#5E8A4A' }],
+    boxes: [
+      { x: 4.3, y: 0, w: 3.4, d: 0.35, h: 2, c: '#E9E3D6', r: 0.14 }, { x: 4.3, y: 0.35, w: 3.4, d: 4.5, h: 0.5, c: '#4A3A30' },
+      { x: 4.35, y: 0.4, z: 0.5, w: 3.3, d: 4.4, h: 0.4, c: '#F2F0EC', r: 0.18 },
+      { x: 4.6, y: 0.5, z: 0.9, w: 1.3, d: 0.7, h: 0.3, c: '#FFFFFF', r: 0.14 }, { x: 6.1, y: 0.5, z: 0.9, w: 1.3, d: 0.7, h: 0.3, c: '#FFFFFF', r: 0.14 },
+      { x: 2.9, y: 0.3, w: 1.1, d: 1.1, h: 1, c: WOOD }, { x: 8, y: 0.3, w: 1.1, d: 1.1, h: 1, c: WOOD },
+      { x: 10.3, y: 0.05, w: 1, d: 0.12, h: 3.2, c: '#D8DEE2', mirror: 1 },
+      { x: 10.8, y: 5, w: 1.2, d: 3.4, h: 1.5, c: WOOD },
+      { x: 3.5, y: 10, w: 4, d: 0.9, h: 1.1, c: WOOD },
+      { x: 8.65, y: 10.1, w: 0.7, d: 0.7, h: 1.1, c: '#4A3A30' }] },
+  office: { name: 'Office', floor: '#C2A07A', win: [['y', 5.6, 8.6, 2, 4]],
+    rugs: [{ x: 3.5, y: 3, w: 4, d: 3.5, c: '#B8B2A8' }],
+    boxes: [
+      { x: 0, y: 2, w: 0.8, d: 4, h: 3.4, c: '#5A4E44' }, { x: 5, y: 0, w: 4, d: 1.6, h: 0.08, z: 1.35, c: WOOD },
+      { x: 5.1, y: 0.1, w: 0.1, d: 1.4, h: 1.35, c: '#3A3A3A' }, { x: 8.8, y: 0.1, w: 0.1, d: 1.4, h: 1.35, c: '#3A3A3A' },
+      { x: 6.3, y: 0.15, z: 1.43, w: 1.4, d: 0.08, h: 0.9, c: '#16181C', screen: 1 },
+      { x: 6.4, y: 2.2, w: 1.2, d: 1.2, h: 0.9, c: '#3F4A5A', r: 0.16 }, { x: 6.4, y: 3.2, w: 1.2, d: 0.2, h: 1.9, c: '#3F4A5A', r: 0.1 }] },
+  kid: { name: 'Kid’s room', floor: '#C6A680', win: [['y', 3, 7, 1.3, 4]],
+    rugs: [{ x: 4, y: 4, w: 3, d: 3, c: '#B9AFC9' }],
+    boxes: [
+      { x: 0, y: 2.6, w: 1.2, d: 1.2, h: 1, c: '#C08A5A' }, { x: 0, y: 4, w: 4.5, d: 2.3, h: 0.6, c: '#E8E2D6' },
+      { x: 0.05, y: 4.05, z: 0.6, w: 4.4, d: 2.2, h: 0.3, c: '#8FA3C7', r: 0.16 }, { x: 0, y: 4, w: 0.25, d: 2.3, h: 1.6, c: '#E8E2D6', r: 0.1 },
+      { x: 7, y: 7, w: 1.5, d: 1.5, h: 1, c: '#D9A441', r: 0.14 }] }
+};
+const LIGHTS = {
+  w1: { name: 'Window vase 1', room: 'living', brand: 'Lepro', bulbs: 1, kind: 'lamp', base: '#C9A66B', shade: '#B9BCC0', x: 3.9, y: 0.25, z0: 1.23, z: 2.05, on: true, bri: 70, color: '#FFB45C' },
+  w2: { name: 'Window vase 2', room: 'living', brand: 'Lepro', bulbs: 1, kind: 'lamp', base: '#C9A66B', shade: '#B9BCC0', x: 7.9, y: 0.25, z0: 1.23, z: 2.05, on: true, bri: 70, color: '#FFB45C' },
+  ls: { name: 'Sofa standing light', room: 'living', brand: 'Lepro', bulbs: 1, kind: 'pole', x: 7.6, y: 7.1, z: 3.4, on: true, bri: 55, color: '#FFB45C' },
+  tv: { name: 'TV light', room: 'living', brand: 'Lepro', bulbs: 1, kind: 'lamp', base: '#5A3E2A', shade: '#DDD5C6', x: 0.45, y: 1.6, z0: 0.8, z: 2.6, on: true, bri: 40, color: '#4C8DFF' },
+  sv: { name: 'Sideboard vase', room: 'living', brand: 'Lepro', bulbs: 1, kind: 'lamp', base: '#D8D2C6', shade: '#B9BCC0', x: 4.8, y: 11.55, z0: 1.45, z: 2.4, on: false, bri: 60, color: '#FFB45C' },
+  st: { name: 'Standing light', room: 'dining', brand: 'Lepro', bulbs: 1, kind: 'pole', x: 0.9, y: 1.1, z: 3.6, on: false, bri: 80, color: '#FFF1DC' },
+  ch: { name: 'Chandelier', room: 'dining', brand: 'Lepro', bulbs: 4, kind: 'chand', x: 5, y: 5, z: 3.9, on: true, bri: 90, color: '#FFF1DC' },
+  kt: { name: 'Kitchen spotlights', room: 'kitchen', brand: 'Brand unknown', bulbs: 5, kind: 'spots', pts: [[3.5, 5.05], [4.4, 5.05], [5.3, 5.05], [6.2, 5.05], [7.1, 5.05]], x: 5.3, y: 5.05, z: 4.95, on: true, bri: 80, color: '#FFF1DC' },
+  nl: { name: 'Night light left', room: 'bedroom', brand: 'Lepro', bulbs: 1, kind: 'lamp', base: '#8C8577', shade: '#D9D2C4', x: 3.45, y: 0.85, z0: 1, z: 1.75, on: true, bri: 25, color: '#FF6FB5' },
+  nr: { name: 'Night light right', room: 'bedroom', brand: 'Lepro', bulbs: 1, kind: 'lamp', base: '#8C8577', shade: '#D9D2C4', x: 8.55, y: 0.85, z0: 1, z: 1.75, on: true, bri: 25, color: '#FF6FB5' },
+  s2: { name: 'Sideboard lamp', room: 'bedroom', brand: 'Lepro', bulbs: 2, kind: 'lamp', base: '#D9CFC0', shade: '#F1ECE2', x: 11.4, y: 7.7, z0: 1.5, z: 2.7, on: false, bri: 60, color: '#FFB45C' },
+  s1: { name: 'Second sideboard', room: 'bedroom', brand: 'Lepro', bulbs: 1, kind: 'dome', base: '#C9A55A', x: 6.9, y: 10.45, z0: 1.1, z: 1.95, on: false, bri: 60, color: '#FFB45C' },
+  os: { name: 'Standing light', room: 'office', brand: 'Tuya', bulbs: 1, kind: 'pole', x: 1.6, y: 1.2, z: 4, on: false, bri: 80, color: '#FFF1DC' },
+  oc: { name: 'Ceiling light', room: 'office', brand: 'Tapo', bulbs: 1, kind: 'ceiling', x: 6.5, y: 5, z: 4.85, on: true, bri: 100, color: '#DCEBFF' },
+  kd: { name: 'Nightstand LED strip', room: 'kid', brand: 'Smart Life (Tuya)', bulbs: 1, kind: 'strip', x: 0.1, x2: 1.1, y: 3.8, z: 1.02, on: true, bri: 40, color: '#9B6BFF' }
+};
+const WHITES = [['#FFB45C', 'Warm white'], ['#FFF1DC', 'Neutral white'], ['#DCEBFF', 'Cool white']];
+const COLOURS = [['#FF5A5A', 'Red'], ['#FF6FB5', 'Pink'], ['#9B6BFF', 'Purple'], ['#4C8DFF', 'Blue'], ['#3DDC84', 'Green']];
+const WH = 5;
+let room = 'living', sel = 'w1';
+
+const ids = Object.keys(LIGHTS);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function renderUI() {
+  const on = ids.filter((k) => LIGHTS[k].on).length;
+  const bulbs = ids.reduce((n, k) => n + LIGHTS[k].bulbs, 0);
+  $('#summary').textContent = ids.length + ' lights · ' + bulbs + ' bulbs · ' + on + ' on';
+  $('#alloff').textContent = on ? 'All off' : 'All on';
+  $('#tabs').innerHTML = Object.keys(ROOMS).map((r) => {
+    const inR = ids.filter((k) => LIGHTS[k].room === r);
+    return '<button class="tab" data-room="' + r + '" aria-pressed="' + (r === room) + '">' + esc(ROOMS[r].name) + '<span>' + inR.filter((k) => LIGHTS[k].on).length + '/' + inR.length + '</span></button>';
+  }).join('');
+  const l = LIGHTS[sel];
+  $('#lname').textContent = l.name;
+  $('#lsub').textContent = ROOMS[l.room].name + ' · ' + l.brand + ' · ' + l.bulbs + (l.bulbs > 1 ? ' bulbs, grouped' : ' bulb');
+  $('#power').setAttribute('aria-pressed', l.on);
+  $('#bri').value = l.bri;
+  $('#briv').textContent = l.bri + '%';
+  document.documentElement.style.setProperty('--accent', l.color);
+  $('#chips').innerHTML = WHITES.concat(COLOURS).map((c) => '<button class="chip" data-c="' + c[0] + '" aria-label="' + c[1] + '" aria-pressed="' + (l.color === c[0]) + '" style="background:' + c[0] + '"></button>').join('');
+  document.querySelectorAll('.tag').forEach((t) => t.setAttribute('aria-pressed', t.dataset.id === sel));
+}
+
+$('#tabs').addEventListener('click', (e) => { const b = e.target.closest('.tab'); if (!b) return; room = b.dataset.room; sel = ids.find((k) => LIGHTS[k].room === room); build(); renderUI(); });
+$('#power').addEventListener('click', () => { LIGHTS[sel].on = !LIGHTS[sel].on; applyLight(sel); renderUI(); });
+$('#bri').addEventListener('input', (e) => { const l = LIGHTS[sel]; l.bri = +e.target.value; l.on = true; $('#briv').textContent = l.bri + '%'; applyLight(sel); $('#power').setAttribute('aria-pressed', true); });
+$('#bri').addEventListener('change', renderUI);
+$('#chips').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (!b) return; LIGHTS[sel].color = b.dataset.c; LIGHTS[sel].on = true; applyLight(sel); renderUI(); });
+$('#cbtn').addEventListener('click', () => { const c = $('#chips'), open = c.hidden; c.hidden = !open; $('#cbtn').setAttribute('aria-expanded', open); });
+$('#alloff').addEventListener('click', () => { const any = ids.some((k) => LIGHTS[k].on); ids.forEach((k) => { LIGHTS[k].on = !any; applyLight(k); }); renderUI(); });
+
+/* ---------- 3D ---------- */
+let fitBox = [-10, 10, -6, 6];
+let renderer, scene, cam, controls, world, built = {}, pickables = [], tagEls = {};
+const stage = $('#stage');
+const col = (h) => new THREE.Color(h).convertSRGBToLinear();
+const mat = (h, o) => new THREE.MeshStandardMaterial(Object.assign({ color: col(h), roughness: 0.78, metalness: 0 }, o || {}));
+function rnd(seed) { let s = seed; return () => (s = s * 16807 % 2147483647) / 2147483647; }
+
+function parquet(base) {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d'), b = new THREE.Color(base), r = rnd(7);
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) {
+    const v = 0.86 + r() * 0.2;
+    g.fillStyle = 'rgb(' + Math.round(b.r * 255 * v) + ',' + Math.round(b.g * 255 * v) + ',' + Math.round(b.b * 255 * v) + ')';
+    if ((i + j) % 2) g.fillRect(i * 64, j * 64 + k * 16, 64, 16); else g.fillRect(i * 64 + k * 16, j * 64, 16, 64);
+  }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t;
+}
+function curtainTex() {
+  const c = document.createElement('canvas'); c.width = 64; c.height = 4;
+  const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 64, 0);
+  gr.addColorStop(0, '#d9dcdf'); gr.addColorStop(0.5, '#ffffff'); gr.addColorStop(1, '#d9dcdf');
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 4);
+  const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.encoding = THREE.sRGBEncoding; return t;
+}
+function put(m, x, y, z) { m.position.set(x, z, y); m.castShadow = true; m.receiveShadow = true; world.add(m); return m; }
+function rbox(b) {
+  const r = Math.min(b.r == null ? 0.05 : b.r, b.w / 2.2, b.d / 2.2, b.h / 2.2);
+  const s = new THREE.Shape(), hw = b.w / 2 - r, hd = b.d / 2 - r;
+  s.moveTo(-hw, -hd); s.lineTo(hw, -hd); s.lineTo(hw, hd); s.lineTo(-hw, hd); s.lineTo(-hw, -hd);
+  const g = new THREE.ExtrudeGeometry(s, { depth: Math.max(0.001, b.h - 2 * r), bevelEnabled: r > 0.001, bevelThickness: r, bevelSize: r, bevelSegments: 4, curveSegments: 4 });
+  g.translate(0, 0, r); g.rotateX(-Math.PI / 2);
+  const m = b.screen ? mat(b.c, { roughness: 0.25, emissive: col('#1b2433'), emissiveIntensity: 0.4 }) : b.mirror ? mat(b.c, { roughness: 0.05, metalness: 0.9 }) : mat(b.c);
+  return put(new THREE.Mesh(g, m), b.x + b.w / 2, b.y + b.d / 2, b.z || 0);
+}
+function cyl(x, y, z, rt, rb, h, m, seg) { return put(new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg || 40), m), x, y, z + h / 2); }
+function prism(p) {
+  const s = new THREE.Shape(); p.poly.forEach((q, i) => (i ? s.lineTo(q[0], -q[1]) : s.moveTo(q[0], -q[1])));
+  const g = new THREE.ExtrudeGeometry(s, { depth: p.h, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 2 });
+  g.rotateX(-Math.PI / 2);
+  const m = p.glass ? mat(p.c, { roughness: 0.1, transparent: true, opacity: 0.55, metalness: 0.1 }) : mat(p.c, { roughness: 0.55 });
+  return put(new THREE.Mesh(g, m), 0, 0, p.z);
+}
+function wallPlane(side, a1, a2, z1, z2, m, off) {
+  const g = new THREE.PlaneGeometry(a2 - a1, z2 - z1), me = new THREE.Mesh(g, m);
+  if (side === 'x') { me.rotation.y = Math.PI / 2; me.position.set(off, (z1 + z2) / 2, (a1 + a2) / 2); }
+  else me.position.set((a1 + a2) / 2, (z1 + z2) / 2, off);
+  me.receiveShadow = true; world.add(me); return me;
+}
+function tree(t) {
+  const z = t.z || 0;
+  cyl(t.x, t.y, z, 0.3, 0.24, 0.5, mat(t.pot, { roughness: 0.6 }));
+  cyl(t.x, t.y, z + 0.5, 0.04, 0.06, t.h * 0.6, mat('#6B4E33'));
+  const lm = mat(t.leaf || '#3E6B3A', { roughness: 0.9 }), r = rnd(Math.round(t.x * 100 + t.y * 7));
+  for (let i = 0; i < 6; i++) {
+    const a = r() * Math.PI * 2, d = r() * t.r * 0.6, sz = t.r * (0.45 + r() * 0.35);
+    const m = put(new THREE.Mesh(new THREE.IcosahedronGeometry(sz, 2), lm), t.x + Math.cos(a) * d, t.y + Math.sin(a) * d, z + t.h * (0.55 + r() * 0.4));
+    m.scale.y = 0.8;
+  }
+}
+
+function lightFixture(id) {
+  const l = LIGHTS[id], parts = [];
+  const shadeMat = mat(l.shade || '#EFE7D8', { roughness: 0.9, emissive: col(l.color), emissiveIntensity: 0, transparent: true, opacity: 0.96 });
+  const metal = mat(l.base || '#B89B6A', { roughness: 0.35, metalness: 0.6 });
+  let bulbAt = [l.x, l.y, l.z];
+  if (l.kind === 'lamp') {
+    const bh = (l.z - l.z0) * 0.45, sh = l.z + 0.25 - l.z0 - bh;
+    parts.push(cyl(l.x, l.y, l.z0, 0.12, 0.19, bh, mat(l.base, { roughness: 0.5 }), 32));
+    parts.push(cyl(l.x, l.y, l.z0 + bh, 0.3, 0.36, sh, shadeMat));
+    bulbAt = [l.x, l.y, l.z0 + bh + sh * 0.45];
+  } else if (l.kind === 'dome') {
+    parts.push(cyl(l.x, l.y, l.z0, 0.2, 0.22, 0.04, metal));
+    parts.push(cyl(l.x, l.y, l.z0, 0.025, 0.025, 0.7, metal, 12));
+    const g = new THREE.SphereGeometry(0.42, 40, 16, 0, Math.PI * 2, 0, Math.PI / 2);
+    const dome = put(new THREE.Mesh(g, mat('#C9A55A', { roughness: 0.3, metalness: 0.75, side: THREE.DoubleSide, emissive: col(l.color), emissiveIntensity: 0 })), l.x, l.y, l.z0 + 0.62);
+    parts.push(dome); dome.userData.glow = dome.material; bulbAt = [l.x, l.y, l.z0 + 0.55];
+  } else if (l.kind === 'pole') {
+    parts.push(cyl(l.x, l.y, 0, 0.28, 0.3, 0.05, metal));
+    parts.push(cyl(l.x, l.y, 0.05, 0.025, 0.025, l.z - 0.35, metal, 12));
+    parts.push(cyl(l.x, l.y, l.z - 0.35, 0.4, 0.44, 0.7, shadeMat));
+  } else if (l.kind === 'ceiling') {
+    parts.push(cyl(l.x, l.y, l.z, 0.62, 0.55, 0.12, mat('#F4F2EE', { emissive: col(l.color), emissiveIntensity: 0 })));
+    parts[0].userData.glow = parts[0].material; bulbAt = [l.x, l.y, l.z - 0.3];
+  } else if (l.kind === 'chand') {
+    const brass = mat('#B89B6A', { roughness: 0.3, metalness: 0.8 });
+    parts.push(cyl(l.x, l.y, l.z + 0.2, 0.012, 0.012, WH - l.z - 0.2, brass, 8));
+    parts.push(cyl(l.x, l.y, l.z - 0.3, 0.16, 0.24, 0.55, brass));
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.025, 8, 48), brass); ring.rotation.x = Math.PI / 2; parts.push(put(ring, l.x, l.y, l.z));
+    const bm = mat('#FFFFFF', { emissive: col(l.color), emissiveIntensity: 0, roughness: 0.3 });
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2 + Math.PI / 4;
+      const bx = l.x + Math.cos(a) * 0.6, by = l.y + Math.sin(a) * 0.6;
+      parts.push(cyl(bx, by, l.z, 0.06, 0.06, 0.18, brass, 12));
+      const b = put(new THREE.Mesh(new THREE.SphereGeometry(0.08, 16, 12), bm), bx, by, l.z + 0.27); b.scale.y = 1.6; parts.push(b);
+    }
+    for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; parts.push(put(new THREE.Mesh(new THREE.OctahedronGeometry(0.05), mat('#E8F0F2', { roughness: 0.05, metalness: 0.3, transparent: true, opacity: 0.8 })), l.x + Math.cos(a) * 0.45, l.y + Math.sin(a) * 0.45, l.z - 0.2)); }
+    parts.glow = bm;
+  } else if (l.kind === 'spots') {
+    const sm = mat('#FFFFFF', { emissive: col(l.color), emissiveIntensity: 0, roughness: 0.3 }), rim = mat('#E8E6E2');
+    l.pts.forEach((q) => { parts.push(cyl(q[0], q[1], l.z - 0.04, 0.15, 0.15, 0.05, sm, 24)); parts.push(cyl(q[0], q[1], l.z, 0.22, 0.22, 0.02, rim, 24)); });
+    parts.glow = sm; bulbAt = [l.x, l.y, 4.2];
+  } else if (l.kind === 'strip') {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(l.x2 - l.x, 0.04, 0.05), mat('#FFFFFF', { emissive: col(l.color), emissiveIntensity: 0 }));
+    parts.push(put(m, (l.x + l.x2) / 2, l.y, l.z)); parts[0].userData.glow = parts[0].material; bulbAt = [(l.x + l.x2) / 2, l.y, l.z + 0.05];
+  }
+  const glow = parts.glow || (parts.find((p) => p.userData.glow) || {}).userData?.glow || shadeMat;
+  let pls;
+  if (l.kind === 'spots') {
+    pls = l.pts.map((q) => { const s = new THREE.SpotLight(col(l.color), 0, 9, Math.PI / 5, 0.65, 1.5); s.position.set(q[0], l.z - 0.06, q[1]); s.target.position.set(q[0], 0, q[1]); world.add(s, s.target); return s; });
+  } else { const pl = new THREE.PointLight(col(l.color), 0, 10, 2); pl.position.set(bulbAt[0], bulbAt[2], bulbAt[1]); world.add(pl); pls = [pl]; }
+  parts.forEach((p) => { p.userData.id = id; pickables.push(p); });
+  built[id] = { glow, pls, tagAt: new THREE.Vector3(bulbAt[0], bulbAt[2] + 0.45, bulbAt[1]) };
+  applyLight(id);
+}
+function applyLight(id) {
+  const b = built[id], l = LIGHTS[id]; if (!b) return;
+  const k = l.bri / 100;
+  b.pls.forEach((p) => { p.color.copy(col(l.color)); p.intensity = l.on ? (l.kind === 'spots' ? 0.5 + k * 1.5 : (0.5 + k * 1.9) * Math.sqrt(l.bulbs)) : 0; p.distance = 7 + k * 5; });
+  b.glow.emissive.copy(col(l.color));
+  b.glow.emissiveIntensity = l.on ? 0.25 + k * 1.1 : 0;
+  const t = tagEls[id]; if (t) t.querySelector('i').style.background = l.on ? l.color + '55' : 'transparent';
+}
+
+function build() {
+  if (!renderer) return;
+  if (world) { scene.remove(world); world.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); }
+  world = new THREE.Group(); scene.add(world); built = {}; pickables = [];
+  const R = ROOMS[room], W = R.w || 10, D = R.d || 10;
+  const ft = parquet(R.floor); ft.repeat.set(W / 2.5, D / 2.5);
+  const floor = new THREE.Mesh(new THREE.BoxGeometry(W, 0.2, D), new THREE.MeshStandardMaterial({ map: ft, roughness: 0.6 }));
+  floor.position.set(W / 2, -0.1, D / 2); floor.receiveShadow = true; world.add(floor);
+  const wm = mat('#E9E2D7', { roughness: 0.95 });
+  const wx = new THREE.Mesh(new THREE.BoxGeometry(0.25, WH, D + 0.25), wm); wx.position.set(-0.125, WH / 2, D / 2 - 0.125); wx.receiveShadow = true; world.add(wx);
+  const wy = new THREE.Mesh(new THREE.BoxGeometry(W, WH, 0.25), wm); wy.position.set(W / 2, WH / 2, -0.125); wy.receiveShadow = true; wy.castShadow = true; world.add(wy);
+  const skirt = mat('#D7CEC0');
+  const sx = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.18, D), skirt); sx.position.set(0.02, 0.09, D / 2); world.add(sx);
+  const sy = new THREE.Mesh(new THREE.BoxGeometry(W, 0.18, 0.04), skirt); sy.position.set(W / 2, 0.09, 0.02); world.add(sy);
+  const glass = mat('#2E3E55', { roughness: 0.15, metalness: 0.2, emissive: col('#1a2740'), emissiveIntensity: 0.6 });
+  const frame = mat('#F6F4F0');
+  const ct = curtainTex();
+  (R.win || []).forEach((w) => {
+    wallPlane(w[0], w[1], w[2], w[3], w[4], glass, 0.005);
+    if (w[5]) {
+      const t = ct.clone(); t.needsUpdate = true; t.repeat.set((w[2] - w[1]) / 0.45, 1);
+      wallPlane(w[0], w[1], w[2], w[3], w[4], new THREE.MeshStandardMaterial({ map: t, color: col('#ffffff'), roughness: 1, transparent: true, opacity: 0.88 }), 0.06);
+    } else {
+      const m = (w[1] + w[2]) / 2;
+      wallPlane(w[0], m - 0.04, m + 0.04, w[3], w[4], frame, 0.02);
+      wallPlane(w[0], w[1], w[2], w[3] - 0.08, w[3], frame, 0.02);
+      if (w[0] === 'y') put(new THREE.Mesh(new THREE.BoxGeometry(w[2] - w[1] + 0.2, 0.06, 0.3), frame), m, 0.15, w[3] - 0.08);
+    }
+  });
+  (R.art || []).forEach((a, i) => wallPlane(a[0], a[1], a[2], a[3], a[4], mat(a[5], { roughness: 0.7 }), 0.02 + i % 2 * 0.012));
+  (R.rugs || []).forEach((r) => rbox({ x: r.x, y: r.y, w: r.w, d: r.d, h: 0.03, c: r.c, r: 0.01 }));
+  (R.prisms || []).forEach(prism);
+  R.boxes.forEach(rbox);
+  (R.trees || []).forEach(tree);
+  ids.filter((k) => LIGHTS[k].room === room).forEach(lightFixture);
+  $('#tags').innerHTML = ids.filter((k) => LIGHTS[k].room === room).map((k) => '<button class="tag" data-id="' + k + '" aria-pressed="' + (k === sel) + '"><i>' + (LIGHTS[k].bulbs > 1 ? '×' + LIGHTS[k].bulbs : '') + '</i><b>' + esc(LIGHTS[k].name) + '</b></button>').join('');
+  tagEls = {}; document.querySelectorAll('.tag').forEach((t) => { tagEls[t.dataset.id] = t; applyLight(t.dataset.id); });
+  frame3d(true);
+}
+function frame3d(resetPan) {
+  const R = ROOMS[room], W = R.w || 10, D = R.d || 10, w = stage.clientWidth, h = stage.clientHeight, asp = w / Math.max(1, h);
+  if (resetPan) {
+    const c = new THREE.Vector3(W / 2, 1.6, D / 2);
+    controls.target.copy(c); cam.position.set(c.x + 20, c.y + 16, c.z + 20); cam.zoom = 1; cam.lookAt(c); cam.updateMatrixWorld();
+    const v = new THREE.Vector3(), b = [1e9, -1e9, 1e9, -1e9];
+    [[0, 0, 0], [W, 0, 0], [0, 0, D], [W, 0, D], [0, WH, 0], [W, WH, 0], [0, WH, D]].forEach((p) => {
+      v.set(p[0], p[1], p[2]).applyMatrix4(cam.matrixWorldInverse);
+      b[0] = Math.min(b[0], v.x); b[1] = Math.max(b[1], v.x); b[2] = Math.min(b[2], v.y); b[3] = Math.max(b[3], v.y);
+    });
+    fitBox = b;
+  }
+  const b = fitBox, m = 0.25, bw = b[1] - b[0] + 2 * m, bh = b[3] - b[2] + 2 * m;
+  const hh = (bw / bh > asp ? bw / asp : bh) / 2, hw = hh * asp, cx = (b[0] + b[1]) / 2, cy = (b[2] + b[3]) / 2;
+  cam.left = cx - hw; cam.right = cx + hw; cam.top = cy + hh; cam.bottom = cy - hh; cam.updateProjectionMatrix();
+  if (resetPan) controls.update();
+}
+function start() {
+  if (!window.THREE || !THREE.OrbitControls) { $('#msg').textContent = 'The 3D view could not load here. Check your connection and reload.'; return; }
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  } catch (e) { $('#msg').textContent = 'This device could not start the 3D view.'; return; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  stage.prepend(renderer.domElement); $('#msg').remove();
+  scene = new THREE.Scene();
+  cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
+  controls = new THREE.OrbitControls(cam, renderer.domElement);
+  controls.enableRotate = false; controls.screenSpacePanning = true; controls.enableDamping = true;
+  controls.minZoom = 0.8; controls.maxZoom = 5;
+  controls.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
+  controls.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_PAN };
+  scene.add(new THREE.HemisphereLight(col('#b7c6db'), col('#6a5038'), 0.42));
+  const sun = new THREE.DirectionalLight(col('#fff1de'), 0.42);
+  sun.position.set(16, 22, 9); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 60 });
+  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02; sun.shadow.radius = 5;
+  sun.target.position.set(5, 0, 6); scene.add(sun, sun.target);
+  const ro = new ResizeObserver(() => { renderer.setSize(stage.clientWidth, stage.clientHeight, false); frame3d(false); });
+  ro.observe(stage);
+  renderer.setSize(stage.clientWidth, stage.clientHeight, false);
+  build();
+  const ray = new THREE.Raycaster(), v = new THREE.Vector2(); let down = null;
+  renderer.domElement.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
+  renderer.domElement.addEventListener('pointerup', (e) => {
+    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
+    const r = renderer.domElement.getBoundingClientRect();
+    v.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+    ray.setFromCamera(v, cam); const hit = ray.intersectObjects(pickables, false)[0];
+    if (hit) pick(hit.object.userData.id);
+  });
+  $('#tags').addEventListener('click', (e) => { const t = e.target.closest('.tag'); if (t) pick(t.dataset.id); });
+  $('#reset').addEventListener('click', () => frame3d(true));
+  const p = new THREE.Vector3();
+  (function loop() {
+    requestAnimationFrame(loop); controls.update(); renderer.render(scene, cam);
+    const w = stage.clientWidth, h = stage.clientHeight;
+    for (const id in tagEls) { p.copy(built[id].tagAt).project(cam); const t = tagEls[id]; t.style.left = ((p.x + 1) / 2 * w).toFixed(1) + 'px'; t.style.top = ((1 - p.y) / 2 * h).toFixed(1) + 'px'; }
+  })();
+}
+/* ---------- Spotify (real connection, login stays on this phone) ---------- */
+const SP_ID = '69099df869024529b203e6988e3bb57e';
+const SP_REDIRECT = location.origin + location.pathname.replace(/index\.html$/, '');
+const SP_SCOPES = 'user-read-playback-state user-modify-playback-state user-read-currently-playing';
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+  set(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+let tok = store.get('sp_tok'), msgT = 0;
+const sp = { playing: false, pos: 0, dur: 1, at: 0, item: null, device: null, devices: [] };
+const b64url = (buf) => btoa(String.fromCharCode.apply(null, new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+function spMsg(m) { $('#partist').textContent = m; msgT = Date.now(); }
+async function spLogin() {
+  const verifier = b64url(crypto.getRandomValues(new Uint8Array(48)));
+  const challenge = b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
+  const state = b64url(crypto.getRandomValues(new Uint8Array(12)));
+  store.set('sp_ver', verifier); store.set('sp_state', state);
+  location.href = 'https://accounts.spotify.com/authorize?' + new URLSearchParams({ response_type: 'code', client_id: SP_ID, scope: SP_SCOPES, code_challenge_method: 'S256', code_challenge: challenge, redirect_uri: SP_REDIRECT, state: state });
+}
+async function spToken(params) {
+  const r = await fetch('https://accounts.spotify.com/api/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(Object.assign({ client_id: SP_ID }, params)) });
+  if (!r.ok) throw new Error('token ' + r.status);
+  const j = await r.json();
+  tok = { access: j.access_token, refresh: j.refresh_token || (tok && tok.refresh), exp: Date.now() + (j.expires_in - 60) * 1000 };
+  store.set('sp_tok', tok);
+}
+async function spHandleRedirect() {
+  const q = new URLSearchParams(location.search);
+  if (!q.has('code') && !q.has('error')) return;
+  history.replaceState(null, '', SP_REDIRECT);
+  if (q.get('error') || q.get('state') !== store.get('sp_state')) { spMsg('Spotify login was cancelled'); return; }
+  try { await spToken({ grant_type: 'authorization_code', code: q.get('code'), redirect_uri: SP_REDIRECT, code_verifier: store.get('sp_ver') }); }
+  catch (e) { spMsg('Spotify login failed, try again'); }
+  store.set('sp_ver', null); store.set('sp_state', null);
+}
+async function spApi(path, method, body) {
+  if (!tok) return null;
+  if (Date.now() > tok.exp) {
+    try { await spToken({ grant_type: 'refresh_token', refresh_token: tok.refresh }); }
+    catch (e) { tok = null; store.set('sp_tok', null); renderPlayer(); return null; }
+  }
+  let r;
+  try { r = await fetch('https://api.spotify.com/v1' + path, { method: method || 'GET', headers: Object.assign({ Authorization: 'Bearer ' + tok.access }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined }); }
+  catch (e) { spMsg('No connection to Spotify'); return null; }
+  if (r.status === 401) { tok.exp = 0; return null; }
+  if (r.status === 204 || r.status === 202) return {};
+  if (!r.ok) { spMsg(r.status === 404 ? 'No active speaker, pick one below' : r.status === 403 ? 'Spotify refused this action' : 'Spotify error ' + r.status); return null; }
+  const t = await r.text(); return t ? JSON.parse(t) : {};
+}
+async function spPoll() {
+  if (!tok) return;
+  const s = await spApi('/me/player?additional_types=episode');
+  if (!s) return;
+  sp.item = s.item || null; sp.playing = !!s.is_playing; sp.pos = s.progress_ms || 0; sp.dur = (s.item && s.item.duration_ms) || 1; sp.at = Date.now(); sp.device = s.device || null;
+  renderPlayer();
+}
+async function spDevices() { const d = await spApi('/me/player/devices'); sp.devices = (d && d.devices) || []; renderPlayer(); }
+const later = (ms) => setTimeout(spPoll, ms);
+function renderPlayer() {
+  const on = !!tok;
+  $('#sconn').hidden = on; $('#play').hidden = !on; $('#sdisc').hidden = !on; $('#spk').hidden = !on;
+  if (!on) {
+    $('#ptitle').textContent = 'Spotify'; if (Date.now() - msgT > 4000) $('#partist').textContent = 'Not connected yet';
+    $('#cover').style.background = 'linear-gradient(135deg,#1ed760,#0d7a37)'; $('#prog').style.width = '0'; $('#volrow').hidden = true; return;
+  }
+  const it = sp.item;
+  $('#ptitle').textContent = it ? it.name : 'Nothing playing';
+  if (Date.now() - msgT > 4000) $('#partist').textContent = it ? (it.artists ? it.artists.map((a) => a.name).join(', ') : (it.show ? it.show.name : '')) : 'Start music or pick a speaker';
+  const imgs = it ? ((it.album && it.album.images) || it.images || []) : [];
+  const url = imgs.length ? imgs[imgs.length - 1].url.replace(/["\\()]/g, '') : '';
+  $('#cover').style.background = url ? 'center/cover no-repeat url("' + url + '")' : 'linear-gradient(135deg,#1ed760,#0d7a37)';
+  $('#playicon').innerHTML = sp.playing ? '<path d="M8 5v14M16 5v14"/>' : '<path d="M8 5l11 7-11 7z"/>';
+  $('#play').setAttribute('aria-label', sp.playing ? 'Pause' : 'Play');
+  $('#spkname').textContent = sp.device ? 'Playing on ' + sp.device.name : 'No speaker active';
+  $('#spks').innerHTML = sp.devices.length ? sp.devices.map((d) => '<button data-id="' + esc(d.id) + '" aria-pressed="' + !!d.is_active + '">' + esc(d.name) + '</button>').join('') : '<span class="sub">No speakers found. Play something on an Echo once, then reopen this list.</span>';
+  $('#volrow').hidden = !(sp.device && sp.device.supports_volume);
+  if (sp.device && document.activeElement !== $('#vol')) $('#vol').value = sp.device.volume_percent == null ? 50 : sp.device.volume_percent;
+  tickProgress();
+}
+function tickProgress() { const p = sp.playing ? sp.pos + (Date.now() - sp.at) : sp.pos; $('#prog').style.width = Math.min(100, p / sp.dur * 100).toFixed(1) + '%'; }
+$('#pexp').addEventListener('click', () => { const p = $('#player'), mini = p.classList.toggle('mini'); $('#pexp').setAttribute('aria-expanded', !mini); $('#pexp').setAttribute('aria-label', mini ? 'Show music controls' : 'Hide music controls'); if (!mini && tok) spDevices(); });
+$('#cover').addEventListener('click', () => $('#pexp').click());
+$('#sconn').addEventListener('click', spLogin);
+$('#play').addEventListener('click', async () => { const was = sp.playing; sp.playing = !was; sp.pos = sp.pos + (was ? Date.now() - sp.at : 0); sp.at = Date.now(); renderPlayer(); await spApi(was ? '/me/player/pause' : '/me/player/play', 'PUT'); later(700); });
+$('#next').addEventListener('click', async () => { await spApi('/me/player/next', 'POST'); later(700); });
+$('#prev').addEventListener('click', async () => { await spApi('/me/player/previous', 'POST'); later(700); });
+$('#spk').addEventListener('click', () => { const l = $('#spks'), open = l.hidden; l.hidden = !open; $('#spk').setAttribute('aria-expanded', open); if (open) spDevices(); });
+$('#spks').addEventListener('click', async (e) => { const b = e.target.closest('button'); if (!b) return; spMsg('Moving music…'); await spApi('/me/player', 'PUT', { device_ids: [b.dataset.id], play: true }); $('#spks').hidden = true; $('#spk').setAttribute('aria-expanded', false); later(1200); setTimeout(spDevices, 1500); });
+$('#vol').addEventListener('change', (e) => spApi('/me/player/volume?volume_percent=' + Math.round(+e.target.value), 'PUT'));
+$('#sdisc').addEventListener('click', () => { tok = null; store.set('sp_tok', null); renderPlayer(); });
+setInterval(tickProgress, 1000);
+setInterval(() => { if (!document.hidden) spPoll(); }, 5000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) spPoll(); });
+spHandleRedirect().then(() => { renderPlayer(); spPoll(); });
+
+
+let lastId = null, lastT = 0;
+function pick(id) {
+  const now = performance.now();
+  if (id === lastId && now - lastT < 400) { LIGHTS[id].on = !LIGHTS[id].on; applyLight(id); lastId = null; }
+  else { lastId = id; lastT = now; }
+  sel = id; renderUI();
+}
+renderUI();
+start();
+}
+</script>
+
+</body>
+</html>
