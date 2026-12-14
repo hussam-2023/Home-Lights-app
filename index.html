@@ -116,7 +116,7 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--accent)}
   <section class="stage" id="stage" aria-label="3D room view">
     <div class="msg" id="msg">Loading the 3D view…</div>
     <div class="tags" id="tags"></div>
-    <span class="hint">Double-tap a lamp to switch it · pinch to zoom</span>
+    <span class="hint">Double-tap a lamp to switch it · pinch to zoom · v6</span>
     <button class="reset" id="reset">Reset view</button>
   </section>
   <div class="side">
@@ -144,6 +144,7 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--accent)}
       <button class="cbtn" id="cbtn" aria-label="White and colour" aria-expanded="false" aria-controls="chips"></button></div>
     <div class="chips" id="chips" hidden></div>
     <div class="real" id="realrow" hidden><label for="tdev" class="sub">Real bulb</label><select id="tdev"></select></div>
+    <div class="sub" id="tstat" aria-live="polite"></div>
   </section>
   <form class="keyform" id="keyform" hidden><label for="tkey">Light helper password</label><input id="tkey" type="password" autocomplete="current-password"><div class="row2"><button type="submit" class="pill">Save</button><button type="button" class="pill" id="tcancel">Cancel</button></div><p class="sub" id="tmsg"></p></form>
   </div>
@@ -624,12 +625,14 @@ async function tLoad() {
   catch (e) { $('#linkbtn').textContent = 'Connect lights'; tNote(/key/i.test(e.message) ? 'Wrong helper password' : e.message); if (/key/i.test(e.message)) { tkey = null; store.set('tuya_key', null); } }
 }
 function sendReal(id) {
-  if (!tkey || !tmap[id]) return;
+  if (!tkey) return;
+  if (!tmap[id]) { if (sel === id && tdevs.length) $('#tstat').textContent = 'Not linked: choose its device under Real bulb first'; return; }
   clearTimeout(tTimers[id]);
+  $('#tstat').textContent = 'Sending to ' + LIGHTS[id].name + '\u2026';
   tTimers[id] = setTimeout(async () => {
     const l = LIGHTS[id];
-    try { await tReq('/devices/' + encodeURIComponent(tmap[id]), { on: l.on, bri: l.bri, color: l.color }); if (sel === id) { tNote('\u2713 Real bulb updated'); setTimeout(renderUI, 2500); } }
-    catch (e) { if (sel === id) tNote('Bulb not reached: ' + e.message); }
+    try { await tReq('/devices/' + encodeURIComponent(tmap[id]), { on: l.on, bri: l.bri, color: l.color }); $('#tstat').textContent = '\u2713 ' + l.name + ': real bulb updated'; }
+    catch (e) { $('#tstat').textContent = 'Bulb not reached: ' + e.message; }
   }, 250);
 }
 function renderLink() {
