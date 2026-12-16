@@ -6,6 +6,7 @@ const crypto = require('crypto');
 const mqtt = require('mqtt');
 const WebSocket = require('ws');
 const makeTapo = require('./tapo');
+const makeScenes = require('./scenes');
 
 const DIR = '/opt/lepro-bridge';
 const env = Object.assign({}, process.env);
@@ -147,6 +148,20 @@ function listForApp() {
 
 let ws = null, wait = 1, tapo = null;
 
+// ---- Scenes and schedules ----
+async function runDevice(a) {
+  const want = { on: a.on, bri: a.bri, color: a.color };
+  if (a.dev.indexOf('L:') === 0) {
+    const id = a.dev.slice(2);
+    if (tapo && tapo.has(id)) return tapo.set(Object.assign({ id }, want));
+    return setLight(Object.assign({ id }, want));
+  }
+  // Tuya devices go through the Cloudflare helper
+  const r = await fetch(env.WORKER_URL.replace(/\/$/, '') + '/devices/' + encodeURIComponent(a.dev), { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-app-key': env.APP_KEY }, body: JSON.stringify(want) });
+  if (!r.ok) throw new Error('Tuya ' + r.status + ' ' + (await r.text()).slice(0, 120));
+}
+const scenes = makeScenes({ dir: DIR, log, runDevice });
+
 // ---- Energy: every minute, note which real lights are on and how bright (saved on this server) ----
 const usage = (() => {
   const FILE = DIR + '/usage.json';
@@ -188,7 +203,9 @@ function connectRelay() {
     (async () => {
       try {
         out = m.op === 'devices' ? { list: listForApp().concat(tapo ? tapo.list() : []) }
-          : m.op === 'set' ? (tapo && tapo.has(m.id) ? await tapo.set(m) : setLight(m)) : m.op === 'usage' ? usage.forApp() : { error: 'unknown op' };
+          : m.op === 'set' ? (tapo && tapo.has(m.id) ? await tapo.set(m) : setLight(m)) : m.op === 'usage' ? usage.forApp()
+          : m.op === 'scenes' ? (m.method === 'POST' ? scenes.put(m.body) : scenes.forApp())
+          : m.op === 'run' ? await scenes.run(m.arg) : { error: 'unknown op' };
       } catch (e) { out = { error: e.message }; }
       out.rid = m.rid; if (ws.readyState === 1) ws.send(JSON.stringify(out));
     })();

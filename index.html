@@ -63,6 +63,31 @@ button:focus:not(:focus-visible){outline:none}
 .seg button[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 0 rgba(255,255,255,.06)}
 .set{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px}
 .set .sub{display:block}
+.scgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.scene{position:relative;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:18px;padding:14px 12px 12px;display:grid;gap:8px;min-height:92px}
+.scene b{font:600 15px/1.2 'Space Grotesk',Inter,sans-serif}
+.scene .dots{display:flex;gap:4px;flex-wrap:wrap}
+.scene .dots i{width:10px;height:10px;border-radius:50%}
+.scene .more{position:absolute;top:6px;right:6px;width:34px;height:34px;border:0;border-radius:50%;background:none;color:var(--muted);font-size:18px;line-height:1}
+.scene.run{border-color:#ffb45c;box-shadow:0 0 0 1px #ffb45c inset}
+.scene.add{border-style:dashed;color:var(--muted);place-content:center;text-align:center}
+.sched{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.sched:first-of-type{border-top:0}
+.sched .t{width:74px;font:600 17px 'Space Grotesk',Inter,sans-serif}
+.sched .t small{display:block;font:500 11px Inter,sans-serif;color:var(--muted)}
+.sched .d{flex:1;font-size:14px;text-align:left;border:0;background:none;padding:0}
+.sched .d small{display:block;color:var(--muted);font-size:12px}
+.sw.sm{width:50px;height:30px}.sw.sm::after{width:22px;height:22px}.sw.sm[aria-pressed=true]::after{left:24px}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.55);display:grid;align-items:end}
+.sheet>div{background:var(--panel);border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:18px max(4vw,18px) calc(18px + env(safe-area-inset-bottom,0px));display:grid;gap:12px;max-height:85vh;overflow:auto;width:100%;max-width:620px;justify-self:center}
+.sheet h3{margin:0;font:600 18px 'Space Grotesk',Inter,sans-serif}
+.sheet input[type=text],.sheet input[type=time],.sheet input[type=number],.sheet select{height:42px;border-radius:12px;border:1px solid var(--line);background:#0f1217;color:var(--ink);padding:0 12px;font-size:16px;width:100%}
+.ck{display:flex;flex-wrap:wrap;gap:8px}
+.ck button{height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:#11151b;font-size:13px}
+.ck button[aria-pressed=true]{border-color:#ffb45c;color:#ffb45c}
+.pill.pri{background:#ffb45c;color:#0f1217;border-color:#ffb45c;font-weight:600}
+.pill.danger{color:#ff7a7a}
+.toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#232a35;border:1px solid var(--line);border-radius:14px;padding:10px 16px;font-size:14px;z-index:30;box-shadow:0 8px 30px rgba(0,0,0,.4)}
 .dock{display:flex;justify-content:space-around;gap:4px;padding:6px max(4vw,12px) calc(6px + env(safe-area-inset-bottom,0px));background:rgba(15,18,23,.92);border-top:1px solid var(--line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .dock button{flex:1;max-width:120px;display:grid;justify-items:center;gap:2px;border:0;background:none;padding:6px 0;color:var(--muted);font-size:11px;font-weight:500;border-radius:14px}
 .dock svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -201,6 +226,12 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--accent)}
   </div>
   </div>
 
+  <div class="view page" id="v-scenes" hidden>
+    <div class="scgrid" id="sc-list"></div>
+    <section class="card"><div class="row"><h3>Schedules</h3><span class="sub" id="sc-sun"></span></div><div id="sc-sched"></div><button class="pill" id="sc-addsched" style="justify-self:start">+ Add schedule</button></section>
+    <p class="note">Scenes and schedules are kept on your Home Lights server, so schedules run even when your phone is off. Tap a scene to set it; tap ⋯ to change or delete it.</p>
+  </div>
+
   <div class="view page" id="v-energy" hidden>
     <div class="kpis">
       <div class="kpi hero"><small>Right now</small><b id="e-now">–</b><span id="e-now2">estimated</span></div>
@@ -227,10 +258,12 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--accent)}
 
   <nav class="dock" id="dock" aria-label="Sections">
     <button data-v="home" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+    <button data-v="scenes"><svg viewBox="0 0 24 24"><path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.6-.8z"/></svg>Scenes</button>
     <button data-v="energy"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Energy</button>
     <button data-v="more"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>Settings</button>
   </nav>
 </div>
+<div class="sheet" id="sheet" hidden><div id="sheetbody"></div></div>
 <form class="keyform" id="keyform" hidden><label for="tkey">Light helper password</label><input id="tkey" type="password" autocomplete="current-password"><div class="row2"><button type="submit" class="pill">Save</button><button type="button" class="pill" id="tcancel">Cancel</button></div><p class="sub" id="tmsg"></p></form>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -799,16 +832,17 @@ $('#keyform').addEventListener('submit', async (e) => {
 tLoad();
 
 /* ---------- Sections (bottom bar) ---------- */
-const APP_VER = 'v15';
+const APP_VER = 'v16';
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 $('#m-ver').textContent = 'Version ' + APP_VER;
 let view = 'home';
 function showView(v) {
   view = v;
-  ['home', 'energy', 'more'].forEach((k) => { $('#v-' + k).hidden = k !== v; });
+  ['home', 'scenes', 'energy', 'more'].forEach((k) => { $('#v-' + k).hidden = k !== v; });
   document.querySelectorAll('#dock button').forEach((b) => { if (b.dataset.v === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-  $('#ptitle-h').textContent = v === 'energy' ? 'Energy' : v === 'more' ? 'Settings' : 'My Home';
+  $('#ptitle-h').textContent = v === 'energy' ? 'Energy' : v === 'more' ? 'Settings' : v === 'scenes' ? 'Scenes' : 'My Home';
   if (v === 'energy') eLoad();
+  if (v === 'scenes') scLoad();
 }
 $('#dock').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) showView(b.dataset.v); });
 
@@ -872,6 +906,115 @@ function eRender() {
 }
 $('#e-lamps').addEventListener('change', (e) => { const k = e.target.dataset.k; if (!k) return; const v = parseFloat(e.target.value); if (v >= 0) { eW[k] = v; store.set('watts', eW); eRender(); } });
 setInterval(() => { if (view === 'energy') eLoad(); }, 60 * 1000);
+
+/* ---------- Scenes and schedules (kept on the Home Lights server) ---------- */
+let sc = { scenes: [], schedules: [] }, scSun = null, scNext = {}, scLoaded = false;
+const W_ = '#FFB45C', N_ = '#FFF1DC';
+const on_ = (bri, color) => ({ on: true, bri, color: color || W_ }), off_ = { on: false };
+const DEF_SCENES = [
+  { id: 'cozy', name: 'Cozy evening', lamps: { w1: on_(45), w2: on_(45), ls: on_(40), sv: on_(35), tv: on_(25), xm: { on: true }, st: on_(35), ch: off_ } },
+  { id: 'movie', name: 'Movie night', lamps: { w1: off_, w2: off_, ls: on_(12), sv: off_, tv: on_(30, '#4C8DFF'), xm: { on: true }, st: off_, ch: off_, kt: off_ } },
+  { id: 'dinner', name: 'Dinner', lamps: { ch: on_(75), st: on_(45), w1: on_(35), w2: on_(35), sv: on_(30), ls: off_, tv: off_ } },
+  { id: 'bedtime', name: 'Bedtime', lamps: Object.assign(Object.fromEntries(ids.map((k) => [k, off_])), { nl: on_(12), nr: on_(12) }) }
+];
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+function toast(m) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
+function actionsFor(lamps) {
+  const out = [];
+  Object.entries(lamps || {}).forEach(([k, st]) => {
+    if (!LIGHTS[k]) return;
+    tlist(k).forEach((dev) => out.push(LIGHTS[k].plug || !st.on ? { dev, on: !!st.on } : { dev, on: true, bri: st.bri, color: st.color }));
+  });
+  return out;
+}
+const allDevs = () => [...new Set(ids.flatMap((k) => tlist(k)))];
+function scPayload() { return { scenes: sc.scenes.map((s) => Object.assign({}, s, { actions: actionsFor(s.lamps) })), schedules: sc.schedules, allDevices: allDevs() }; }
+async function scPush() {
+  const r = await tReq('/lepro/scenes', scPayload());
+  if (r && r.sun) { scSun = r.sun; scNext = Object.fromEntries((r.next || []).map((x) => [x.id, x.at])); }
+}
+async function scLoad() {
+  if (!tkey) { $('#sc-list').innerHTML = '<div class="note" style="grid-column:1/3">Connect your lights in Settings first.</div>'; return; }
+  try {
+    const r = await tReq('/lepro/scenes');
+    sc = { scenes: r.scenes || [], schedules: r.schedules || [] }; scSun = r.sun; scNext = Object.fromEntries((r.next || []).map((x) => [x.id, x.at]));
+    if (!sc.scenes.length && !store.get('sc_seeded')) { sc.scenes = DEF_SCENES.map((s) => Object.assign({}, s)); store.set('sc_seeded', true); await scPush(); }
+    else if (JSON.stringify(scPayload().scenes.map((s) => s.actions)) !== JSON.stringify((r.scenes || []).map((s) => s.actions))) await scPush(); // keep server in step with bulb links
+    scLoaded = true;
+  } catch (e) { toast('Scenes: ' + e.message); }
+  scRender();
+}
+function scDots(s) { return Object.entries(s.lamps || {}).filter(([k, v]) => v.on && LIGHTS[k]).slice(0, 10).map(([k, v]) => '<i style="background:' + (LIGHTS[k].plug ? '#3ddc84' : v.color || W_) + ';opacity:' + (LIGHTS[k].plug ? 1 : 0.35 + 0.65 * (v.bri || 100) / 100) + '"></i>').join(''); }
+function scRender() {
+  $('#sc-list').innerHTML = sc.scenes.map((s) => '<button class="scene" data-run="' + esc(s.id) + '"><b>' + esc(s.name) + '</b><span class="dots">' + scDots(s) + '</span><span class="sub">' + Object.values(s.lamps || {}).filter((v) => v.on).length + ' lights on</span><span class="more" data-edit="' + esc(s.id) + '" role="button" aria-label="Edit ' + esc(s.name) + '">⋯</span></button>').join('') +
+    '<button class="scene" data-run="alloff"><b>All off</b><span class="dots"></span><span class="sub">every light</span></button><button class="scene add" id="sc-new"><b>+ New scene</b><span class="sub">from the lights as they are now</span></button>';
+  const nm = (id) => id === 'alloff' ? 'All off' : (sc.scenes.find((s) => s.id === id) || {}).name || '(deleted scene)';
+  $('#sc-sched').innerHTML = sc.schedules.map((x) => '<div class="sched"><div class="t">' + esc(scNext[x.id] || x.time || '') + '<small>' + (x.at === 'sunset' || x.at === 'sunrise' ? x.at + (x.offset ? (x.offset > 0 ? ' +' : ' ') + x.offset + ' min' : '') : 'time') + '</small></div><button class="d" data-sedit="' + esc(x.id) + '">' + esc(nm(x.scene)) + '<small>' + (x.days && x.days.length && x.days.length < 7 ? x.days.map((d) => DAYS[d]).join(' ') : 'Every day') + '</small></button><button class="sw sm" data-stog="' + esc(x.id) + '" aria-pressed="' + !!x.on + '" aria-label="Schedule on"></button></div>').join('') || '<div class="note">No schedules yet. Try lights on at sunset.</div>';
+  $('#sc-sun').textContent = scSun ? '☀ ' + scSun.sunrise + ' · ☾ ' + scSun.sunset : '';
+}
+function applyScene(id) {
+  const lamps = id === 'alloff' ? Object.fromEntries(ids.map((k) => [k, off_])) : ((sc.scenes.find((s) => s.id === id) || {}).lamps || {});
+  Object.entries(lamps).forEach(([k, v]) => { const l = LIGHTS[k]; if (!l) return; l.on = !!v.on; if (v.on && v.bri) l.bri = v.bri; if (v.on && v.color) l.color = v.color; applyLight(k); });
+  renderUI();
+}
+async function runScene(id, el) {
+  applyScene(id);
+  if (el) { document.querySelectorAll('.scene').forEach((b) => b.classList.toggle('run', b === el)); }
+  try { const r = await tReq('/lepro/run/' + encodeURIComponent(id), {}); toast((id === 'alloff' ? 'All off' : sc.scenes.find((s) => s.id === id).name) + (r.failed ? ' · ' + r.failed + ' bulbs not reached' : ' ✓')); }
+  catch (e) { toast('Could not set scene: ' + e.message); }
+}
+function sheet(html) { $('#sheetbody').innerHTML = html; $('#sheet').hidden = false; }
+function closeSheet() { $('#sheet').hidden = true; }
+$('#sheet').addEventListener('click', (e) => { if (e.target.id === 'sheet' || e.target.dataset.close !== undefined) closeSheet(); });
+function sceneSheet(s) {
+  const isNew = !s, lit = Object.keys(ROOMS).filter((r) => ids.some((k) => LIGHTS[k].room === r && LIGHTS[k].on));
+  const rooms = isNew ? lit : Object.keys(ROOMS).filter((r) => ids.some((k) => LIGHTS[k].room === r && s.lamps[k]));
+  sheet('<h3>' + (isNew ? 'New scene' : 'Edit scene') + '</h3><input type="text" id="sh-name" placeholder="Name, e.g. Reading" value="' + esc(isNew ? '' : s.name) + '">' +
+    '<div class="sub">' + (isNew ? 'Saves the lights in these rooms exactly as they are now:' : 'Rooms in this scene:') + '</div><div class="ck" id="sh-rooms">' + Object.keys(ROOMS).map((r) => '<button data-r="' + r + '" aria-pressed="' + rooms.includes(r) + '">' + esc(ROOMS[r].name) + '</button>').join('') + '</div>' +
+    (isNew ? '' : '<label class="set"><span>Update to the lights as they are now</span><input type="checkbox" id="sh-upd"></label>') +
+    '<div class="row2"><button class="pill pri" id="sh-save">Save</button><button class="pill" data-close>Cancel</button>' + (isNew ? '' : '<button class="pill danger" id="sh-del" style="margin-left:auto">Delete</button>') + '</div>');
+  $('#sh-rooms').onclick = (e) => { const b = e.target.closest('button'); if (b) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); };
+  $('#sh-save').onclick = async () => {
+    const name = $('#sh-name').value.trim() || 'My scene', sel = [...document.querySelectorAll('#sh-rooms button[aria-pressed=true]')].map((b) => b.dataset.r);
+    const snap = (k) => LIGHTS[k].plug ? { on: LIGHTS[k].on } : LIGHTS[k].on ? { on: true, bri: LIGHTS[k].bri, color: LIGHTS[k].color } : { on: false };
+    if (isNew) sc.scenes.push({ id: 's' + Date.now().toString(36), name, lamps: Object.fromEntries(ids.filter((k) => sel.includes(LIGHTS[k].room)).map((k) => [k, snap(k)])) });
+    else {
+      s.name = name; const upd = $('#sh-upd').checked, keep = {};
+      ids.filter((k) => sel.includes(LIGHTS[k].room)).forEach((k) => { keep[k] = upd || !s.lamps[k] ? snap(k) : s.lamps[k]; });
+      s.lamps = keep;
+    }
+    closeSheet(); try { await scPush(); toast('Scene saved'); } catch (e) { toast(e.message); } scRender();
+  };
+  if (!isNew) $('#sh-del').onclick = async () => { sc.scenes = sc.scenes.filter((x) => x !== s); closeSheet(); try { await scPush(); } catch (e) { toast(e.message); } scRender(); };
+}
+function schedSheet(x) {
+  const isNew = !x; x = x || { id: 'h' + Date.now().toString(36), at: 'sunset', offset: 0, time: '22:00', scene: (sc.scenes[0] || {}).id || 'alloff', days: [], on: true };
+  sheet('<h3>' + (isNew ? 'New schedule' : 'Edit schedule') + '</h3><div class="seg" id="sh-at">' + [['time', 'At a time'], ['sunset', 'Sunset'], ['sunrise', 'Sunrise']].map((o) => '<button data-a="' + o[0] + '" aria-pressed="' + (x.at === o[0]) + '">' + o[1] + '</button>').join('') + '</div>' +
+    '<input type="time" id="sh-time" value="' + esc(x.time || '22:00') + '"><label class="set" id="sh-offrow"><span>Minutes before (−) or after (+)</span><input type="number" id="sh-off" value="' + (x.offset || 0) + '" style="width:90px"></label>' +
+    '<label class="sub" for="sh-scene">Scene</label><select id="sh-scene">' + sc.scenes.map((s) => '<option value="' + esc(s.id) + '"' + (s.id === x.scene ? ' selected' : '') + '>' + esc(s.name) + '</option>').join('') + '<option value="alloff"' + (x.scene === 'alloff' ? ' selected' : '') + '>All off</option></select>' +
+    '<div class="sub">Days (none = every day)</div><div class="ck" id="sh-days">' + [1, 2, 3, 4, 5, 6, 0].map((d) => '<button data-d="' + d + '" aria-pressed="' + (x.days || []).includes(d) + '">' + DAYS[d] + '</button>').join('') + '</div>' +
+    '<div class="row2"><button class="pill pri" id="sh-save">Save</button><button class="pill" data-close>Cancel</button>' + (isNew ? '' : '<button class="pill danger" id="sh-del" style="margin-left:auto">Delete</button>') + '</div>');
+  let at = x.at; const sync = () => { $('#sh-time').hidden = at !== 'time'; $('#sh-offrow').hidden = at === 'time'; };
+  sync();
+  $('#sh-at').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; at = b.dataset.a; document.querySelectorAll('#sh-at button').forEach((y) => y.setAttribute('aria-pressed', y === b)); sync(); };
+  $('#sh-days').onclick = (e) => { const b = e.target.closest('button'); if (b) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); };
+  $('#sh-save').onclick = async () => {
+    Object.assign(x, { at, time: $('#sh-time').value || '22:00', offset: parseInt($('#sh-off').value, 10) || 0, scene: $('#sh-scene').value, days: [...document.querySelectorAll('#sh-days button[aria-pressed=true]')].map((b) => +b.dataset.d) });
+    if (isNew) sc.schedules.push(x);
+    closeSheet(); try { await scPush(); toast('Schedule saved'); } catch (e) { toast(e.message); } scRender();
+  };
+  if (!isNew) $('#sh-del').onclick = async () => { sc.schedules = sc.schedules.filter((y) => y !== x); closeSheet(); try { await scPush(); } catch (e) { toast(e.message); } scRender(); };
+}
+$('#sc-list').addEventListener('click', (e) => {
+  const ed = e.target.closest('[data-edit]'); if (ed) { e.stopPropagation(); sceneSheet(sc.scenes.find((s) => s.id === ed.dataset.edit)); return; }
+  if (e.target.closest('#sc-new')) { sceneSheet(null); return; }
+  const b = e.target.closest('[data-run]'); if (b) runScene(b.dataset.run, b);
+});
+$('#sc-sched').addEventListener('click', async (e) => {
+  const t = e.target.closest('[data-stog]'); if (t) { const x = sc.schedules.find((y) => y.id === t.dataset.stog); x.on = !x.on; scRender(); try { await scPush(); } catch (er) { toast(er.message); } return; }
+  const d = e.target.closest('[data-sedit]'); if (d) schedSheet(sc.schedules.find((y) => y.id === d.dataset.sedit));
+});
+$('#sc-addsched').addEventListener('click', () => schedSheet(null));
 
 let lastId = null, lastT = 0;
 function pick(id) {

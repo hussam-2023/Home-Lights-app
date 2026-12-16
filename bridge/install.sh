@@ -21,6 +21,7 @@ echo "Node.js $(node -v) ready"
 mkdir -p $DIR && cd $DIR
 curl -fsSL $REPO/bridge.js -o bridge.js
 curl -fsSL $REPO/tapo.js -o tapo.js
+curl -fsSL $REPO/scenes.js -o scenes.js
 [ -f tplink-ca.pem ] || curl -fsSL https://raw.githubusercontent.com/piekstra/tplink-cloud-api/main/tplinkcloud/certs/tplink-ca-chain.pem -o tplink-ca.pem || true
 if [ ! -f client_key.pem ]; then
   echo "== Fetching the Lepro app client key (from the public lepro_led add-on) =="

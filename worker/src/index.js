@@ -100,11 +100,12 @@ export class Bridge {
     const rid = crypto.randomUUID();
     const body = req.method === 'POST' ? await req.json() : null;
     const parts = url.pathname.split('/').filter(Boolean);
-    const msg = parts.length === 3 ? Object.assign({ op: 'set', id: decodeURIComponent(parts[2]) }, body) : parts[1] === 'usage' ? { op: 'usage' } : { op: 'devices' };
+    const msg = parts[1] === 'devices' ? (parts.length === 3 ? Object.assign({ op: 'set', id: decodeURIComponent(parts[2]) }, body) : { op: 'devices' })
+      : { op: parts[1], arg: parts[2] && decodeURIComponent(parts[2]), method: req.method, body };
     msg.rid = rid;
     const answer = new Promise((resolve) => {
       this.pending.set(rid, resolve);
-      setTimeout(() => { if (this.pending.delete(rid)) resolve({ error: 'Lepro bridge did not answer in time' }); }, 9000);
+      setTimeout(() => { if (this.pending.delete(rid)) resolve({ error: 'Lepro bridge did not answer in time' }); }, msg.op === 'run' ? 25000 : 9000);
     });
     ws.send(JSON.stringify(msg));
     const r = await answer;
