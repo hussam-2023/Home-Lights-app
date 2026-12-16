@@ -48,13 +48,23 @@ module.exports = function makeTapo({ email, password, dir, log }) {
   }
   const check = (j, what) => { if (j.error_code !== 0) throw new Error('Tapo ' + what + ' -> ' + j.error_code + ' ' + (j.msg || '')); return j.result || {}; };
 
-  async function login() {
+  async function login(askCode) {
     const st = check(await post(START_HOST, '/api/v2/account/getAccountStatusAndUrl', { appType: APP, cloudUserName: email }), 'account lookup');
     host = st.appServerUrl || START_HOST;
     const r = await post(START_HOST, '/api/v2/account/login', { appVersion: APP_VER, refreshTokenNeeded: true, platform: 'iOS 14.8', cloudPassword: password, terminalUUID: termId, cloudUserName: email, terminalName: 'Home Lights', terminalMeta: '3', appType: APP });
-    if (r.error_code === -20677 || (r.result && (r.result.MFAProcessId || r.result.mfaProcessId))) throw new Error('Tapo account has two-step verification on; switch it off in the Tapo app to let the bridge sign in');
-    const res = check(r, 'login'); token = res.token;
-    log('logged in to Tapo at', host.replace(/^https:\/\//, ''));
+    const res = check(r, 'login');
+    const mfa = res.MFAProcessId || res.mfaProcessId;
+    if (mfa) {
+      // TP-Link wants this new "phone" confirmed once with a code sent by email.
+      if (!askCode) throw new Error('Tapo wants a one-time email code for this server: run the Tapo verify step');
+      check(await post(START_HOST, '/api/v2/account/getEmailVC4TerminalMFA', { cloudPassword: password, locale: 'en_US', terminalUUID: termId, cloudUserName: email, appType: APP }), 'send email code');
+      const code = (await askCode()).trim();
+      const v = await post(START_HOST, '/api/v2/account/checkMFACodeAndLogin', { cloudUserName: email, MFAProcessId: mfa, appType: APP, MFAType: 2, code, terminalBindEnabled: true });
+      token = check(v, 'email code').token;
+      log('Tapo verified this server; it will not ask again');
+    } else token = res.token;
+    if (!token) throw new Error('Tapo login gave no token');
+    log('logged in to Tapo, account server', host.replace(/^https:\/\//, ''));
   }
   const nameOf = (a) => { try { const s = Buffer.from(a, 'base64').toString('utf8'); if (s && /^[\x20-\x7e -￿]+$/.test(s) && Buffer.from(s).toString('base64').replace(/=+$/, '') === String(a).replace(/=+$/, '')) return s; } catch (e) {} return a; };
   const TYPES = ['SMART.TAPOBULB', 'SMART.TAPOPLUG', 'SMART.TAPOSWITCH', 'SMART.KASAPLUG', 'SMART.KASASWITCH', 'SMART.TAPOHUB', 'SMART.IPCAMERA', 'SMART.TAPOSENSOR'];
@@ -115,5 +125,13 @@ module.exports = function makeTapo({ email, password, dir, log }) {
     return devices.map((d) => { const s = state[d.id] || {}; return { id: d.id, name: d.name + ' (Tapo)', online: !!d.online, model: d.model, state: { on: s.device_on, bri: s.brightness } }; });
   }
   async function start() { await login(); await loadDevices(); setInterval(() => loadDevices().catch((e) => log('Tapo refresh failed:', e.message)), 30 * 60 * 1000); }
-  return { start, set, list, has: (id) => String(id).startsWith('T:') };
+  return { start, set, list, has: (id) => String(id).startsWith('T:'), verify: async (askCode) => { await login(askCode); await loadDevices(); } };
 };
+
+// One-time setup: `node tapo.js verify` asks TP-Link to email a code and confirms this server with it.
+if (require.main === module && process.argv[2] === 'verify') {
+  const rl = require('readline').createInterface({ input: process.stdin, output: process.stdout });
+  const t = module.exports({ email: process.env.TAPO_EMAIL, password: process.env.TAPO_PASSWORD, dir: '/opt/lepro-bridge', log: (...a) => console.log(...a) });
+  t.verify(() => new Promise((res) => { console.log('TP-Link has emailed you a verification code.'); rl.question('Code from the email: ', res); }))
+    .then(() => { console.log('OK'); rl.close(); }, (e) => { console.log('Failed:', e.message); rl.close(); process.exitCode = 1; });
+}
