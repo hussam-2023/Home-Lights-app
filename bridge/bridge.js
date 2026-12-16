@@ -1,0 +1,129 @@
+// Lepro bridge: keeps a connection to the Lepro cloud and to the Home Lights helper on Cloudflare.
+// Written for Home Lights; reads its settings from /etc/lepro-bridge.env (see install.sh).
+'use strict';
+const fs = require('fs');
+const crypto = require('crypto');
+const mqtt = require('mqtt');
+const WebSocket = require('ws');
+
+const DIR = '/opt/lepro-bridge';
+const env = process.env;
+const API = 'https://' + ({ eu: 'api-eu-iot.lepro.com', na: 'api-na-iot.lepro.com', us: 'api-us-iot.lepro.com', fe: 'api-fe-iot.lepro.com' }[env.LEPRO_REGION || 'eu']);
+const log = (...a) => console.log(new Date().toISOString(), ...a);
+
+const md5 = (s) => crypto.createHash('md5').update(s).digest('hex');
+const h = md5(env.LEPRO_EMAIL || 'x');
+const MAC = '02:' + [0, 2, 4, 6, 8].map((i) => h.slice(i, i + 2)).join(':');
+let token = null, mqttInfo = null, devices = [], state = {}, client = null;
+
+function headers(extra) {
+  return Object.assign({
+    'Content-Type': 'application/json', 'App-Version': '1.0.9.202', 'Device-Model': 'home_lights_bridge', 'Device-System': 'linux',
+    GMT: '+0', Language: 'en', Platform: '2', 'Screen-Size': '1536*2048', Slanguage: 'en', Timestamp: String(Math.floor(Date.now() / 1000)),
+    'User-Agent': 'LE/1.0.9.202 (Home Lights bridge)'
+  }, token ? { Authorization: 'Bearer ' + token } : {}, extra || {});
+}
+async function api(path, body) {
+  const r = await fetch(API + path, { method: body ? 'POST' : 'GET', headers: headers(), body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json();
+  if (j.code !== 0) throw new Error('Lepro ' + path + ' -> ' + j.code + ' ' + (j.msg || ''));
+  return j.data;
+}
+async function login() {
+  const ts = String(Math.floor(Date.now() / 1000));
+  for (const wait of [0, 20, 60, 180]) {
+    if (wait) { log('login throttled, waiting', wait, 's'); await new Promise((r) => setTimeout(r, wait * 1000)); }
+    try {
+      token = null;
+      const d = await api('/user/login', { platform: '2', account: env.LEPRO_EMAIL, password: env.LEPRO_PASSWORD, mac: MAC, timestamp: ts, language: 'en', fcmToken: '' });
+      token = d.token; log('logged in to Lepro'); return;
+    } catch (e) { if (!/-905/.test(e.message)) throw e; }
+  }
+  throw new Error('Lepro keeps refusing the login (too many attempts). Try again later.');
+}
+async function download(url, file) {
+  const r = await fetch(url, { headers: headers() });
+  if (!r.ok) throw new Error('download ' + r.status + ' ' + url);
+  fs.writeFileSync(file, Buffer.from(await r.arrayBuffer()));
+}
+async function loadDevices() {
+  const ts = Math.floor(Date.now() / 1000);
+  const fam = await api('/family/list/timestamp/' + ts);
+  const list = [];
+  for (const f of (fam.list || [])) {
+    const d = await api('/v3/device/list/fid/' + f.fid + '/timestamp/' + ts);
+    (d.list || []).forEach((x) => list.push(x));
+  }
+  devices = list.map((x) => ({ id: String(x.did), name: x.name, series: x.series || '' }));
+  list.forEach((x) => { state[String(x.did)] = Object.assign(state[String(x.did)] || {}, { d1: x.switch !== undefined ? x.switch : x.d1, d3: x.d3, online: x.online !== undefined ? x.online : 1 }); });
+  log('found', devices.length, 'Lepro devices');
+}
+async function startLepro() {
+  await login();
+  const prof = await api('/user/profile');
+  mqttInfo = prof.mqtt;
+  await download(mqttInfo.root, DIR + '/root_ca.pem');
+  await download(mqttInfo.cert, DIR + '/client_cert.pem');
+  await loadDevices();
+  const idFile = DIR + '/client_id';
+  if (!fs.existsSync(idFile)) fs.writeFileSync(idFile, 'lepro-app-' + crypto.randomBytes(16).toString('hex'));
+  if (client) client.end(true);
+  client = mqtt.connect('mqtts://' + mqttInfo.host + ':' + mqttInfo.port, {
+    clientId: fs.readFileSync(idFile, 'utf8').trim(), reconnectPeriod: 5000, keepalive: 60,
+    ca: fs.readFileSync(DIR + '/root_ca.pem'), cert: fs.readFileSync(DIR + '/client_cert.pem'), key: fs.readFileSync(DIR + '/client_key.pem')
+  });
+  client.on('connect', () => { log('MQTT connected'); devices.forEach((d) => client.subscribe('le/' + d.id + '/prp/#')); });
+  client.on('error', (e) => log('MQTT error', e.message));
+  client.on('message', (topic, buf) => {
+    const p = topic.split('/'); if (p[0] !== 'le') return;
+    try { const m = JSON.parse(buf.toString()); if (m.d) state[p[1]] = Object.assign(state[p[1]] || {}, m.d); } catch (e) {}
+  });
+}
+function hexToHsv(hex) {
+  const n = parseInt(hex.slice(1), 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+  let hue = 0; if (d) hue = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return { h: Math.round((hue * 60 + 360) % 360), s: max ? d / max : 0 };
+}
+const WHITES = { '#FFB45C': 0, '#FFF1DC': 500, '#DCEBFF': 1000 };
+const hex4 = (v) => Math.max(0, Math.round(v)).toString(16).toUpperCase().padStart(4, '0');
+function setLight(m) {
+  if (!client || !client.connected) throw new Error('not connected to Lepro yet');
+  const bri = Math.max(1, Math.min(100, m.bri || 100)) * 10;
+  let d;
+  if (m.on === false) d = { d1: 0 };
+  else if (m.color && WHITES[m.color.toUpperCase()] !== undefined) d = { d1: 1, d2: 0, d3: bri, d4: WHITES[m.color.toUpperCase()] };
+  else if (m.color) { const c = hexToHsv(m.color); d = { d1: 1, d2: 1, d5: hex4(c.h) + hex4(c.s * 1000) + hex4(bri) }; }
+  else d = { d1: 1, d3: bri };
+  client.publish('le/' + m.id + '/prp/set', JSON.stringify({ id: Math.floor(Math.random() * 1e9), t: Math.floor(Date.now() / 1000), d }));
+  state[m.id] = Object.assign(state[m.id] || {}, d);
+  return { ok: true, sent: d };
+}
+function listForApp() {
+  return devices.map((d) => { const s = state[d.id] || {}; return { id: d.id, name: d.name, online: s.online !== 0, model: d.series, state: { on: s.d1 === undefined ? undefined : !!s.d1, bri: s.d3 ? Math.round(s.d3 / 10) : undefined } }; });
+}
+
+let ws = null, wait = 1;
+function connectRelay() {
+  ws = new WebSocket(env.WORKER_URL.replace(/^http/, 'ws').replace(/\/$/, '') + '/bridge', { headers: { 'x-app-key': env.APP_KEY, origin: 'https://lepro-bridge.local' } });
+  let ping;
+  ws.on('open', () => { wait = 1; log('connected to Cloudflare helper'); ping = setInterval(() => ws.readyState === 1 && ws.send('ping'), 30000); });
+  ws.on('message', (buf) => {
+    const txt = buf.toString(); if (txt === 'pong') return;
+    let m; try { m = JSON.parse(txt); } catch (e) { return; }
+    let out;
+    try { out = m.op === 'devices' ? { list: listForApp() } : m.op === 'set' ? setLight(m) : { error: 'unknown op' }; }
+    catch (e) { out = { error: e.message }; }
+    out.rid = m.rid; ws.send(JSON.stringify(out));
+  });
+  ws.on('close', (code) => { clearInterval(ping); log('helper connection closed', code, '- retrying in', wait, 's'); setTimeout(connectRelay, wait * 1000); wait = Math.min(wait * 2, 60); });
+  ws.on('error', (e) => log('helper connection error', e.message));
+}
+
+(async () => {
+  for (const k of ['LEPRO_EMAIL', 'LEPRO_PASSWORD', 'WORKER_URL', 'APP_KEY']) if (!env[k]) { log('missing setting', k); process.exit(1); }
+  connectRelay();
+  try { await startLepro(); }
+  catch (e) { log('Lepro start failed:', e.message); setTimeout(() => process.exit(1), 30000); }
+  setInterval(() => loadDevices().catch((e) => { log('refresh failed:', e.message); if (/401|token|-1/.test(e.message)) startLepro().catch((x) => log(x.message)); }), 30 * 60 * 1000);
+})();

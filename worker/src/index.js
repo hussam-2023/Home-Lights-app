@@ -80,14 +80,58 @@ async function setLight(env, id, want) {
   return { ok: true, sent: cmds };
 }
 
+// Keeps the Lepro bridge's WebSocket and passes app requests to it.
+export class Bridge {
+  constructor(ctx, env) {
+    this.ctx = ctx; this.env = env; this.pending = new Map();
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
+  }
+  async fetch(req) {
+    const url = new URL(req.url);
+    if (url.pathname === '/bridge') {
+      if (req.headers.get('Upgrade') !== 'websocket') return new Response('Expected WebSocket', { status: 426 });
+      this.ctx.getWebSockets().forEach((w) => { try { w.close(1012, 'replaced'); } catch (e) {} });
+      const pair = new WebSocketPair();
+      this.ctx.acceptWebSocket(pair[1]);
+      return new Response(null, { status: 101, webSocket: pair[0] });
+    }
+    const ws = this.ctx.getWebSockets()[0];
+    if (!ws) return Response.json({ error: 'Lepro bridge is offline' }, { status: 503 });
+    const rid = crypto.randomUUID();
+    const body = req.method === 'POST' ? await req.json() : null;
+    const parts = url.pathname.split('/').filter(Boolean);
+    const msg = parts.length === 3 ? Object.assign({ op: 'set', id: decodeURIComponent(parts[2]) }, body) : { op: 'devices' };
+    msg.rid = rid;
+    const answer = new Promise((resolve) => {
+      this.pending.set(rid, resolve);
+      setTimeout(() => { if (this.pending.delete(rid)) resolve({ error: 'Lepro bridge did not answer in time' }); }, 9000);
+    });
+    ws.send(JSON.stringify(msg));
+    const r = await answer;
+    return Response.json(r, { status: r.error ? 502 : 200 });
+  }
+  async webSocketMessage(ws, data) {
+    let m; try { m = JSON.parse(data); } catch (e) { return; }
+    const resolve = m.rid && this.pending.get(m.rid);
+    if (resolve) { this.pending.delete(m.rid); delete m.rid; resolve(m); }
+  }
+  async webSocketClose(ws, code) { try { ws.close(code, 'closed'); } catch (e) {} }
+}
+
 export default {
   async fetch(req, env) {
     const cors = { 'Access-Control-Allow-Origin': env.APP_ORIGIN, 'Access-Control-Allow-Headers': 'content-type, x-app-key', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Vary': 'Origin' };
     const out = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: Object.assign({ 'Content-Type': 'application/json' }, cors) });
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
     if (!env.APP_KEY || req.headers.get('x-app-key') !== env.APP_KEY) return out({ error: 'Wrong or missing app key' }, 401);
-    if (!env.TUYA_SECRET || !env.TUYA_UID) return out({ error: 'TUYA_SECRET or TUYA_UID is not set in Cloudflare' }, 500);
     const url = new URL(req.url), parts = url.pathname.split('/').filter(Boolean);
+    if (parts[0] === 'bridge' || parts[0] === 'lepro') {
+      const stub = env.BRIDGE.get(env.BRIDGE.idFromName('lepro'));
+      const r = await stub.fetch(req);
+      if (parts[0] === 'bridge') return r;
+      return new Response(r.body, { status: r.status, headers: Object.assign({ 'Content-Type': 'application/json' }, cors) });
+    }
+    if (!env.TUYA_SECRET || !env.TUYA_UID) return out({ error: 'TUYA_SECRET or TUYA_UID is not set in Cloudflare' }, 500);
     try {
       if (req.method === 'GET' && parts[0] === 'devices' && parts.length === 1) {
         const j = await tuya(env, 'GET', '/v1.0/users/' + env.TUYA_UID + '/devices');

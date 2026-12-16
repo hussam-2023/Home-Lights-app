@@ -12,3 +12,12 @@ APP_ORIGIN = "https://hussam-2023.github.io"
 #   APP_KEY      - a password you choose; the app sends it with every request
 # And this one as a plain variable:
 #   TUYA_UID     - the UID shown under Devices > Link App Account
+
+# Relay for the Lepro bridge on the Oracle server (it connects in over a WebSocket)
+[[durable_objects.bindings]]
+name = "BRIDGE"
+class_name = "Bridge"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Bridge"]
