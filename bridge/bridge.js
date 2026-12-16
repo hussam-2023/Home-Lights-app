@@ -10,7 +10,8 @@ const DIR = '/opt/lepro-bridge';
 const env = Object.assign({}, process.env);
 // Pasting into a terminal can wrap text in invisible paste markers; strip them and stray spaces.
 for (const k of ['LEPRO_EMAIL', 'LEPRO_PASSWORD', 'APP_KEY', 'WORKER_URL']) if (env[k]) env[k] = env[k].replace(/\x1b\[20[01]~/g, '').replace(/[\x00-\x1f\x7f]/g, '').trim();
-const API = 'https://' + ({ eu: 'api-eu-iot.lepro.com', na: 'api-na-iot.lepro.com', us: 'api-us-iot.lepro.com', fe: 'api-fe-iot.lepro.com' }[env.LEPRO_REGION || 'eu']);
+const HOSTS = { eu: 'api-eu-iot.lepro.com', na: 'api-na-iot.lepro.com', us: 'api-us-iot.lepro.com', fe: 'api-fe-iot.lepro.com' };
+let API = 'https://' + HOSTS[env.LEPRO_REGION || 'eu'];
 const log = (...a) => console.log(new Date().toISOString(), ...a);
 
 const md5 = (s) => crypto.createHash('md5').update(s).digest('hex');
@@ -31,17 +32,43 @@ async function api(path, body) {
   if (j.code !== 0) throw new Error('Lepro ' + path + ' -> ' + j.code + ' ' + (j.msg || ''));
   return j.data;
 }
-async function login() {
+async function regionHint() {
+  // Ask Lepro which server the account lives on (same first call as the official app).
+  try {
+    const ts = String(Math.floor(Date.now() / 1000));
+    const r = await fetch('https://api-iot.lepro.com/user/region', {
+      method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Platform: '2', Timestamp: ts, Language: 'en', Slanguage: 'en', 'User-Agent': 'LE/1.0.9.202 (Home Lights bridge)' },
+      body: new URLSearchParams({ account: env.LEPRO_EMAIL, timestamp: ts }).toString()
+    });
+    const j = await r.json();
+    log('region lookup:', j.code, (j.data && j.data.apiHost) || j.msg || '');
+    return j.data && j.data.apiHost;
+  } catch (e) { log('region lookup failed:', e.message); return null; }
+}
+async function loginAt(host) {
+  API = 'https://' + host;
   const ts = String(Math.floor(Date.now() / 1000));
   for (const wait of [0, 20, 60, 180]) {
     if (wait) { log('login throttled, waiting', wait, 's'); await new Promise((r) => setTimeout(r, wait * 1000)); }
     try {
       token = null;
       const d = await api('/user/login', { platform: '2', account: env.LEPRO_EMAIL, password: env.LEPRO_PASSWORD, mac: MAC, timestamp: ts, language: 'en', fcmToken: '' });
-      token = d.token; log('logged in to Lepro'); return;
+      token = d.token; log('logged in to Lepro at', host); return;
     } catch (e) { if (!/-905/.test(e.message)) throw e; }
   }
   throw new Error('Lepro keeps refusing the login (too many attempts). Try again later.');
+}
+async function login() {
+  const hint = await regionHint();
+  const order = [...new Set([hint, HOSTS[env.LEPRO_REGION || 'eu'], ...Object.values(HOSTS)].filter(Boolean))];
+  let last;
+  for (const host of order) {
+    try { return await loginAt(host); } catch (e) {
+      last = e; log('login at', host, 'failed:', e.message);
+      if (!/-202/.test(e.message)) throw e; // only "account not exists" is worth trying another server
+    }
+  }
+  throw last;
 }
 async function download(url, file) {
   const r = await fetch(url, { headers: headers() });
@@ -124,7 +151,7 @@ function connectRelay() {
 
 (async () => {
   for (const k of ['LEPRO_EMAIL', 'LEPRO_PASSWORD', 'WORKER_URL', 'APP_KEY']) if (!env[k]) { log('missing setting', k); process.exit(1); }
-  log('settings: email', env.LEPRO_EMAIL.replace(/^(.).*(@.*)$/, '$1***$2'), '| password length', env.LEPRO_PASSWORD.length, '| app key length', env.APP_KEY.length);
+  log('settings: email', env.LEPRO_EMAIL.replace(/^(.{0,4}).*(@.*)$/, '$1***$2'), '(' + env.LEPRO_EMAIL.length + ' chars)', '| password length', env.LEPRO_PASSWORD.length, '| app key length', env.APP_KEY.length);
   connectRelay();
   try { await startLepro(); }
   catch (e) { log('Lepro start failed:', e.message); setTimeout(() => process.exit(1), 30000); }
