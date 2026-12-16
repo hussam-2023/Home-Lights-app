@@ -7,7 +7,9 @@ const mqtt = require('mqtt');
 const WebSocket = require('ws');
 
 const DIR = '/opt/lepro-bridge';
-const env = process.env;
+const env = Object.assign({}, process.env);
+// Pasting into a terminal can wrap text in invisible paste markers; strip them and stray spaces.
+for (const k of ['LEPRO_EMAIL', 'LEPRO_PASSWORD', 'APP_KEY', 'WORKER_URL']) if (env[k]) env[k] = env[k].replace(/\x1b\[20[01]~/g, '').replace(/[\x00-\x1f\x7f]/g, '').trim();
 const API = 'https://' + ({ eu: 'api-eu-iot.lepro.com', na: 'api-na-iot.lepro.com', us: 'api-us-iot.lepro.com', fe: 'api-fe-iot.lepro.com' }[env.LEPRO_REGION || 'eu']);
 const log = (...a) => console.log(new Date().toISOString(), ...a);
 
@@ -122,6 +124,7 @@ function connectRelay() {
 
 (async () => {
   for (const k of ['LEPRO_EMAIL', 'LEPRO_PASSWORD', 'WORKER_URL', 'APP_KEY']) if (!env[k]) { log('missing setting', k); process.exit(1); }
+  log('settings: email', env.LEPRO_EMAIL.replace(/^(.).*(@.*)$/, '$1***$2'), '| password length', env.LEPRO_PASSWORD.length, '| app key length', env.APP_KEY.length);
   connectRelay();
   try { await startLepro(); }
   catch (e) { log('Lepro start failed:', e.message); setTimeout(() => process.exit(1), 30000); }

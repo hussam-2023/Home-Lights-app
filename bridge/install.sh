@@ -33,6 +33,8 @@ if [ ! -f /etc/lepro-bridge.env ]; then
   read -rp  "Lepro app email: " LE </dev/tty
   read -rsp "Lepro app password: " LP </dev/tty; echo
   read -rsp "Home Lights password (the APP_KEY you set in Cloudflare): " AK </dev/tty; echo
+  clean() { printf '%s' "$1" | sed 's/\x1b\[20[01]~//g' | tr -d '\000-\037\177'; }
+  LE=$(clean "$LE"); LP=$(clean "$LP"); AK=$(clean "$AK")
   umask 077
   printf 'LEPRO_EMAIL=%s\nLEPRO_PASSWORD=%s\nAPP_KEY=%s\nWORKER_URL=https://home-lights-app.hussam-a-almutairi.workers.dev\nLEPRO_REGION=eu\n' "$LE" "$LP" "$AK" > /etc/lepro-bridge.env
 fi
