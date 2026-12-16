@@ -130,6 +130,7 @@ module.exports = function makeTapo({ email, password, dir, log }) {
 
 // One-time setup: `node tapo.js verify` asks TP-Link to email a code and confirms this server with it.
 if (require.main === module && process.argv[2] === 'verify') {
+  try { fs.readFileSync('/etc/lepro-bridge.env', 'utf8').split('\n').forEach((l) => { const i = l.indexOf('='); if (i > 0 && !process.env[l.slice(0, i)]) process.env[l.slice(0, i)] = l.slice(i + 1); }); } catch (e) {}
   const rl = require('readline').createInterface({ input: process.stdin, output: process.stdout });
   const t = module.exports({ email: process.env.TAPO_EMAIL, password: process.env.TAPO_PASSWORD, dir: '/opt/lepro-bridge', log: (...a) => console.log(...a) });
   t.verify(() => new Promise((res) => { console.log('TP-Link has emailed you a verification code.'); rl.question('Code from the email: ', res); }))
