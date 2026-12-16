@@ -5,11 +5,12 @@ const fs = require('fs');
 const crypto = require('crypto');
 const mqtt = require('mqtt');
 const WebSocket = require('ws');
+const makeTapo = require('./tapo');
 
 const DIR = '/opt/lepro-bridge';
 const env = Object.assign({}, process.env);
 // Pasting into a terminal can wrap text in invisible paste markers; strip them and stray spaces.
-for (const k of ['LEPRO_EMAIL', 'LEPRO_PASSWORD', 'APP_KEY', 'WORKER_URL']) if (env[k]) env[k] = env[k].replace(/\x1b\[20[01]~/g, '').replace(/[\x00-\x1f\x7f]/g, '').trim();
+for (const k of ['LEPRO_EMAIL', 'LEPRO_PASSWORD', 'APP_KEY', 'WORKER_URL', 'TAPO_EMAIL', 'TAPO_PASSWORD']) if (env[k]) env[k] = env[k].replace(/\x1b\[20[01]~/g, '').replace(/[\x00-\x1f\x7f]/g, '').trim();
 const HOSTS = { eu: 'api-eu-iot.lepro.com', na: 'api-na-iot.lepro.com', us: 'api-us-iot.lepro.com', fe: 'api-fe-iot.lepro.com' };
 let API = 'https://' + HOSTS[env.LEPRO_REGION || 'eu'];
 const log = (...a) => console.log(new Date().toISOString(), ...a);
@@ -144,7 +145,7 @@ function listForApp() {
   return devices.map((d) => { const s = state[d.id] || {}; return { id: d.id, name: d.name, online: s.online !== 0, model: d.series, state: { on: s.d1 === undefined ? undefined : !!s.d1, bri: s.d2 === 1 && hsvV(s) ? Math.round(hsvV(s) / 10) : s.d3 ? Math.round(s.d3 / 10) : undefined, color: colorOf(s) } }; });
 }
 
-let ws = null, wait = 1;
+let ws = null, wait = 1, tapo = null;
 function connectRelay() {
   ws = new WebSocket(env.WORKER_URL.replace(/^http/, 'ws').replace(/\/$/, '') + '/bridge', { headers: { 'x-app-key': env.APP_KEY, origin: 'https://lepro-bridge.local' } });
   let ping;
@@ -153,9 +154,13 @@ function connectRelay() {
     const txt = buf.toString(); if (txt === 'pong') return;
     let m; try { m = JSON.parse(txt); } catch (e) { return; }
     let out;
-    try { out = m.op === 'devices' ? { list: listForApp() } : m.op === 'set' ? setLight(m) : { error: 'unknown op' }; }
-    catch (e) { out = { error: e.message }; }
-    out.rid = m.rid; ws.send(JSON.stringify(out));
+    (async () => {
+      try {
+        out = m.op === 'devices' ? { list: listForApp().concat(tapo ? tapo.list() : []) }
+          : m.op === 'set' ? (tapo && tapo.has(m.id) ? await tapo.set(m) : setLight(m)) : { error: 'unknown op' };
+      } catch (e) { out = { error: e.message }; }
+      out.rid = m.rid; if (ws.readyState === 1) ws.send(JSON.stringify(out));
+    })();
   });
   ws.on('close', (code) => { clearInterval(ping); log('helper connection closed', code, '- retrying in', wait, 's'); setTimeout(connectRelay, wait * 1000); wait = Math.min(wait * 2, 60); });
   ws.on('error', (e) => log('helper connection error', e.message));
@@ -165,6 +170,10 @@ function connectRelay() {
   for (const k of ['LEPRO_EMAIL', 'LEPRO_PASSWORD', 'WORKER_URL', 'APP_KEY']) if (!env[k]) { log('missing setting', k); process.exit(1); }
   log('settings: email', env.LEPRO_EMAIL.replace(/^(.{0,4}).*(@.*)$/, '$1***$2'), '(' + env.LEPRO_EMAIL.length + ' chars)', '| password length', env.LEPRO_PASSWORD.length, '| app key length', env.APP_KEY.length);
   connectRelay();
+  if (env.TAPO_EMAIL && env.TAPO_PASSWORD) {
+    tapo = makeTapo({ email: env.TAPO_EMAIL, password: env.TAPO_PASSWORD, dir: DIR, log });
+    tapo.start().catch((e) => log('Tapo start failed:', e.message));
+  }
   try { await startLepro(); }
   catch (e) { log('Lepro start failed:', e.message); setTimeout(() => process.exit(1), 30000); }
   setInterval(() => loadDevices().catch((e) => { log('refresh failed:', e.message); if (/401|token|-1/.test(e.message)) startLepro().catch((x) => log(x.message)); }), 30 * 60 * 1000);

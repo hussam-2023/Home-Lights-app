@@ -20,6 +20,8 @@ export PATH=/opt/node/bin:$PATH
 echo "Node.js $(node -v) ready"
 mkdir -p $DIR && cd $DIR
 curl -fsSL $REPO/bridge.js -o bridge.js
+curl -fsSL $REPO/tapo.js -o tapo.js
+[ -f tplink-ca.pem ] || curl -fsSL https://raw.githubusercontent.com/piekstra/tplink-cloud-api/main/tplinkcloud/certs/tplink-ca-chain.pem -o tplink-ca.pem || true
 if [ ! -f client_key.pem ]; then
   echo "== Fetching the Lepro app client key (from the public lepro_led add-on) =="
   curl -fsSL https://raw.githubusercontent.com/Sanji78/lepro_led/main/custom_components/lepro_led/client_key.pem -o client_key.pem
@@ -37,6 +39,16 @@ if [ ! -f /etc/lepro-bridge.env ]; then
   LE=$(clean "$LE"); LP=$(clean "$LP"); AK=$(clean "$AK")
   umask 077
   printf 'LEPRO_EMAIL=%s\nLEPRO_PASSWORD=%s\nAPP_KEY=%s\nWORKER_URL=https://home-lights-app.hussam-a-almutairi.workers.dev\nLEPRO_REGION=eu\n' "$LE" "$LP" "$AK" > /etc/lepro-bridge.env
+fi
+if ! grep -q '^TAPO_EMAIL=' /etc/lepro-bridge.env; then
+  echo "== Tapo (office ceiling light). Press Enter to skip =="
+  read -rp  "Tapo app email: " TE </dev/tty
+  if [ -n "$TE" ]; then
+    read -rsp "Tapo app password: " TP </dev/tty; echo
+    clean() { printf '%s' "$1" | sed 's/\x1b\[20[01]~//g' | tr -d '\000-\037\177'; }
+    TE=$(clean "$TE"); TP=$(clean "$TP")
+    umask 077; printf 'TAPO_EMAIL=%s\nTAPO_PASSWORD=%s\n' "$TE" "$TP" >> /etc/lepro-bridge.env
+  fi
 fi
 cat > /etc/systemd/system/lepro-bridge.service <<UNIT
 [Unit]
