@@ -146,6 +146,37 @@ function listForApp() {
 }
 
 let ws = null, wait = 1, tapo = null;
+
+// ---- Energy: every minute, note which real lights are on and how bright (saved on this server) ----
+const usage = (() => {
+  const FILE = DIR + '/usage.json';
+  let u = { since: Date.now(), days: {} };
+  try { u = JSON.parse(fs.readFileSync(FILE, 'utf8')); } catch (e) {}
+  const day = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' });
+  const hour = () => +new Date().toLocaleString('en-GB', { timeZone: 'Europe/Zurich', hour: '2-digit', hour12: false }) % 24;
+  function now() {
+    const out = [];
+    devices.forEach((d) => { const s = state[d.id] || {}; if (s.d1) out.push([d.id, s.d2 === 1 && hsvV(s) ? hsvV(s) / 10 : s.d3 ? s.d3 / 10 : 100]); });
+    if (tapo) tapo.list().forEach((d) => { if (d.state.on) out.push([d.id, d.state.bri || 100]); });
+    return out;
+  }
+  function tick() {
+    const k = day(), h = hour(), D = (u.days[k] = u.days[k] || { dev: {}, hours: Array(24).fill(0) });
+    now().forEach(([id, bri]) => {
+      const f = 0.1 + 0.9 * Math.max(1, Math.min(100, bri)) / 100; // LED power roughly follows brightness
+      const e = (D.dev[id] = D.dev[id] || [0, 0]); e[0] += 1; e[1] += f;
+      D.hours[h] += f;
+    });
+  }
+  function save() {
+    const keys = Object.keys(u.days).sort(); while (keys.length > 400) delete u.days[keys.shift()];
+    try { fs.writeFileSync(FILE, JSON.stringify(u)); } catch (e) { log('usage save failed', e.message); }
+  }
+  setInterval(tick, 60 * 1000);
+  setInterval(save, 5 * 60 * 1000);
+  process.on('SIGTERM', () => { save(); process.exit(0); });
+  return { forApp: () => ({ since: u.since, days: u.days, now: now(), names: Object.fromEntries(devices.map((d) => [d.id, d.name]).concat(tapo ? tapo.list().map((d) => [d.id, d.name]) : [])) }) };
+})();
 function connectRelay() {
   ws = new WebSocket(env.WORKER_URL.replace(/^http/, 'ws').replace(/\/$/, '') + '/bridge', { headers: { 'x-app-key': env.APP_KEY, origin: 'https://lepro-bridge.local' } });
   let ping;
@@ -157,7 +188,7 @@ function connectRelay() {
     (async () => {
       try {
         out = m.op === 'devices' ? { list: listForApp().concat(tapo ? tapo.list() : []) }
-          : m.op === 'set' ? (tapo && tapo.has(m.id) ? await tapo.set(m) : setLight(m)) : { error: 'unknown op' };
+          : m.op === 'set' ? (tapo && tapo.has(m.id) ? await tapo.set(m) : setLight(m)) : m.op === 'usage' ? usage.forApp() : { error: 'unknown op' };
       } catch (e) { out = { error: e.message }; }
       out.rid = m.rid; if (ws.readyState === 1) ws.send(JSON.stringify(out));
     })();

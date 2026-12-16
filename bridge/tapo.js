@@ -124,7 +124,21 @@ module.exports = function makeTapo({ email, password, dir, log }) {
   function list() {
     return devices.map((d) => { const s = state[d.id] || {}; return { id: d.id, name: d.name + ' (Tapo)', online: !!d.online, model: d.model, state: { on: s.device_on, bri: s.brightness } }; });
   }
-  async function start() { await login(); await loadDevices(); setInterval(() => loadDevices().catch((e) => log('Tapo refresh failed:', e.message)), 30 * 60 * 1000); }
+  async function poll() {
+    // Read each bulb's real on/off and brightness, so lights switched in the Tapo app or by Alexa are seen too.
+    for (const d of devices) {
+      try {
+        const r = await pass(d, { method: 'get_device_info' });
+        const i = (r && (r.result || r)) || {};
+        if (i.device_on !== undefined) state[d.id] = Object.assign(state[d.id] || {}, { device_on: !!i.device_on, brightness: i.brightness });
+      } catch (e) { /* keep the last known state */ }
+    }
+  }
+  async function start() {
+    await login(); await loadDevices(); await poll();
+    setInterval(() => loadDevices().catch((e) => log('Tapo refresh failed:', e.message)), 30 * 60 * 1000);
+    setInterval(() => poll().catch(() => {}), 5 * 60 * 1000);
+  }
   return { start, set, list, has: (id) => String(id).startsWith('T:'), verify: async (askCode) => { await login(askCode); await loadDevices(); } };
 };
 

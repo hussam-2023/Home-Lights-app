@@ -100,7 +100,7 @@ export class Bridge {
     const rid = crypto.randomUUID();
     const body = req.method === 'POST' ? await req.json() : null;
     const parts = url.pathname.split('/').filter(Boolean);
-    const msg = parts.length === 3 ? Object.assign({ op: 'set', id: decodeURIComponent(parts[2]) }, body) : { op: 'devices' };
+    const msg = parts.length === 3 ? Object.assign({ op: 'set', id: decodeURIComponent(parts[2]) }, body) : parts[1] === 'usage' ? { op: 'usage' } : { op: 'devices' };
     msg.rid = rid;
     const answer = new Promise((resolve) => {
       this.pending.set(rid, resolve);

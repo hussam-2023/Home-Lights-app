@@ -28,10 +28,51 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-
 button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:focus:not(:focus-visible){outline:none}
 .stage,.stage *{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.app{height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;padding-top:env(safe-area-inset-top,0px)}
+.app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding-top:env(safe-area-inset-top,0px)}
+.views{min-height:0;position:relative}
+.view{height:100%;min-height:0}
+.home{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.page{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px max(4vw,16px) 24px;display:grid;gap:12px;align-content:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px 16px;display:grid;gap:10px}
+.card h3{margin:0;font:600 15px/1.2 'Space Grotesk',Inter,sans-serif}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px}
+.kpi small{display:block;color:var(--muted);font-size:12px}
+.kpi b{display:block;font:600 22px/1.15 'Space Grotesk',Inter,sans-serif;letter-spacing:-.02em;margin-top:2px}
+.kpi span{color:var(--muted);font-size:12px}
+.kpi.hero b{color:#ffb45c}
+.chart svg{width:100%;height:150px;display:block}
+#e-hours svg{height:110px}
+.chart text{fill:var(--muted);font:11px Inter,sans-serif}
+.brk{display:grid;gap:8px}
+.brk .r{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px}
+.brk .r small{color:var(--muted);font-size:12px;text-align:right}
+.brk .r i{grid-column:1/3;height:6px;border-radius:3px;background:#262c36;overflow:hidden}
+.brk .r i em{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#ffb45c,#ff8a5c)}
+.lamp{display:flex;align-items:center;gap:10px;font-size:14px;padding:4px 0;border-top:1px solid var(--line)}
+.lamp:first-child{border-top:0}
+.lamp span{flex:1}
+.lamp small{color:var(--muted);font-size:12px}
+.lamp input{width:64px;height:34px;border-radius:10px;border:1px solid var(--line);background:#0f1217;color:var(--ink);text-align:right;padding:0 8px;font-size:15px}
+.note{color:var(--muted);font-size:12px;line-height:1.5}
+.seg{display:flex;gap:4px;background:#11151b;border:1px solid var(--line);border-radius:14px;padding:3px}
+.seg button{flex:1;height:32px;border:0;border-radius:11px;background:none;font-size:13px;font-weight:500;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 0 rgba(255,255,255,.06)}
+.set{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px}
+.set .sub{display:block}
+.dock{display:flex;justify-content:space-around;gap:4px;padding:6px max(4vw,12px) calc(6px + env(safe-area-inset-bottom,0px));background:rgba(15,18,23,.92);border-top:1px solid var(--line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.dock button{flex:1;max-width:120px;display:grid;justify-items:center;gap:2px;border:0;background:none;padding:6px 0;color:var(--muted);font-size:11px;font-weight:500;border-radius:14px}
+.dock svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dock button[aria-current=page]{color:var(--ink)}
+.dock button[aria-current=page] svg{stroke:#ffb45c;filter:drop-shadow(0 0 6px rgba(255,180,92,.45))}
+.allbtn{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px 0 10px;border-radius:22px;border:1px solid var(--line);background:var(--panel);font-weight:500;font-size:14px}
+.allbtn i{width:22px;height:22px;border-radius:50%;background:#3a4250;display:grid;place-items:center;transition:background .2s,box-shadow .2s}
+.allbtn i svg{width:14px;height:14px;fill:none;stroke:#0f1217;stroke-width:2.4;stroke-linecap:round}
+.allbtn[data-any=true] i{background:#ffb45c;box-shadow:0 0 12px rgba(255,180,92,.6)}
 .tabs{padding-bottom:4px!important}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px max(4vw,16px,env(safe-area-inset-right,0px)) 0 max(4vw,16px,env(safe-area-inset-left,0px))}
 .top small{display:block;color:var(--muted);font-size:13px}
+.top{padding-bottom:6px}
 h1{margin:0;font:600 22px/1.1 'Space Grotesk',Inter,sans-serif;letter-spacing:-.02em}
 .btns{display:flex;gap:8px;flex:none}
 .keyform{position:fixed;left:50%;top:25%;transform:translateX(-50%);width:min(340px,90vw);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:10px;z-index:10;box-shadow:0 12px 40px rgba(0,0,0,.5)}
@@ -45,9 +86,11 @@ h1{margin:0;font:600 22px/1.1 'Space Grotesk',Inter,sans-serif;letter-spacing:-.
 .real select{flex:1;height:36px;border-radius:10px;background:#0f1217;color:var(--ink);border:1px solid var(--line);font-size:14px;padding:0 8px}
 .pill{height:40px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--panel);font-weight:500}
 .tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:8px max(4vw,16px)}
-.tab{flex:none;height:36px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--panel);font-size:14px;font-weight:500;display:flex;align-items:center;gap:8px}
-.tab span{font-size:12px;opacity:.7}
-.tab[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab{flex:none;height:38px;padding:0 14px 0 12px;border-radius:20px;border:1px solid var(--line);background:var(--panel);font-size:14px;font-weight:500;display:flex;align-items:center;gap:8px;color:var(--muted)}
+.tab::before{content:'';width:8px;height:8px;border-radius:50%;background:#3a4250}
+.tab[data-lit=true]::before{background:#ffb45c;box-shadow:0 0 8px rgba(255,180,92,.8)}
+.tab span{font-size:12px;opacity:.75}
+.tab[aria-pressed=true]{background:#232a35;color:var(--ink);border-color:#3a4350}
 .stage{position:relative;overflow:hidden;touch-action:none;background:radial-gradient(120% 90% at 50% 40%,#1d2330,#0f1217 70%)}
 .stage canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
 .tags{position:absolute;inset:0;pointer-events:none}
@@ -104,7 +147,7 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--accent)}
 .chips{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:2px}
 .chip{flex:none;width:36px;height:36px;border-radius:50%;border:3px solid transparent;outline:1px solid rgba(255,255,255,.12)}
 .chip[aria-pressed=true]{border-color:#fff}
-@media(min-width:900px){.app{grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto auto minmax(0,1fr)}.top,.tabs{grid-column:1/3}.stage{grid-row:3}.side{grid-row:3;align-self:start;margin:0 16px 16px 0}}
+@media(min-width:900px){.home{grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto minmax(0,1fr)}.tabs{grid-column:1/3}.stage{grid-row:2}.side{grid-row:2;align-self:start;margin:0 16px 16px 0}.page{max-width:760px;margin:0 auto;width:100%}}
 @media(prefers-reduced-motion:reduce){.sw,.sw::after{transition:none}}
 </style>
 </head>
@@ -113,14 +156,16 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--accent)}
 
 <div class="app">
   <header class="top">
-    <div><small id="summary">Loading your home…</small><h1>My Home</h1></div>
-    <div class="btns"><button class="pill" id="linkbtn">Connect lights</button><button class="pill" id="alloff">All off</button></div>
+    <div><small id="summary">Loading your home…</small><h1 id="ptitle-h">My Home</h1></div>
+    <button class="allbtn" id="alloff" data-any="false"><i><svg viewBox="0 0 24 24"><path d="M12 4v8M7.5 7.5a6 6 0 1 0 9 0"/></svg></i><span id="alltxt">All off</span></button>
   </header>
+  <main class="views">
+  <div class="view home" id="v-home">
   <nav class="tabs" id="tabs" aria-label="Rooms"></nav>
   <section class="stage" id="stage" aria-label="3D room view">
     <div class="msg" id="msg">Loading the 3D view…</div>
     <div class="tags" id="tags"></div>
-    <span class="hint">Double-tap a lamp to switch it · pinch to zoom · v12</span>
+    <span class="hint">Double-tap a lamp to switch it · pinch to zoom</span>
     <button class="reset" id="reset">Reset view</button>
   </section>
   <div class="side">
@@ -150,9 +195,40 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--accent)}
     <div id="realrow" hidden></div>
     <div class="sub" id="tstat" aria-live="polite"></div>
   </section>
-  <form class="keyform" id="keyform" hidden><label for="tkey">Light helper password</label><input id="tkey" type="password" autocomplete="current-password"><div class="row2"><button type="submit" class="pill">Save</button><button type="button" class="pill" id="tcancel">Cancel</button></div><p class="sub" id="tmsg"></p></form>
   </div>
+  </div>
+
+  <div class="view page" id="v-energy" hidden>
+    <div class="kpis">
+      <div class="kpi hero"><small>Right now</small><b id="e-now">–</b><span id="e-now2">estimated</span></div>
+      <div class="kpi"><small>Today</small><b id="e-today">–</b><span id="e-today2"></span></div>
+      <div class="kpi"><small>This month</small><b id="e-month">–</b><span id="e-month2"></span></div>
+    </div>
+    <section class="card chart"><div class="row"><h3>Last 14 days</h3><span class="sub" id="e-avg"></span></div><div id="e-chart"></div></section>
+    <section class="card chart"><div class="row"><h3>When your lights are on</h3><span class="sub">today, by hour</span></div><div id="e-hours"></div></section>
+    <section class="card"><div class="row"><h3>By room</h3><div class="seg" id="e-range"><button data-r="today" aria-pressed="false">Today</button><button data-r="month" aria-pressed="true">Month</button></div></div><div class="brk" id="e-rooms"></div></section>
+    <section class="card"><h3>Bulb wattage</h3><div class="note">Watts per bulb, from the box or the bulb. Change any that are wrong.</div><div id="e-lamps"></div></section>
+    <p class="note" id="e-note"></p>
+  </div>
+
+  <div class="view page" id="v-more" hidden>
+    <section class="card"><h3>Lights</h3>
+      <div class="set"><div>Real bulbs<span class="sub" id="m-lights">Not connected</span></div><button class="pill" id="linkbtn">Connect lights</button></div>
+    </section>
+    <section class="card"><h3>Energy</h3>
+      <label class="set"><div>Electricity price<span class="sub">CHF per kWh, from your bill</span></div><input id="e-price" type="number" step="0.001" min="0" inputmode="decimal" style="width:90px;height:38px;border-radius:10px;border:1px solid var(--line);background:#0f1217;color:var(--ink);text-align:right;padding:0 8px;font-size:15px"></label>
+    </section>
+    <section class="card"><h3>About</h3><div class="set"><div>Home Lights 3D<span class="sub" id="m-ver"></span></div></div></section>
+  </div>
+  </main>
+
+  <nav class="dock" id="dock" aria-label="Sections">
+    <button data-v="home" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+    <button data-v="energy"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Energy</button>
+    <button data-v="more"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>Settings</button>
+  </nav>
 </div>
+<form class="keyform" id="keyform" hidden><label for="tkey">Light helper password</label><input id="tkey" type="password" autocomplete="current-password"><div class="row2"><button type="submit" class="pill">Save</button><button type="button" class="pill" id="tcancel">Cancel</button></div><p class="sub" id="tmsg"></p></form>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -255,11 +331,12 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 function renderUI() {
   const on = ids.filter((k) => LIGHTS[k].on).length;
   const bulbs = ids.reduce((n, k) => n + LIGHTS[k].bulbs, 0);
-  $('#summary').textContent = ids.length + ' lights · ' + bulbs + ' bulbs · ' + on + ' on';
-  $('#alloff').textContent = on ? 'All off' : 'All on';
+  const hr = new Date().getHours(), greet = hr < 5 ? 'Good night' : hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
+  $('#summary').textContent = greet + ' · ' + on + ' of ' + ids.length + ' lights on';
+  $('#alltxt').textContent = on ? 'All off' : 'All on'; $('#alloff').dataset.any = !!on;
   $('#tabs').innerHTML = Object.keys(ROOMS).map((r) => {
     const inR = ids.filter((k) => LIGHTS[k].room === r);
-    return '<button class="tab" data-room="' + r + '" aria-pressed="' + (r === room) + '">' + esc(ROOMS[r].name) + '<span>' + inR.filter((k) => LIGHTS[k].on).length + '/' + inR.length + '</span></button>';
+    return '<button class="tab" data-room="' + r + '" data-lit="' + inR.some((k) => LIGHTS[k].on) + '" aria-pressed="' + (r === room) + '">' + esc(ROOMS[r].name) + '<span>' + inR.filter((k) => LIGHTS[k].on).length + '/' + inR.length + '</span></button>';
   }).join('');
   const l = LIGHTS[sel];
   $('#lname').textContent = l.name;
@@ -659,7 +736,7 @@ function tApplyStatus() {
 }
 async function tLoad() {
   if (!tkey) return;
-  try { tdevs = await tFetchAll(); $('#linkbtn').textContent = 'Lights ✓'; tApplyStatus(); renderUI(); }
+  try { tdevs = await tFetchAll(); $('#linkbtn').textContent = 'Change'; $('#m-lights').textContent = 'Connected · ' + tdevs.length + ' real lights'; tApplyStatus(); renderUI(); }
   catch (e) { $('#linkbtn').textContent = 'Connect lights'; tNote(/key/i.test(e.message) ? 'Wrong helper password' : e.message); if (/key/i.test(e.message)) { tkey = null; store.set('tuya_key', null); } }
 }
 const tWhat = {};
@@ -715,11 +792,85 @@ $('#keyform').addEventListener('submit', async (e) => {
   e.preventDefault(); const prev = tkey; tkey = $('#tkey').value.trim(); $('#tmsg').textContent = 'Checking…';
   try {
     tdevs = await tFetchAll(); store.set('tuya_key', tkey);
-    $('#keyform').hidden = true; $('#tkey').value = ''; $('#tmsg').textContent = ''; $('#linkbtn').textContent = 'Lights ✓';
+    $('#keyform').hidden = true; $('#tkey').value = ''; $('#tmsg').textContent = ''; $('#linkbtn').textContent = 'Change'; $('#m-lights').textContent = 'Connected · ' + tdevs.length + ' real lights';
     renderUI(); tNote(tdevs.length + ' real lights found. Link each lamp under Real bulb.');
   } catch (err) { $('#tmsg').textContent = /key/i.test(err.message) ? 'That password does not match APP_KEY in Cloudflare.' : err.message; tkey = prev; }
 });
 tLoad();
+
+/* ---------- Sections (bottom bar) ---------- */
+const APP_VER = 'v13';
+$('#m-ver').textContent = 'Version ' + APP_VER;
+let view = 'home';
+function showView(v) {
+  view = v;
+  ['home', 'energy', 'more'].forEach((k) => { $('#v-' + k).hidden = k !== v; });
+  document.querySelectorAll('#dock button').forEach((b) => { if (b.dataset.v === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  $('#ptitle-h').textContent = v === 'energy' ? 'Energy' : v === 'more' ? 'Settings' : 'My Home';
+  if (v === 'energy') eLoad();
+}
+$('#dock').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) showView(b.dataset.v); });
+
+/* ---------- Energy (estimated from bulb watts × time on, tracked by the Home Lights server) ---------- */
+const DEF_W = { lamp: 8, pole: 10, chand: 6, dome: 8, ceiling: 5, spots: 5, strip: 12, xmas: 25 };
+let ePrice = store.get('price') || 0.277, eW = store.get('watts') || {}, eData = null, eRange = 'month';
+const wOf = (k) => eW[k] !== undefined ? eW[k] : DEF_W[LIGHTS[k].kind] || 8;
+const fmtE = (kwh) => kwh < 1 ? Math.round(kwh * 1000) + ' Wh' : kwh.toFixed(kwh < 10 ? 2 : 1) + ' kWh';
+const chf = (kwh) => 'CHF ' + (kwh * ePrice).toFixed(2);
+$('#e-price').value = ePrice;
+$('#e-price').addEventListener('change', (e) => { const v = parseFloat(e.target.value); if (v >= 0) { ePrice = v; store.set('price', v); eRender(); } });
+$('#e-range').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; eRange = b.dataset.r; document.querySelectorAll('#e-range button').forEach((x) => x.setAttribute('aria-pressed', x === b)); eRender(); });
+// which lamp does a real device belong to?
+function lampOf(devId) { const want = 'L:' + devId; return Object.keys(tmap).find((k) => tlist(k).includes(want)); }
+const zday = (d) => d.toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' });
+function dayKwh(D, filter) {
+  let wh = 0; const per = {};
+  Object.entries((D && D.dev) || {}).forEach(([id, e]) => { const k = lampOf(id); if (!k || (filter && !filter(k))) return; const v = e[1] * wOf(k) / 60; wh += v; per[k] = (per[k] || 0) + v; });
+  return { kwh: wh / 1000, per };
+}
+async function eLoad() {
+  if (!tkey) { $('#e-note').textContent = 'Connect your lights in Settings to start tracking energy.'; eRender(); return; }
+  try { eData = await tReq('/lepro/usage'); } catch (e) { $('#e-note').textContent = 'Could not reach the Home Lights server: ' + e.message; }
+  eRender();
+}
+function eRender() {
+  const days = (eData && eData.days) || {}, today = zday(new Date()), month = today.slice(0, 7);
+  // right now: lamps that are on × their watts × brightness
+  let nowW = 0;
+  ((eData && eData.now) || []).forEach(([id, bri]) => { const k = lampOf(id); if (k) nowW += wOf(k) * (0.1 + 0.9 * bri / 100); });
+  if (!eData) ids.forEach((k) => { if (LIGHTS[k].on && tlist(k).length) nowW += wOf(k) * tlist(k).length * (0.1 + 0.9 * LIGHTS[k].bri / 100); });
+  $('#e-now').textContent = Math.round(nowW) + ' W'; $('#e-now2').textContent = (eData && eData.now ? eData.now.length : 0) + ' bulbs on';
+  const t = dayKwh(days[today]); $('#e-today').textContent = fmtE(t.kwh); $('#e-today2').textContent = chf(t.kwh);
+  let mk = 0, mper = {}, nd = 0;
+  Object.keys(days).filter((d) => d.slice(0, 7) === month).forEach((d) => { const x = dayKwh(days[d]); mk += x.kwh; nd++; Object.entries(x.per).forEach(([k, v]) => { mper[k] = (mper[k] || 0) + v; }); });
+  $('#e-month').textContent = fmtE(mk); $('#e-month2').textContent = chf(mk);
+  // 14-day bars
+  const list = []; for (let i = 13; i >= 0; i--) { const d = new Date(Date.now() - i * 864e5), k = zday(d); list.push([k, dayKwh(days[k]).kwh, d]); }
+  const max = Math.max(0.001, ...list.map((x) => x[1])), W = 320, H = 150, bw = W / 14;
+  $('#e-chart').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="Daily light energy, last 14 days">' + list.map((x, i) => {
+    const h = x[1] / max * (H - 30), y = H - 18 - h, isT = x[0] === today;
+    return '<rect x="' + (i * bw + 3) + '" y="' + y + '" width="' + (bw - 6) + '" height="' + Math.max(h, x[1] ? 2 : 1) + '" rx="3" fill="' + (isT ? '#ffb45c' : x[1] ? '#8a6a45' : '#262c36') + '"><title>' + x[0] + ': ' + fmtE(x[1]) + '</title></rect>' +
+      (i % 2 === 1 || isT ? '<text x="' + (i * bw + bw / 2) + '" y="' + (H - 4) + '" text-anchor="middle">' + x[2].getDate() + '</text>' : '');
+  }).join('') + '</svg>';
+  const used = list.filter((x) => x[1] > 0); $('#e-avg').textContent = used.length ? 'avg ' + fmtE(used.reduce((a, x) => a + x[1], 0) / used.length) + ' / day' : '';
+  // hours today
+  const hrs = (days[today] && days[today].hours) || Array(24).fill(0), hmax = Math.max(0.001, ...hrs), hw = W / 24;
+  $('#e-hours').innerHTML = '<svg viewBox="0 0 ' + W + ' 110" preserveAspectRatio="none" role="img" aria-label="Light use by hour today">' + hrs.map((v, i) => {
+    const h = v / hmax * 80; return '<rect x="' + (i * hw + 1.5) + '" y="' + (92 - h) + '" width="' + (hw - 3) + '" height="' + Math.max(h, 1) + '" rx="2" fill="' + (v ? '#ffb45c' : '#262c36') + '" opacity="' + (v ? 0.35 + 0.65 * v / hmax : 1) + '"></rect>' + (i % 6 === 0 ? '<text x="' + (i * hw) + '" y="108">' + i + ':00</text>' : '');
+  }).join('') + '</svg>';
+  // rooms
+  const per = eRange === 'today' ? t.per : mper, byRoom = {};
+  Object.entries(per).forEach(([k, v]) => { const r = LIGHTS[k].room; byRoom[r] = (byRoom[r] || 0) + v / 1000; });
+  const rmax = Math.max(0.0001, ...Object.values(byRoom));
+  $('#e-rooms').innerHTML = Object.keys(ROOMS).filter((r) => byRoom[r]).sort((a, b) => byRoom[b] - byRoom[a]).map((r) => '<div class="r"><span>' + esc(ROOMS[r].name) + '</span><small>' + fmtE(byRoom[r]) + ' · ' + chf(byRoom[r]) + '</small><i><em style="width:' + (byRoom[r] / rmax * 100).toFixed(1) + '%"></em></i></div>').join('') || '<div class="note">No use recorded yet.</div>';
+  // wattage list (linked lamps only)
+  const linked = ids.filter((k) => tlist(k).length);
+  $('#e-lamps').innerHTML = linked.map((k) => '<label class="lamp"><span>' + esc(LIGHTS[k].name) + ' <small>' + esc(ROOMS[LIGHTS[k].room].name) + (tlist(k).length > 1 ? ' · ' + tlist(k).length + ' bulbs' : '') + '</small></span><input type="number" min="0" step="0.5" inputmode="decimal" data-k="' + k + '" value="' + wOf(k) + '"> W</label>').join('') || '<div class="note">Link your lamps to real bulbs first.</div>';
+  const since = eData && eData.since ? new Date(eData.since).toLocaleDateString() : null;
+  if (eData) $('#e-note').textContent = 'Estimated from each bulb\'s watts, its brightness and how long it is on. Your Home Lights server checks every minute, so lights switched by Alexa or the Lepro and Tapo apps count too. Tracking since ' + since + '. Lights not linked to a real bulb are not counted. Price CHF ' + ePrice + ' per kWh (change it in Settings).';
+}
+$('#e-lamps').addEventListener('change', (e) => { const k = e.target.dataset.k; if (!k) return; const v = parseFloat(e.target.value); if (v >= 0) { eW[k] = v; store.set('watts', eW); eRender(); } });
+setInterval(() => { if (view === 'energy') eLoad(); }, 60 * 1000);
 
 let lastId = null, lastT = 0;
 function pick(id) {
