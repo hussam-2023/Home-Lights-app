@@ -53,22 +53,32 @@ module.exports = function makeTapo({ email, password, dir, log }) {
     host = st.appServerUrl || START_HOST;
     const r = await post(host, '/api/v2/account/login', { appType: APP, appVersion: '3.4.451', cloudPassword: password, cloudUserName: email, platform: 'Android', refreshTokenNeeded: false, supportBindAccount: false, terminalUUID: termId, terminalName: 'Pixel', terminalMeta: 'Pixel' });
     if (r.error_code === -20677 || (r.result && r.result.mfaProcessId)) throw new Error('Tapo account has two-step verification on; switch it off in the Tapo app to let the bridge sign in');
-    token = check(r, 'login').token;
-    log('logged in to Tapo');
+    const res = check(r, 'login'); token = res.token;
+    log('logged in to Tapo at', host.replace(/^https:\/\//, ''));
   }
   const nameOf = (a) => { try { const s = Buffer.from(a, 'base64').toString('utf8'); if (s && /^[\x20-\x7e -￿]+$/.test(s) && Buffer.from(s).toString('base64').replace(/=+$/, '') === String(a).replace(/=+$/, '')) return s; } catch (e) {} return a; };
+  const TYPES = ['SMART.TAPOBULB', 'SMART.TAPOPLUG', 'SMART.TAPOSWITCH', 'SMART.KASAPLUG', 'SMART.KASASWITCH', 'SMART.TAPOHUB', 'SMART.IPCAMERA', 'SMART.TAPOSENSOR'];
+  async function fetchList() {
+    // The Tapo app pages through its devices with getDeviceListByPage; older accounts answer the plain getDeviceList.
+    let j = await post(host, '/api/v2/common/getDeviceListByPage', { deviceTypeList: TYPES, index: 0, limit: 50 }, true);
+    if (j.error_code !== 0) {
+      log('Tapo paged list ->', j.error_code, j.msg || '', '- trying the plain list');
+      j = await post(host, '/', { method: 'getDeviceList' }, true);
+    }
+    return j;
+  }
   async function loadDevices() {
-    let j = await post(host, '/', { method: 'getDeviceList' }, true);
-    if (j.error_code === -20651 || j.error_code === -20675) { await login(); j = await post(host, '/', { method: 'getDeviceList' }, true); }
+    let j = await fetchList();
+    if (j.error_code === -20651) { await login(); j = await fetchList(); }
     const list = check(j, 'device list').deviceList || [];
     devices = list.filter((d) => /BULB|PLUG|LIGHT|SWITCH/i.test(d.deviceType || '') || /^(L|P|S|KL)\d/i.test(d.deviceModel || ''))
       .map((d) => ({ id: 'T:' + d.deviceId, deviceId: d.deviceId, name: nameOf(d.alias || d.deviceModel || 'Tapo'), url: d.appServerUrl || host, online: d.status === undefined ? 1 : d.status, model: d.deviceModel }));
-    log('found', devices.length, 'Tapo devices');
+    log('found', devices.length, 'Tapo devices', devices.map((d) => d.name + ' [' + d.model + ']').join(', '));
   }
   async function pass(dev, req) {
     const body = { deviceId: dev.deviceId, requestData: JSON.stringify(req) };
     let j = await post(dev.url, '/api/v2/common/passthrough', body, true);
-    if (j.error_code === -20651 || j.error_code === -20675) { await login(); j = await post(dev.url, '/api/v2/common/passthrough', body, true); }
+    if (j.error_code === -20651) { await login(); j = await post(dev.url, '/api/v2/common/passthrough', body, true); }
     const r = check(j, 'command');
     let data = r.responseData; if (typeof data === 'string') { try { data = JSON.parse(data); } catch (e) {} }
     if (data && data.error_code && data.error_code !== 0) throw new Error('Tapo bulb refused: ' + data.error_code);
