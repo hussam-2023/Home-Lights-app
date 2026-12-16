@@ -4,7 +4,16 @@ set -e
 REPO=https://raw.githubusercontent.com/hussam-2023/Home-Lights-app/main/bridge
 DIR=/opt/lepro-bridge
 echo "== Installing Node.js =="
-apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq nodejs npm curl >/dev/null
+if command -v apt-get >/dev/null; then
+  apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq nodejs npm curl >/dev/null
+else
+  dnf -y -q module reset nodejs >/dev/null 2>&1 || true
+  dnf -y -q module enable nodejs:20 >/dev/null 2>&1 || dnf -y -q module enable nodejs:18 >/dev/null 2>&1 || true
+  dnf install -y -q nodejs npm curl >/dev/null
+fi
+NODEV=$(node -p 'process.versions.node.split(".")[0]')
+if [ "$NODEV" -lt 18 ]; then echo "Node.js $NODEV is too old (need 18+)."; exit 1; fi
+echo "Node.js $(node -v) ready"
 mkdir -p $DIR && cd $DIR
 curl -fsSL $REPO/bridge.js -o bridge.js
 if [ ! -f client_key.pem ]; then
@@ -30,7 +39,7 @@ Wants=network-online.target
 [Service]
 EnvironmentFile=/etc/lepro-bridge.env
 WorkingDirectory=$DIR
-ExecStart=/usr/bin/node $DIR/bridge.js
+ExecStart=$(command -v node) $DIR/bridge.js
 Restart=always
 RestartSec=20
 [Install]
