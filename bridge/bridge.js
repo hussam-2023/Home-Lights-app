@@ -118,18 +118,30 @@ const WHITES = { '#FFB45C': 0, '#FFF1DC': 500, '#DCEBFF': 1000 };
 const hex4 = (v) => Math.max(0, Math.round(v)).toString(16).toUpperCase().padStart(4, '0');
 function setLight(m) {
   if (!client || !client.connected) throw new Error('not connected to Lepro yet');
-  const bri = Math.max(1, Math.min(100, m.bri || 100)) * 10;
+  const cur = state[m.id] || {};
+  const bri = m.bri !== undefined ? Math.max(1, Math.min(100, m.bri)) * 10 : null;
   let d;
   if (m.on === false) d = { d1: 0 };
-  else if (m.color && WHITES[m.color.toUpperCase()] !== undefined) d = { d1: 1, d2: 0, d3: bri, d4: WHITES[m.color.toUpperCase()] };
-  else if (m.color) { const c = hexToHsv(m.color); d = { d1: 1, d2: 1, d5: hex4(c.h) + hex4(c.s * 1000) + hex4(bri) }; }
-  else d = { d1: 1, d3: bri };
+  else if (m.color && WHITES[m.color.toUpperCase()] !== undefined) d = { d1: 1, d2: 0, d3: bri || cur.d3 || 1000, d4: WHITES[m.color.toUpperCase()] };
+  else if (m.color) { const c = hexToHsv(m.color); d = { d1: 1, d2: 1, d5: hex4(c.h) + hex4(c.s * 1000) + hex4(bri || hsvV(cur) || 1000) }; }
+  else if (bri) d = cur.d2 === 1 && cur.d5 ? { d1: 1, d5: String(cur.d5).slice(0, 8) + hex4(bri) } : { d1: 1, d3: bri };
+  else d = { d1: 1 }; // just switch on: the bulb keeps its own colour and brightness
   client.publish('le/' + m.id + '/prp/set', JSON.stringify({ id: Math.floor(Math.random() * 1e9), t: Math.floor(Date.now() / 1000), d }));
-  state[m.id] = Object.assign(state[m.id] || {}, d);
+  state[m.id] = Object.assign(cur, d);
   return { ok: true, sent: d };
 }
+const hsvV = (s) => (s && s.d5 ? parseInt(String(s.d5).slice(8, 12), 16) : 0);
+function hsvToHex(h, s, v) {
+  const f = (n) => { const k = (n + h / 60) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); };
+  return '#' + [f(5), f(3), f(1)].map((x) => Math.round(x * 255).toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+function colorOf(s) {
+  if (s.d2 === 1 && s.d5) { const x = String(s.d5); return hsvToHex(parseInt(x.slice(0, 4), 16), parseInt(x.slice(4, 8), 16) / 1000, 1); }
+  if (s.d4 !== undefined) return s.d4 < 250 ? '#FFB45C' : s.d4 > 750 ? '#DCEBFF' : '#FFF1DC';
+  return undefined;
+}
 function listForApp() {
-  return devices.map((d) => { const s = state[d.id] || {}; return { id: d.id, name: d.name, online: s.online !== 0, model: d.series, state: { on: s.d1 === undefined ? undefined : !!s.d1, bri: s.d3 ? Math.round(s.d3 / 10) : undefined } }; });
+  return devices.map((d) => { const s = state[d.id] || {}; return { id: d.id, name: d.name, online: s.online !== 0, model: d.series, state: { on: s.d1 === undefined ? undefined : !!s.d1, bri: s.d2 === 1 && hsvV(s) ? Math.round(hsvV(s) / 10) : s.d3 ? Math.round(s.d3 / 10) : undefined, color: colorOf(s) } }; });
 }
 
 let ws = null, wait = 1;
