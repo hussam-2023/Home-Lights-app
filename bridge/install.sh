@@ -45,8 +45,8 @@ if ! grep -q '^TAPO_EMAIL=' /etc/lepro-bridge.env; then
   read -rp  "Tapo app email: " TE </dev/tty
   if [ -n "$TE" ]; then
     read -rsp "Tapo app password: " TP </dev/tty; echo
-    clean() { printf '%s' "$1" | sed 's/\x1b\[20[01]~//g' | tr -d '\000-\037\177'; }
-    TE=$(clean "$TE"); TP=$(clean "$TP")
+    cleanA() { printf '%s' "$1" | sed 's/\x1b\[20[01]~//g' | LC_ALL=C tr -cd '\040-\176'; }
+    TE=$(cleanA "$TE"); TP=$(cleanA "$TP")
     umask 077; printf 'TAPO_EMAIL=%s\nTAPO_PASSWORD=%s\n' "$TE" "$TP" >> /etc/lepro-bridge.env
   fi
 fi
