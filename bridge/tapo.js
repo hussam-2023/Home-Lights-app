@@ -7,8 +7,8 @@ const tls = require('tls');
 const fs = require('fs');
 const crypto = require('crypto');
 
-const START_HOST = 'https://n-wap.i.tplinkcloud.com';
-const APP = 'TP-Link_Tapo_Android';
+const START_HOST = 'https://n-wap-gw.tplinkcloud.com';
+const APP = 'TP-Link_Tapo_iOS', APP_VER = '2.8.21';
 // Public app keys the Tapo Android app uses to sign its requests (identify the app, not the user).
 const AK = '4d11b6b9d5ea4d19a829adbb9714b057';
 const SK = '6ed7d97f3e73467f8a5bab90b577ba4c';
@@ -29,13 +29,13 @@ module.exports = function makeTapo({ email, password, dir, log }) {
     const md5 = crypto.createHash('md5').update(json).digest('base64');
     const nonce = crypto.randomUUID(), ts = '9999999999';
     const sig = crypto.createHmac('sha1', SK).update(md5 + '\n' + ts + '\n' + nonce + '\n' + path).digest('hex');
-    const q = new URLSearchParams({ appName: APP, appVer: '3.4.451', netType: 'wifi', termID: termId, ospf: 'Android 14', brand: 'TPLINK', locale: 'en_US', model: 'Pixel', termName: 'Pixel', termMeta: 'Pixel' });
-    if (withToken) q.set('token', token);
+    const q = new URLSearchParams(withToken ? { token } : {});
+    Object.entries({ termID: termId, appVer: APP_VER, locale: 'en_US', appName: APP, netType: 'wifi', model: 'iPhone10,5', termName: 'iPhone', termMeta: '3', brand: 'TPLINK', ospf: 'iOS 14.8' }).forEach(([k, v]) => q.set(k, v));
     const u = new URL(base.replace(/\/$/, '') + path + '?' + q);
     return new Promise((resolve, reject) => {
       const req = https.request(u, {
         method: 'POST', ca, timeout: 15000,
-        headers: { 'Content-Type': 'application/json;charset=UTF-8', 'User-Agent': 'Dalvik/2.1.0 (Linux; U; Android 14; Pixel Build/UP1A)', 'Content-MD5': md5,
+        headers: { 'Content-Type': 'application/json;UTF-8', Accept: '*/*', 'User-Agent': 'Tapo/' + APP_VER + ' (iPhone; iOS 14.8; Scale/3.00)', 'Content-MD5': md5,
           'X-Authorization': 'Timestamp=' + ts + ', Nonce=' + nonce + ', AccessKey=' + AK + ', Signature=' + sig, 'Content-Length': Buffer.byteLength(json) }
       }, (res) => {
         let buf = ''; res.on('data', (c) => { buf += c; });
@@ -51,8 +51,8 @@ module.exports = function makeTapo({ email, password, dir, log }) {
   async function login() {
     const st = check(await post(START_HOST, '/api/v2/account/getAccountStatusAndUrl', { appType: APP, cloudUserName: email }), 'account lookup');
     host = st.appServerUrl || START_HOST;
-    const r = await post(host, '/api/v2/account/login', { appType: APP, appVersion: '3.4.451', cloudPassword: password, cloudUserName: email, platform: 'Android', refreshTokenNeeded: false, supportBindAccount: false, terminalUUID: termId, terminalName: 'Pixel', terminalMeta: 'Pixel' });
-    if (r.error_code === -20677 || (r.result && r.result.mfaProcessId)) throw new Error('Tapo account has two-step verification on; switch it off in the Tapo app to let the bridge sign in');
+    const r = await post(START_HOST, '/api/v2/account/login', { appVersion: APP_VER, refreshTokenNeeded: true, platform: 'iOS 14.8', cloudPassword: password, terminalUUID: termId, cloudUserName: email, terminalName: 'Home Lights', terminalMeta: '3', appType: APP });
+    if (r.error_code === -20677 || (r.result && (r.result.MFAProcessId || r.result.mfaProcessId))) throw new Error('Tapo account has two-step verification on; switch it off in the Tapo app to let the bridge sign in');
     const res = check(r, 'login'); token = res.token;
     log('logged in to Tapo at', host.replace(/^https:\/\//, ''));
   }
@@ -81,7 +81,7 @@ module.exports = function makeTapo({ email, password, dir, log }) {
     log('found', devices.length, 'Tapo devices', devices.map((d) => d.name + ' [' + d.model + ']').join(', '));
   }
   async function pass(dev, req) {
-    const body = { deviceId: dev.deviceId, requestData: JSON.stringify(req) };
+    const body = { requestData: req, deviceId: dev.deviceId };
     let j = await post(dev.url, '/api/v2/common/passthrough', body, true);
     if (j.error_code === -20651) { await login(); j = await post(dev.url, '/api/v2/common/passthrough', body, true); }
     const r = check(j, 'command');
