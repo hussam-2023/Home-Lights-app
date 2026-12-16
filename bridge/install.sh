@@ -3,16 +3,20 @@
 set -e
 REPO=https://raw.githubusercontent.com/hussam-2023/Home-Lights-app/main/bridge
 DIR=/opt/lepro-bridge
-echo "== Installing Node.js =="
-if command -v apt-get >/dev/null; then
-  apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq nodejs npm curl >/dev/null
-else
-  dnf -y -q module reset nodejs >/dev/null 2>&1 || true
-  dnf -y -q module enable nodejs:20 >/dev/null 2>&1 || dnf -y -q module enable nodejs:18 >/dev/null 2>&1 || true
-  dnf install -y -q nodejs npm curl >/dev/null
+if ! swapon --show 2>/dev/null | grep -q .; then
+  echo "== Adding 2 GB of swap (extra memory for the small server) =="
+  fallocate -l 2G /swapfile 2>/dev/null || dd if=/dev/zero of=/swapfile bs=1M count=2048 status=none
+  chmod 600 /swapfile && mkswap /swapfile >/dev/null && swapon /swapfile
+  grep -q '^/swapfile' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
 fi
-NODEV=$(node -p 'process.versions.node.split(".")[0]')
-if [ "$NODEV" -lt 18 ]; then echo "Node.js $NODEV is too old (need 18+)."; exit 1; fi
+NODE_VER=v20.18.1
+case "$(uname -m)" in aarch64|arm64) NARCH=arm64 ;; *) NARCH=x64 ;; esac
+if [ ! -x /opt/node/bin/node ]; then
+  echo "== Downloading Node.js $NODE_VER =="
+  mkdir -p /opt/node
+  curl -fsSL https://nodejs.org/dist/$NODE_VER/node-$NODE_VER-linux-$NARCH.tar.xz | tar -xJ -C /opt/node --strip-components=1
+fi
+export PATH=/opt/node/bin:$PATH
 echo "Node.js $(node -v) ready"
 mkdir -p $DIR && cd $DIR
 curl -fsSL $REPO/bridge.js -o bridge.js
@@ -22,6 +26,7 @@ if [ ! -f client_key.pem ]; then
 fi
 chmod 600 client_key.pem
 [ -f package.json ] || npm init -y >/dev/null
+echo "== Installing bridge parts (a few minutes) =="
 npm install --silent --no-audit --no-fund mqtt@5 ws@8 >/dev/null
 if [ ! -f /etc/lepro-bridge.env ]; then
   echo "== Settings (typed here only, saved on this server) =="
@@ -39,7 +44,7 @@ Wants=network-online.target
 [Service]
 EnvironmentFile=/etc/lepro-bridge.env
 WorkingDirectory=$DIR
-ExecStart=$(command -v node) $DIR/bridge.js
+ExecStart=/opt/node/bin/node $DIR/bridge.js
 Restart=always
 RestartSec=20
 [Install]
