@@ -531,8 +531,13 @@ function build() {
   tagEls = {}; document.querySelectorAll('.tag').forEach((t) => { tagEls[t.dataset.id] = t; applyLight(t.dataset.id); });
   frame3d(true);
 }
+// The room is always fitted to one reference height (set when the width changes), so the panel below
+// growing or shrinking, or switching rooms, never changes the scale; extra height just shows more floor.
+let refW = 0, refH = 0;
 function frame3d(resetPan) {
-  const R = ROOMS[room], W = R.w || 10, D = R.d || 10, w = stage.clientWidth, h = stage.clientHeight, asp = w / Math.max(1, h);
+  const R = ROOMS[room], W = R.w || 10, D = R.d || 10, w = stage.clientWidth, h = stage.clientHeight;
+  if (w && h && (w !== refW || !refH)) { refW = w; refH = h; }
+  const asp = w / Math.max(1, refH);
   if (resetPan) {
     const c = new THREE.Vector3(W / 2, 1.6, D / 2);
     controls.target.copy(c); cam.position.set(c.x + 20, c.y + 16, c.z + 20); cam.zoom = 1; cam.lookAt(c); cam.updateMatrixWorld();
@@ -545,7 +550,8 @@ function frame3d(resetPan) {
   }
   const b = fitBox, m = 0.25, bw = b[1] - b[0] + 2 * m, bh = b[3] - b[2] + 2 * m;
   const hh = (bw / bh > asp ? bw / asp : bh) / 2, hw = hh * asp, cx = (b[0] + b[1]) / 2, cy = (b[2] + b[3]) / 2;
-  cam.left = cx - hw; cam.right = cx + hw; cam.top = cy + hh; cam.bottom = cy - hh; cam.updateProjectionMatrix();
+  const per = 2 * hh / Math.max(1, refH);
+  cam.left = cx - hw; cam.right = cx + hw; cam.top = cy + hh; cam.bottom = cam.top - per * Math.max(1, h); cam.updateProjectionMatrix();
   if (resetPan) controls.update();
 }
 function start() {
@@ -570,18 +576,9 @@ function start() {
   Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 60 });
   sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02; sun.shadow.radius = 5;
   sun.target.position.set(5, 0, 6); scene.add(sun, sun.target);
-  // When only the height changes (the control panel grows or shrinks for a different lamp), keep the same
-  // scale and just show a little more or less, so the room does not jump. Refit only when the width changes.
-  let lastW = stage.clientWidth, lastH = stage.clientHeight;
   const ro = new ResizeObserver(() => {
     const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
-    renderer.setSize(w, h, false);
-    if (w === lastW && lastH && fitBox) {
-      const per = (cam.top - cam.bottom) / lastH, top = cam.top;
-      // keep the top edge anchored so the room stays put under the header
-      cam.top = top; cam.bottom = top - per * h; cam.updateProjectionMatrix();
-    } else frame3d(false);
-    lastW = w; lastH = h;
+    renderer.setSize(w, h, false); frame3d(false);
   });
   ro.observe(stage);
   renderer.setSize(stage.clientWidth, stage.clientHeight, false);
@@ -799,7 +796,7 @@ $('#keyform').addEventListener('submit', async (e) => {
 tLoad();
 
 /* ---------- Sections (bottom bar) ---------- */
-const APP_VER = 'v13';
+const APP_VER = 'v14';
 $('#m-ver').textContent = 'Version ' + APP_VER;
 let view = 'home';
 function showView(v) {
