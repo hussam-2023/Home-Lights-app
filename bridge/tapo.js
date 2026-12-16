@@ -58,18 +58,23 @@ module.exports = function makeTapo({ email, password, dir, log }) {
   }
   const nameOf = (a) => { try { const s = Buffer.from(a, 'base64').toString('utf8'); if (s && /^[\x20-\x7e -￿]+$/.test(s) && Buffer.from(s).toString('base64').replace(/=+$/, '') === String(a).replace(/=+$/, '')) return s; } catch (e) {} return a; };
   const TYPES = ['SMART.TAPOBULB', 'SMART.TAPOPLUG', 'SMART.TAPOSWITCH', 'SMART.KASAPLUG', 'SMART.KASASWITCH', 'SMART.TAPOHUB', 'SMART.IPCAMERA', 'SMART.TAPOSENSOR'];
+  let listHost = null;
   async function fetchList() {
-    // The Tapo app pages through its devices with getDeviceListByPage; older accounts answer the plain getDeviceList.
-    let j = await post(host, '/api/v2/common/getDeviceListByPage', { deviceTypeList: TYPES, index: 0, limit: 50 }, true);
-    if (j.error_code !== 0) {
-      log('Tapo paged list ->', j.error_code, j.msg || '', '- trying the plain list');
-      j = await post(host, '/', { method: 'getDeviceList' }, true);
+    // Find which server answers the device list for this account (the login server does not always).
+    const hosts = listHost ? [listHost] : [...new Set([host, host.replace('-wap-gw.', '-wap.'), host.replace('-wap-gw.tplinkcloud.com', '-wap.i.tplinkcloud.com'), START_HOST, 'https://n-wap-gw.tplinkcloud.com'])];
+    let last = null;
+    for (const h of hosts) {
+      for (const [path, body] of [['/api/v2/common/getDeviceListByPage', { deviceTypeList: TYPES, index: 0, limit: 50 }], ['/', { method: 'getDeviceList' }]]) {
+        let j; try { j = await post(h, path, body, true); } catch (e) { log('Tapo list', h.replace('https://', ''), path, '->', e.message); continue; }
+        if (j.error_code === 0) { listHost = h; if (path !== '/' ) log('Tapo list from', h.replace('https://', '')); return j; }
+        log('Tapo list', h.replace('https://', ''), path, '->', j.error_code, j.msg || '');
+        last = j;
+      }
     }
-    return j;
+    return last || { error_code: -1, msg: 'no answer' };
   }
   async function loadDevices() {
     let j = await fetchList();
-    if (j.error_code === -20651) { await login(); j = await fetchList(); }
     const list = check(j, 'device list').deviceList || [];
     devices = list.filter((d) => /BULB|PLUG|LIGHT|SWITCH/i.test(d.deviceType || '') || /^(L|P|S|KL)\d/i.test(d.deviceModel || ''))
       .map((d) => ({ id: 'T:' + d.deviceId, deviceId: d.deviceId, name: nameOf(d.alias || d.deviceModel || 'Tapo'), url: d.appServerUrl || host, online: d.status === undefined ? 1 : d.status, model: d.deviceModel }));
