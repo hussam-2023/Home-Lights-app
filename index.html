@@ -7,6 +7,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Home Lights">
 <meta name="theme-color" content="#0f1217">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
 <title>Home Lights 3D</title>
 <meta name="claude:search" content="A smart home lighting app shown as a 3D dollhouse view of each room. Tap a lamp in the room to switch it on or off, dim it and change its colour, and watch its glow spread over the walls and furniture. Room tabs switch between living room, dining, kitchen, bedroom, office and kid's room; pinch or scroll to zoom and drag to move around. A slim now playing bar connected to Spotify shows the song and lets you pause, skip and pick which speaker plays.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -796,7 +799,8 @@ $('#keyform').addEventListener('submit', async (e) => {
 tLoad();
 
 /* ---------- Sections (bottom bar) ---------- */
-const APP_VER = 'v14';
+const APP_VER = 'v15';
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 $('#m-ver').textContent = 'Version ' + APP_VER;
 let view = 'home';
 function showView(v) {
