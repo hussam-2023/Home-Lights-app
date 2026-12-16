@@ -214,6 +214,32 @@ function connectRelay() {
   ws.on('error', (e) => log('helper connection error', e.message));
 }
 
+// ---- Self-update: every 15 minutes, fetch the latest bridge files from GitHub; if any changed, save them and restart ----
+const SRC = 'https://raw.githubusercontent.com/hussam-2023/Home-Lights-app/main/bridge/';
+async function selfUpdate() {
+  try {
+    let changed = [];
+    const got = {};
+    for (const f of ['bridge.js', 'tapo.js', 'scenes.js']) {
+      const r = await fetch(SRC + f + '?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) return;
+      const txt = await r.text();
+      if (txt.length < 500 || !/use strict/.test(txt)) return; // looks wrong; keep what we have
+      got[f] = txt;
+      let cur = ''; try { cur = fs.readFileSync(DIR + '/' + f, 'utf8'); } catch (e) {}
+      if (cur !== txt) changed.push(f);
+    }
+    if (!changed.length) return;
+    // syntax check before swapping in
+    for (const f of changed) { try { new Function(got[f].replace(/^'use strict';/, '')); } catch (e) { log('update skipped,', f, 'has an error:', e.message); return; } }
+    changed.forEach((f) => fs.writeFileSync(DIR + '/' + f, got[f]));
+    log('updated', changed.join(', '), '- restarting');
+    setTimeout(() => process.exit(0), 500);
+  } catch (e) { log('update check failed:', e.message); }
+}
+setInterval(selfUpdate, 15 * 60 * 1000);
+setTimeout(selfUpdate, 60 * 1000);
+
 (async () => {
   for (const k of ['LEPRO_EMAIL', 'LEPRO_PASSWORD', 'WORKER_URL', 'APP_KEY']) if (!env[k]) { log('missing setting', k); process.exit(1); }
   log('settings: email', env.LEPRO_EMAIL.replace(/^(.{0,4}).*(@.*)$/, '$1***$2'), '(' + env.LEPRO_EMAIL.length + ' chars)', '| password length', env.LEPRO_PASSWORD.length, '| app key length', env.APP_KEY.length);
