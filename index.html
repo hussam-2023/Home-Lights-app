@@ -176,6 +176,21 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--accent)}
 .chip{flex:none;width:36px;height:36px;border-radius:50%;border:3px solid transparent;outline:1px solid rgba(255,255,255,.12)}
 .chip[aria-pressed=true]{border-color:#fff}
 @media(min-width:900px){.home{grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto minmax(0,1fr)}.tabs{grid-column:1/3}.stage{grid-row:2}.side{grid-row:2;align-self:start;margin:0 16px 16px 0}.page{max-width:760px;margin:0 auto;width:100%}}
+/* v27: plants and sensors */
+.pl-list{display:grid;gap:12px}
+.plant{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center}
+.ring{width:96px;height:96px;position:relative}
+.ring svg{width:96px;height:96px;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font:600 24px/1 'Space Grotesk',Inter,sans-serif}
+.ring b small{display:block;font:500 10px Inter,sans-serif;color:var(--muted);margin-top:3px;letter-spacing:.04em;text-transform:uppercase}
+.plant h3{margin:0 0 4px;font:600 17px 'Space Grotesk',Inter,sans-serif;display:flex;align-items:center;gap:8px}
+.plant h3 button{border:0;background:none;color:var(--muted);font-size:14px;padding:2px}
+.pst{display:inline-block;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:600;margin-bottom:8px}
+.pst.dry{background:rgba(255,90,90,.15);color:#ff7a7a}.pst.ok{background:rgba(61,220,132,.15);color:#3ddc84}.pst.wet{background:rgba(76,141,255,.15);color:#7fb0ff}.pst.off{background:#232a35;color:var(--muted)}
+.pfacts{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.pfacts span b{color:var(--ink);font-weight:600}
+.leak{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;align-items:center;gap:14px}
+.leak.alarm{border-color:#ff5a5a;background:rgba(255,90,90,.12)}
 /* v24: wall display */
 .player.mini #mfrow{display:none}
 .wall{position:fixed;inset:0;z-index:40;background:radial-gradient(120% 80% at 50% 30%,#1b2230,#0b0e12 70%);display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;padding:24px}
@@ -359,6 +374,11 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--accent)}
     <p class="note">Scenes and schedules are kept on your Home Lights server, so schedules run even when your phone is off. Tap a scene to set it; tap ⋯ to change or delete it.</p>
   </div>
 
+  <div class="view page" id="v-plants" hidden>
+    <div id="pl-list" class="pl-list"></div>
+    <p class="note" id="pl-note">Soil sensors from your Tuya account. Values update when the sensor reports, usually every 30–60 minutes.</p>
+  </div>
+
   <div class="view page" id="v-energy" hidden>
     <div class="kpis">
       <div class="kpi hero"><small>Right now</small><b id="e-now">–</b><span id="e-now2">estimated</span></div>
@@ -387,6 +407,7 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--accent)}
   <nav class="dock" id="dock" aria-label="Sections">
     <button data-v="home" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
     <button data-v="scenes"><svg viewBox="0 0 24 24"><path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.6-.8z"/></svg>Scenes</button>
+    <button data-v="plants"><svg viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>Plants</button>
     <button data-v="energy"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Energy</button>
     <button data-v="more"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>Settings</button>
   </nav>
@@ -1029,15 +1050,16 @@ $('#keyform').addEventListener('submit', async (e) => {
 tLoad();
 
 /* ---------- Sections (bottom bar) ---------- */
-const APP_VER = 'v26';
+const APP_VER = 'v27';
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 $('#m-ver').textContent = 'Version ' + APP_VER;
 let view = 'home';
 function showView(v) {
   view = v;
-  ['home', 'scenes', 'energy', 'more'].forEach((k) => { $('#v-' + k).hidden = k !== v; });
+  ['home', 'scenes', 'plants', 'energy', 'more'].forEach((k) => { $('#v-' + k).hidden = k !== v; });
   document.querySelectorAll('#dock button').forEach((b) => { if (b.dataset.v === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-  $('#ptitle-h').textContent = v === 'energy' ? 'Energy' : v === 'more' ? 'Settings' : v === 'scenes' ? 'Scenes' : 'My Home';
+  $('#ptitle-h').textContent = v === 'energy' ? 'Energy' : v === 'more' ? 'Settings' : v === 'scenes' ? 'Scenes' : v === 'plants' ? 'Plants & sensors' : 'My Home';
+  if (v === 'plants') plLoad();
   if (v === 'energy') eLoad();
   if (v === 'scenes') scLoad();
 }
@@ -1234,6 +1256,39 @@ $('#sc-sched').addEventListener('click', async (e) => {
   const d = e.target.closest('[data-sedit]'); if (d) schedSheet(sc.schedules.find((y) => y.id === d.dataset.sedit));
 });
 $('#sc-addsched').addEventListener('click', () => schedSheet(null));
+/* ---------- Plants & sensors (Tuya soil, leak and climate sensors) ---------- */
+let plNames = store.get('plnames') || {};
+const sv = (d, code) => { const x = (d.status || []).find((y) => y.code === code); return x ? x.value : undefined; };
+function ago(sec) { if (!sec) return ''; const m = Math.round((Date.now() / 1000 - sec) / 60); return m < 2 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' days ago'; }
+async function plLoad() {
+  if (!tkey) { $('#pl-list').innerHTML = '<div class="note">Connect your lights in Settings first.</div>'; return; }
+  try { const all = await tReq('/devices'); plRender(Array.isArray(all) ? all : all.list || []); } catch (e) { $('#pl-list').innerHTML = '<div class="note">Could not load sensors: ' + esc(e.message) + '</div>'; }
+}
+function plRender(all) {
+  const soil = all.filter((d) => d.category === 'zwjcy'), leak = all.filter((d) => d.category === 'sj'), clim = all.filter((d) => d.category === 'wsdcg');
+  const name = (d) => plNames[d.id] || d.name.trim();
+  const edit = (d) => '<button data-plname="' + esc(d.id) + '" aria-label="Rename">✎</button>';
+  let h = soil.map((d) => {
+    const m = sv(d, 'humidity'), t = sv(d, 'temp_current'), bat = sv(d, 'battery_percentage');
+    const st = !d.online ? ['off', 'Offline'] : m < 20 ? ['dry', 'Needs water'] : m > 70 ? ['wet', 'Very wet'] : ['ok', 'Happy'];
+    const col = st[0] === 'dry' ? '#ff5a5a' : st[0] === 'wet' ? '#4c8dff' : st[0] === 'ok' ? '#3ddc84' : '#56606e', pct = Math.max(0, Math.min(100, m || 0)), C = 2 * Math.PI * 40;
+    return '<div class="plant"><div class="ring"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="40" fill="none" stroke="#232a35" stroke-width="10"/><circle cx="48" cy="48" r="40" fill="none" stroke="' + col + '" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + (C * pct / 100).toFixed(1) + ' ' + C.toFixed(1) + '"/></svg><b>' + (m === undefined ? '–' : m + '%') + '<small>soil</small></b></div>' +
+      '<div><h3>🪴 ' + esc(name(d)) + edit(d) + '</h3><span class="pst ' + st[0] + '">' + st[1] + '</span><div class="pfacts">' +
+      (t !== undefined ? '<span>🌡 <b>' + (t / 10).toFixed(1) + '°C</b></span>' : '') + (bat !== undefined ? '<span>🔋 <b>' + bat + '%</b></span>' : '') + (d.updated ? '<span>⟳ ' + ago(d.updated) + '</span>' : '') + '</div></div></div>';
+  }).join('');
+  h += leak.map((d) => { const a = sv(d, 'watersensor_state') === 'alarm' || sv(d, 'watersensor_state') === '1'; return '<div class="leak' + (a ? ' alarm' : '') + '"><span style="font-size:28px">' + (a ? '🚨' : '💧') + '</span><div style="flex:1"><h3 style="margin:0">' + esc(name(d)) + edit(d) + '</h3><span class="sub">' + (!d.online ? 'Offline' : a ? 'Water detected!' : 'Dry · no leak') + (sv(d, 'battery_percentage') !== undefined ? ' · 🔋 ' + sv(d, 'battery_percentage') + '%' : '') + '</span></div></div>'; }).join('');
+  h += clim.map((d) => '<div class="leak"><span style="font-size:28px">🌡</span><div style="flex:1"><h3 style="margin:0">' + esc(name(d)) + edit(d) + '</h3><span class="sub">' + (sv(d, 'va_temperature') !== undefined ? (sv(d, 'va_temperature') / 10).toFixed(1) + '°C · ' : '') + (sv(d, 'va_humidity') !== undefined ? sv(d, 'va_humidity') + '% air humidity' : '') + (d.online ? '' : ' · Offline') + '</span></div></div>').join('');
+  $('#pl-list').innerHTML = h || '<div class="note">No sensors found in your Tuya account.</div>';
+  const off = soil.concat(leak, clim).filter((d) => !d.online).length;
+  $('#pl-note').textContent = (off ? off + ' sensor' + (off > 1 ? 's are' : ' is') + ' offline: the values shown are the last ones received. Check the batteries and that your Tuya/Zigbee hub is plugged in. ' : '') + 'Below 20% soil moisture means it is time to water. Tap ✎ to rename a sensor.';
+}
+$('#pl-list').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-plname]'); if (!b) return;
+  const id = b.dataset.plname;
+  sheet('<h3>Rename sensor</h3><input type="text" id="pl-in" value="' + esc(plNames[id] || '') + '" placeholder="e.g. Monstera"><div class="row2"><button class="pill pri" id="pl-save">Save</button><button class="pill" data-close>Cancel</button></div>');
+  $('#pl-save').onclick = () => { const v = $('#pl-in').value.trim(); if (v) plNames[id] = v; else delete plNames[id]; store.set('plnames', plNames); closeSheet(); plLoad(); };
+});
+setInterval(() => { if (view === 'plants') plLoad(); }, 5 * 60000);
 /* ---------- Wall display: clock, weather and quick buttons when idle ---------- */
 let wallOn = !!store.get('wall'), idleT = 0, wx = null;
 $('#walltog').setAttribute('aria-pressed', wallOn);

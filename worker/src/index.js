@@ -136,7 +136,7 @@ export default {
     try {
       if (req.method === 'GET' && parts[0] === 'devices' && parts.length === 1) {
         const j = await tuya(env, 'GET', '/v1.0/users/' + env.TUYA_UID + '/devices');
-        return out((j.result || []).map((d) => ({ id: d.id, name: d.name, online: d.online, category: d.category, status: d.status })));
+        return out((j.result || []).map((d) => ({ id: d.id, name: d.name, online: d.online, category: d.category, status: d.status, updated: d.update_time, product: d.product_name, icon: d.icon })));
       }
       if (req.method === 'POST' && parts[0] === 'devices' && parts.length === 2) {
         return out(await setLight(env, parts[1], await req.json()));
