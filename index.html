@@ -352,9 +352,6 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--accent)}
 
   <div class="view page" id="v-scenes" hidden>
     <div class="scgrid" id="sc-list"></div>
-    <section class="card"><div class="row"><h3>Effects</h3><span class="sub">living &amp; dining room</span></div><div class="opts" id="fxbtns">
-      <button class="pill" data-fx="christmas">🎄 Christmas</button><button class="pill" data-fx="candle">🕯 Candle</button><button class="pill" data-fx="rainbow">🌈 Rainbow</button><button class="pill" data-fx="off">Stop</button></div>
-      <span class="sub">Runs on your server until you stop it, pick a scene or press All off.</span></section>
     <section class="card"><div class="row"><div><h3>Away mode</h3><span class="sub">While you travel, lights go on and off between sunset and 23:30 so the flat looks lived in</span></div><button class="sw sm" id="awaytog" aria-pressed="false" aria-label="Away mode"></button></div></section>
     <section class="card" id="tmcard" hidden><h3>Timers</h3><div class="timers" id="tmlist"></div></section>
     <section class="card" id="sc-rcard" hidden><div class="row"><h3>Routines</h3><span class="sub">used by your schedules</span></div><div id="sc-routines"></div></section>
@@ -1032,7 +1029,7 @@ $('#keyform').addEventListener('submit', async (e) => {
 tLoad();
 
 /* ---------- Sections (bottom bar) ---------- */
-const APP_VER = 'v25';
+const APP_VER = 'v26';
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 $('#m-ver').textContent = 'Version ' + APP_VER;
 let view = 'home';
@@ -1147,6 +1144,7 @@ async function scLoad() {
     }
     const mv = sc.scenes.find((x) => x.id === 'movie');
     if (!store.get('mv_col') && mv && mv.lamps.tv && mv.lamps.tv.color === '#4C8DFF') { mv.lamps.tv.color = '#7B61FF'; mv.lamps.ls = { on: true, bri: 10, color: '#FFB45C' }; store.set('mv_col', true); await scPush(); }
+    if (sc.effect) fxSet('off');
     if (!sc.scenes.length && !store.get('sc_seeded')) { sc.scenes = DEF_SCENES.map((s) => Object.assign({}, s)); store.set('sc_seeded', true); await scPush(); }
     else if (JSON.stringify(scPayload().scenes.map((s) => s.actions)) !== JSON.stringify((r.scenes || []).map((s) => s.actions))) await scPush(); // keep server in step with bulb links
     scLoaded = true;
@@ -1296,7 +1294,7 @@ async function fxSet(name) {
   try { const r = await tReq('/lepro/effect', { name, devs }); sc.effect = r.effect || null; fxRender(); toast(name === 'off' ? 'Effect stopped' : 'Effect on'); } catch (e) { toast('Effect: ' + e.message); }
 }
 function fxRender() { document.querySelectorAll('#fxbtns [data-fx]').forEach((b) => b.classList.toggle('pri', b.dataset.fx === sc.effect)); }
-$('#fxbtns').addEventListener('click', (e) => { const b = e.target.closest('[data-fx]'); if (b) fxSet(b.dataset.fx); });
+
 $('#awaytog').addEventListener('click', async () => {
   const on = !(sc.away && sc.away.on);
   const devs = [...new Set(ids.filter((k) => ['living', 'dining', 'bedroom', 'kitchen'].includes(LIGHTS[k].room) && !LIGHTS[k].plug).flatMap((k) => tlist(k)))];
