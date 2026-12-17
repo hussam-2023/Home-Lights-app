@@ -33,8 +33,9 @@ const plus = (hhmm, min) => { const [h, m] = hhmm.split(':').map(Number); const 
 
 module.exports = function makeScenes({ dir, log, runDevice }) {
   const FILE = dir + '/scenes.json';
-  let cfg = { scenes: [], schedules: [] }, ran = {};
-  try { cfg = JSON.parse(fs.readFileSync(FILE, 'utf8')); } catch (e) {}
+  let cfg = { scenes: [], schedules: [], timers: [], away: { on: false, devs: [] } }, ran = {};
+  try { cfg = Object.assign(cfg, JSON.parse(fs.readFileSync(FILE, 'utf8'))); } catch (e) {}
+  cfg.timers = cfg.timers || []; cfg.away = cfg.away || { on: false, devs: [] };
   const save = () => { try { fs.writeFileSync(FILE, JSON.stringify(cfg)); } catch (e) { log('scenes save failed', e.message); } };
 
   async function run(id, why) {
@@ -46,6 +47,20 @@ module.exports = function makeScenes({ dir, log, runDevice }) {
     }
     log('scene', JSON.stringify(sc.name), why || 'from app', '-', ok, 'ok', bad ? bad + ' failed' : '');
     return { ok: true, done: ok, failed: bad };
+  }
+  // Wake-up style: switch on at 1% and raise brightness every minute until the scene's level is reached.
+  async function runFade(id, minutes, why) {
+    const sc = cfg.scenes.find((s) => s.id === id); if (!sc) return;
+    const acts = sc.actions || [], steps = Math.max(1, Math.min(60, Math.round(minutes)));
+    log('fade', JSON.stringify(sc.name), 'over', steps, 'min', why || '');
+    for (let i = 1; i <= steps; i++) {
+      for (const a of acts) {
+        if (!a.on) { if (i === 1) await runDevice(a).catch(() => {}); continue; }
+        const target = a.bri || 100, b = Math.max(1, Math.round(target * i / steps));
+        await runDevice(Object.assign({}, a, { bri: b, color: i === 1 || i === steps ? a.color : undefined })).catch(() => {});
+      }
+      if (i < steps) await new Promise((r) => setTimeout(r, 60 * 1000));
+    }
   }
   function allOff() {
     // every device that appears in any scene, switched off
@@ -64,20 +79,59 @@ module.exports = function makeScenes({ dir, log, runDevice }) {
     for (const s of cfg.schedules) {
       if (!s.on || (s.days && s.days.length && !s.days.includes(wd))) continue;
       const t = when(s, sun);
-      if (t === now && ran[s.id] !== day) { ran[s.id] = day; run(s.scene, 'by schedule ' + t).catch((e) => log('schedule failed', e.message)); }
+      if (t === now && ran[s.id] !== day) {
+        ran[s.id] = day;
+        if (s.fade > 0 && s.scene !== 'alloff') runFade(s.scene, s.fade, 'by schedule ' + t).catch((e) => log('fade failed', e.message));
+        else run(s.scene, 'by schedule ' + t).catch((e) => log('schedule failed', e.message));
+      }
     }
+    // one-off timers ("room off in 30 minutes")
+    const due = cfg.timers.filter((x) => x.at <= Date.now());
+    if (due.length) {
+      cfg.timers = cfg.timers.filter((x) => x.at > Date.now()); save();
+      due.forEach(async (x) => { for (const a of x.actions || []) await runDevice(a).catch((e) => log('timer', x.label, a.dev, e.message)); log('timer done:', x.label); });
+    }
+    awayTick(sun);
+  }
+  // Away mode: between sunset and 23:30, lights in the chosen list go on and off at random, like someone is home.
+  const awayNext = {};
+  function awayTick(sun) {
+    const A = cfg.away; if (!A || !A.on || !A.devs || !A.devs.length) return;
+    const now = hm(new Date()), start = hm(sun.sunset), end = A.end || '23:30';
+    const inWindow = now >= start && now < end, nowMs = Date.now();
+    if (!inWindow) {
+      if (awayNext._lit) { awayNext._lit = false; A.devs.forEach((dev) => runDevice({ dev, on: false }).catch(() => {})); log('away: evening over, lights off'); }
+      return;
+    }
+    awayNext._lit = true;
+    A.devs.forEach((dev) => {
+      const n = awayNext[dev];
+      if (!n || nowMs >= n.at) {
+        const on = n ? !n.on : Math.random() < 0.6;
+        awayNext[dev] = { on, at: nowMs + (on ? 25 + Math.random() * 70 : 10 + Math.random() * 40) * 60 * 1000 };
+        runDevice(on ? { dev, on: true, bri: 60, color: '#FFB45C' } : { dev, on: false }).catch(() => {});
+      }
+    });
   }
   setInterval(tick, 20 * 1000);
 
   function forApp() {
     const sun = sunTimes(new Date());
-    return { scenes: cfg.scenes, schedules: cfg.schedules, sun: { sunrise: hm(sun.sunrise), sunset: hm(sun.sunset) },
+    return { scenes: cfg.scenes, schedules: cfg.schedules, timers: cfg.timers.map((x) => ({ id: x.id, label: x.label, at: x.at })), away: cfg.away, sun: { sunrise: hm(sun.sunrise), sunset: hm(sun.sunset) },
       next: cfg.schedules.map((s) => ({ id: s.id, at: when(s, sun) })) };
   }
   function put(body) {
     if (!body || !Array.isArray(body.scenes) || !Array.isArray(body.schedules)) throw new Error('Bad scenes data');
-    cfg = { scenes: body.scenes.slice(0, 50), schedules: body.schedules.slice(0, 50), allDevices: Array.isArray(body.allDevices) ? body.allDevices.slice(0, 200) : cfg.allDevices };
+    cfg = Object.assign(cfg, { scenes: body.scenes.slice(0, 50), schedules: body.schedules.slice(0, 50), allDevices: Array.isArray(body.allDevices) ? body.allDevices.slice(0, 200) : cfg.allDevices });
+    if (body.away && typeof body.away === 'object') cfg.away = { on: !!body.away.on, devs: (body.away.devs || []).slice(0, 60), end: body.away.end };
     save(); return forApp();
   }
-  return { run, forApp, put, sunTimes };
+  function timer(m) {
+    if (m.arg) { cfg.timers = cfg.timers.filter((x) => x.id !== m.arg); save(); return forApp(); }
+    const b = m.body || {}, min = Math.max(1, Math.min(600, +b.minutes || 30));
+    cfg.timers = cfg.timers.filter((x) => x.label !== b.label); // one timer per thing
+    cfg.timers.push({ id: 't' + Date.now().toString(36), label: String(b.label || 'Timer').slice(0, 60), at: Date.now() + min * 60000, actions: (b.actions || []).slice(0, 60) });
+    save(); return forApp();
+  }
+  return { run, forApp, put, sunTimes, timer };
 };

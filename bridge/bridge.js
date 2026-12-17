@@ -205,7 +205,7 @@ function connectRelay() {
         out = m.op === 'devices' ? { list: listForApp().concat(tapo ? tapo.list() : []) }
           : m.op === 'set' ? (tapo && tapo.has(m.id) ? await tapo.set(m) : setLight(m)) : m.op === 'usage' ? usage.forApp()
           : m.op === 'scenes' ? (m.method === 'POST' ? scenes.put(m.body) : scenes.forApp())
-          : m.op === 'run' ? await scenes.run(m.arg) : { error: 'unknown op' };
+          : m.op === 'run' ? await scenes.run(m.arg) : m.op === 'timer' ? scenes.timer(m) : { error: 'unknown op' };
       } catch (e) { out = { error: e.message }; }
       out.rid = m.rid; if (ws.readyState === 1) ws.send(JSON.stringify(out));
     })();

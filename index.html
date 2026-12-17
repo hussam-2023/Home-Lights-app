@@ -176,6 +176,16 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--accent)}
 .chip{flex:none;width:36px;height:36px;border-radius:50%;border:3px solid transparent;outline:1px solid rgba(255,255,255,.12)}
 .chip[aria-pressed=true]{border-color:#fff}
 @media(min-width:900px){.home{grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto minmax(0,1fr)}.tabs{grid-column:1/3}.stage{grid-row:2}.side{grid-row:2;align-self:start;margin:0 16px 16px 0}.page{max-width:760px;margin:0 auto;width:100%}}
+/* v23: full screen, timers, away, own colours */
+.fullbtn{position:absolute;top:10px;left:10px;width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:rgba(23,27,34,.85);display:grid;place-items:center;z-index:3}
+.fullbtn svg{width:18px;height:18px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.app.full .top,.app.full .tabs,.app.full .qs,.app.full .side,.app.full .dock,.app.full .fab{display:none!important}
+.app.full .home{grid-template-rows:0 0 minmax(0,1fr)}
+.chip.add{background:#232a35;color:var(--ink);font-size:18px;line-height:1;display:grid;place-items:center}
+.timers{display:grid;gap:6px}
+.timer{display:flex;align-items:center;gap:10px;font-size:14px}
+.timer span{flex:1}.timer small{color:var(--muted)}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
 /* v22: slimmer brightness bar */
 .pwr{width:38px;height:38px;border-radius:12px}
 .pwr svg{width:18px;height:18px}
@@ -289,7 +299,8 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--accent)}
   <section class="stage" id="stage" aria-label="3D room view">
     <div class="msg" id="msg">Loading the 3D view…</div>
     <div class="tags" id="tags"></div>
-    <button class="reset" id="reset" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button class="fullbtn" id="fullbtn" aria-label="Full screen room" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button>
+    <button class="reset" id="reset" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
     <button class="fab" id="musbtn" aria-label="Music" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></button>
   </section>
   <div class="side">
@@ -324,6 +335,8 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--accent)}
 
   <div class="view page" id="v-scenes" hidden>
     <div class="scgrid" id="sc-list"></div>
+    <section class="card"><div class="row"><div><h3>Away mode</h3><span class="sub">While you travel, lights go on and off between sunset and 23:30 so the flat looks lived in</span></div><button class="sw sm" id="awaytog" aria-pressed="false" aria-label="Away mode"></button></div></section>
+    <section class="card" id="tmcard" hidden><h3>Timers</h3><div class="timers" id="tmlist"></div></section>
     <section class="card" id="sc-rcard" hidden><div class="row"><h3>Routines</h3><span class="sub">used by your schedules</span></div><div id="sc-routines"></div></section>
     <section class="card"><div class="row"><h3>Schedules</h3><span class="sub" id="sc-sun"></span></div><div id="sc-sched"></div><button class="pill" id="sc-addsched" style="justify-self:start">+ Add schedule</button></section>
     <p class="note">Scenes and schedules are kept on your Home Lights server, so schedules run even when your phone is off. Tap a scene to set it; tap ⋯ to change or delete it.</p>
@@ -481,13 +494,15 @@ function renderUI() {
   $('#briv').textContent = l.plug ? (l.on ? 'On' : 'Off') : l.on ? l.bri + '%' : 'Off';
   document.documentElement.style.setProperty('--accent', l.color);
   $('#chips').innerHTML = WHITES.map((c) => '<button class="chip w" data-c="' + c[0] + '" aria-label="' + c[1] + '" aria-pressed="' + (l.color === c[0]) + '" style="background:' + c[0] + '">' + c[1].split(' ')[0] + '</button>').join('') +
-    COLOURS.map((c) => '<button class="chip" data-c="' + c[0] + '" aria-label="' + c[1] + '" aria-pressed="' + (l.color === c[0]) + '" style="background:' + c[0] + '"></button>').join('');
+    COLOURS.concat((store.get('favs') || []).map((c) => [c, 'Your colour'])).map((c) => '<button class="chip" data-c="' + c[0] + '" aria-label="' + c[1] + '" aria-pressed="' + (l.color === c[0]) + '" style="background:' + c[0] + '"></button>').join('') +
+    '<label class="chip add" aria-label="Pick your own colour">+<input type="color" id="cpick" value="' + l.color + '" style="position:absolute;opacity:0;width:1px;height:1px"></label>';
   document.querySelectorAll('.tag').forEach((t) => t.setAttribute('aria-pressed', t.dataset.id === sel));
   $('#bri').disabled = !!l.plug; $('#chips').hidden = false; $('#chips').style.visibility = l.plug ? 'hidden' : '';
   // lights in this room, as big tappable chips (easier than tapping the 3D lamp)
   const inRoom = ids.filter((k) => LIGHTS[k].room === room), roomOn = inRoom.some((k) => LIGHTS[k].on);
   $('#lamps').innerHTML = inRoom.map((k) => '<button class="lc" data-id="' + k + '" aria-pressed="' + (k === sel) + '" data-on="' + LIGHTS[k].on + '" style="--c:' + (LIGHTS[k].plug ? '#3ddc84' : LIGHTS[k].color) + '"><span>' + esc(LIGHTS[k].name) + '</span><i class="t" data-tog="' + k + '" role="button" aria-label="Switch ' + esc(LIGHTS[k].name) + (LIGHTS[k].on ? ' off' : ' on') + '"></i></button>').join('') +
     (inRoom.length > 1 ? '<button class="lc room" id="roomtog">' + (roomOn ? 'Room off' : 'Room on') + '</button>' : '') +
+    (tkey ? '<button class="lc room" id="timerbtn" aria-label="Sleep timer">⏱ Timer</button>' : '') +
     (tkey && tdevs.length && tlist(sel).length ? '<button class="lc room" id="tedit2" aria-label="Change which real bulb this light controls">⚙ Bulb</button>' : '');
   renderQS();
   renderLink();
@@ -498,8 +513,15 @@ $('#power').addEventListener('click', () => { LIGHTS[sel].on = !LIGHTS[sel].on; 
 $('#bri').addEventListener('input', (e) => { const l = LIGHTS[sel]; l.bri = +e.target.value; l.on = true; $('#briv').textContent = l.bri + '%'; e.target.style.setProperty('--p', l.bri + '%'); applyLight(sel); sendReal(sel, 'bri'); $('#power').setAttribute('aria-pressed', true); });
 $('#bri').addEventListener('change', renderUI);
 $('#chips').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (!b) return; LIGHTS[sel].color = b.dataset.c; LIGHTS[sel].on = true; applyLight(sel); sendReal(sel, 'color'); renderUI(); });
+$('#chips').addEventListener('change', (e) => {
+  if (e.target.id !== 'cpick') return;
+  const c = e.target.value.toUpperCase(), favs = (store.get('favs') || []).filter((x) => x !== c);
+  favs.push(c); store.set('favs', favs.slice(-6));
+  LIGHTS[sel].color = c; LIGHTS[sel].on = true; applyLight(sel); sendReal(sel, 'color'); renderUI();
+});
 $('#lamps').addEventListener('click', (e) => {
   if (e.target.id === 'tedit2') { tEditFor = sel; renderUI(); return; }
+  if (e.target.id === 'timerbtn') { timerSheet(); return; }
   if (e.target.id === 'roomtog') { const inRoom = ids.filter((k) => LIGHTS[k].room === room), any = inRoom.some((k) => LIGHTS[k].on); inRoom.forEach((k) => { LIGHTS[k].on = !any; applyLight(k); sendReal(k, 'power'); }); renderUI(); return; }
   const t = e.target.closest('[data-tog]'); if (t) { const k = t.dataset.tog; LIGHTS[k].on = !LIGHTS[k].on; sel = k; applyLight(k); sendReal(k, 'power'); renderUI(); return; }
   const b = e.target.closest('.lc'); if (b && b.dataset.id) { sel = b.dataset.id; renderUI(); }
@@ -841,6 +863,8 @@ function renderPlayer() {
 var musOpen = false;
 function playerVis() { $('#player').classList.toggle('idle', !musOpen); $('#musbtn').setAttribute('aria-pressed', musOpen); $('#musbtn').classList.toggle('live', !!(tok && sp.playing)); }
 $('#stage').appendChild($('#player'));
+function setFull(on) { document.querySelector('.app').classList.toggle('full', on); $('#fullbtn').setAttribute('aria-pressed', on); $('#fullbtn').setAttribute('aria-label', on ? 'Show controls' : 'Full screen room'); setTimeout(() => { if (window.frame3d && controls) frame3d(true); }, 60); }
+$('#fullbtn').addEventListener('click', () => setFull(!document.querySelector('.app').classList.contains('full')));
 new ResizeObserver(() => { const sd = document.querySelector('.side'); document.querySelector('.home').style.setProperty('--ph', (getComputedStyle(sd).position === 'absolute' ? sd.offsetHeight + 8 : 0) + 'px'); }).observe(document.querySelector('.side'));
 $('#musbtn').addEventListener('click', () => { musOpen = !musOpen; playerVis(); if (musOpen && tok) spPoll(); });
 function tickProgress() { const p = sp.playing ? sp.pos + (Date.now() - sp.at) : sp.pos; $('#prog').style.width = Math.min(100, p / sp.dur * 100).toFixed(1) + '%'; }
@@ -961,7 +985,7 @@ $('#keyform').addEventListener('submit', async (e) => {
 tLoad();
 
 /* ---------- Sections (bottom bar) ---------- */
-const APP_VER = 'v22';
+const APP_VER = 'v23';
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 $('#m-ver').textContent = 'Version ' + APP_VER;
 let view = 'home';
@@ -1057,16 +1081,17 @@ function actionsFor(lamps) {
   return out;
 }
 const allDevs = () => [...new Set(ids.flatMap((k) => tlist(k)))];
-function scPayload() { return { scenes: sc.scenes.map((s) => Object.assign({}, s, { actions: actionsFor(s.lamps) })), schedules: sc.schedules, allDevices: allDevs() }; }
+function scPayload() { return { away: sc.away, scenes: sc.scenes.map((s) => Object.assign({}, s, { actions: actionsFor(s.lamps) })), schedules: sc.schedules, allDevices: allDevs() }; }
 async function scPush() {
   const r = await tReq('/lepro/scenes', scPayload());
+  if (r && r.timers) sc.timers = r.timers;
   if (r && r.sun) { scSun = r.sun; scNext = Object.fromEntries((r.next || []).map((x) => [x.id, x.at])); }
 }
 async function scLoad() {
   if (!tkey) { $('#sc-list').innerHTML = '<div class="note" style="grid-column:1/3">Connect your lights in Settings first.</div>'; return; }
   try {
     const r = await tReq('/lepro/scenes');
-    sc = { scenes: r.scenes || [], schedules: r.schedules || [] }; scSun = r.sun; scNext = Object.fromEntries((r.next || []).map((x) => [x.id, x.at]));
+    sc = { scenes: r.scenes || [], schedules: r.schedules || [], timers: r.timers || [], away: r.away || { on: false, devs: [] } }; scSun = r.sun; scNext = Object.fromEntries((r.next || []).map((x) => [x.id, x.at]));
     // one-time tidy-up: the helper scenes made from the Alexa routines become "routines" (kept off the quick bar, on/off paired)
     const RT = { 'office-on': ['Office', 'On'], 'office-off': ['Office', 'Off'], 'kitchen-night': ['Kitchen lamp', 'On'], 'kitchen-off': ['Kitchen lamp', 'Off'], 'late-night': ['Late night'], 'night-off': ['Night off (kitchen stays)'], 'bedroom-off': ['Bedroom off'] };
     if (!store.get('rt_mig') && sc.scenes.some((x) => RT[x.id] && !x.routine)) {
@@ -1092,7 +1117,9 @@ function scRender() {
   $('#sc-list').innerHTML = moods.map((s) => '<button class="scene" ' + wash(s) + ' data-run="' + esc(s.id) + '"><b>' + esc(s.name) + '</b><span class="dots">' + scDots(s) + '</span><span class="sub">' + Object.values(s.lamps || {}).filter((v) => v.on).length + ' lights on</span><span class="more" data-edit="' + esc(s.id) + '" role="button" aria-label="Edit ' + esc(s.name) + '">⋯</span></button>').join('') +
     '<button class="scene" data-run="alloff"><b>All off</b><span class="dots"></span><span class="sub">every light</span></button><button class="scene add" id="sc-new"><b>+ New scene</b><span class="sub">from the lights as they are now</span></button>';
   const nm = (id) => id === 'alloff' ? 'All off' : (sc.scenes.find((s) => s.id === id) || {}).name || '(deleted scene)';
-  $('#sc-sched').innerHTML = sc.schedules.map((x) => '<div class="sched"><div class="t">' + esc(scNext[x.id] || x.time || '') + '<small>' + (x.at === 'sunset' || x.at === 'sunrise' ? x.at + (x.offset ? (x.offset > 0 ? ' +' : ' ') + x.offset + ' min' : '') : 'time') + '</small></div><button class="d" data-sedit="' + esc(x.id) + '">' + esc(nm(x.scene)) + '<small>' + (x.days && x.days.length && x.days.length < 7 ? x.days.map((d) => DAYS[d]).join(' ') : 'Every day') + '</small></button><button class="sw sm" data-stog="' + esc(x.id) + '" aria-pressed="' + !!x.on + '" aria-label="Schedule on"></button></div>').join('') || '<div class="note">No schedules yet. Try lights on at sunset.</div>';
+  $('#sc-sched').innerHTML = sc.schedules.map((x) => '<div class="sched"><div class="t">' + esc(scNext[x.id] || x.time || '') + '<small>' + (x.at === 'sunset' || x.at === 'sunrise' ? x.at + (x.offset ? (x.offset > 0 ? ' +' : ' ') + x.offset + ' min' : '') : 'time') + '</small></div><button class="d" data-sedit="' + esc(x.id) + '">' + esc(nm(x.scene)) + '<small>' + (x.days && x.days.length && x.days.length < 7 ? x.days.map((d) => DAYS[d]).join(' ') : 'Every day') + (x.fade ? ' · fades in ' + x.fade + ' min' : '') + '</small></button><button class="sw sm" data-stog="' + esc(x.id) + '" aria-pressed="' + !!x.on + '" aria-label="Schedule on"></button></div>').join('') || '<div class="note">No schedules yet. Try lights on at sunset.</div>';
+  $('#awaytog').setAttribute('aria-pressed', !!(sc.away && sc.away.on));
+  renderTimers();
   renderQS();
   $('#sc-sun').textContent = scSun ? '☀ ' + scSun.sunrise + ' · ☾ ' + scSun.sunset : '';
 }
@@ -1137,6 +1164,7 @@ function schedSheet(x) {
   const isNew = !x; x = x || { id: 'h' + Date.now().toString(36), at: 'sunset', offset: 0, time: '22:00', scene: (sc.scenes[0] || {}).id || 'alloff', days: [], on: true };
   sheet('<h3>' + (isNew ? 'New schedule' : 'Edit schedule') + '</h3><div class="seg" id="sh-at">' + [['time', 'At a time'], ['sunset', 'Sunset'], ['sunrise', 'Sunrise']].map((o) => '<button data-a="' + o[0] + '" aria-pressed="' + (x.at === o[0]) + '">' + o[1] + '</button>').join('') + '</div>' +
     '<input type="time" id="sh-time" value="' + esc(x.time || '22:00') + '"><label class="set" id="sh-offrow"><span>Minutes before (−) or after (+)</span><input type="number" id="sh-off" value="' + (x.offset || 0) + '" style="width:90px"></label>' +
+    '<label class="set"><span>Fade in over<span class="sub">minutes, e.g. 15 for a wake-up light (0 = straight on)</span></span><input type="number" id="sh-fade" min="0" max="60" value="' + (x.fade || 0) + '" style="width:90px"></label>' +
     '<label class="sub" for="sh-scene">Scene</label><select id="sh-scene">' + sc.scenes.map((s) => '<option value="' + esc(s.id) + '"' + (s.id === x.scene ? ' selected' : '') + '>' + esc(s.name) + '</option>').join('') + '<option value="alloff"' + (x.scene === 'alloff' ? ' selected' : '') + '>All off</option></select>' +
     '<div class="sub">Days (none = every day)</div><div class="ck" id="sh-days">' + [1, 2, 3, 4, 5, 6, 0].map((d) => '<button data-d="' + d + '" aria-pressed="' + (x.days || []).includes(d) + '">' + DAYS[d] + '</button>').join('') + '</div>' +
     '<div class="row2"><button class="pill pri" id="sh-save">Save</button><button class="pill" data-close>Cancel</button>' + (isNew ? '' : '<button class="pill danger" id="sh-del" style="margin-left:auto">Delete</button>') + '</div>');
@@ -1145,7 +1173,7 @@ function schedSheet(x) {
   $('#sh-at').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; at = b.dataset.a; document.querySelectorAll('#sh-at button').forEach((y) => y.setAttribute('aria-pressed', y === b)); sync(); };
   $('#sh-days').onclick = (e) => { const b = e.target.closest('button'); if (b) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); };
   $('#sh-save').onclick = async () => {
-    Object.assign(x, { at, time: $('#sh-time').value || '22:00', offset: parseInt($('#sh-off').value, 10) || 0, scene: $('#sh-scene').value, days: [...document.querySelectorAll('#sh-days button[aria-pressed=true]')].map((b) => +b.dataset.d) });
+    Object.assign(x, { at, fade: Math.max(0, Math.min(60, parseInt($('#sh-fade').value, 10) || 0)), time: $('#sh-time').value || '22:00', offset: parseInt($('#sh-off').value, 10) || 0, scene: $('#sh-scene').value, days: [...document.querySelectorAll('#sh-days button[aria-pressed=true]')].map((b) => +b.dataset.d) });
     if (isNew) sc.schedules.push(x);
     closeSheet(); try { await scPush(); toast('Schedule saved'); } catch (e) { toast(e.message); } scRender();
   };
@@ -1161,6 +1189,41 @@ $('#sc-sched').addEventListener('click', async (e) => {
   const d = e.target.closest('[data-sedit]'); if (d) schedSheet(sc.schedules.find((y) => y.id === d.dataset.sedit));
 });
 $('#sc-addsched').addEventListener('click', () => schedSheet(null));
+const fmtT = (at) => new Date(at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+function renderTimers() {
+  const t = (sc.timers || []).filter((x) => x.at > Date.now());
+  $('#tmcard').hidden = !t.length;
+  $('#tmlist').innerHTML = t.map((x) => '<div class="timer"><span>' + esc(x.label) + ' <small>at ' + fmtT(x.at) + '</small></span><button class="pill" data-tcancel="' + esc(x.id) + '">Cancel</button></div>').join('');
+}
+async function addTimer(label, minutes, keys) {
+  const actions = []; keys.forEach((k) => tlist(k).forEach((dev) => actions.push({ dev, on: false })));
+  if (!actions.length) { toast('Those lights are not linked to real bulbs yet'); return; }
+  try { const r = await tReq('/lepro/timer', { label, minutes, actions }); sc.timers = r.timers || []; renderTimers(); toast(label + ' at ' + fmtT(Date.now() + minutes * 60000)); } catch (e) { toast('Timer: ' + e.message); }
+}
+function timerSheet() {
+  const inRoom = ids.filter((k) => LIGHTS[k].room === room), M = [15, 30, 60, 90];
+  const row = (what, label) => '<div class="sub">' + label + '</div><div class="opts">' + M.map((m) => '<button class="pill" data-tm="' + what + ':' + m + '">' + m + ' min</button>').join('') + '</div>';
+  sheet('<h3>Sleep timer</h3>' + row('lamp', esc(LIGHTS[sel].name) + ' off in…') + row('room', esc(ROOMS[room].name) + ' off in…') + row('all', 'Everything off in…') +
+    '<div class="timers" id="tmsheet"></div><button class="pill" data-close>Close</button>');
+  const t = (sc.timers || []).filter((x) => x.at > Date.now());
+  $('#tmsheet').innerHTML = t.map((x) => '<div class="timer"><span>' + esc(x.label) + ' <small>at ' + fmtT(x.at) + '</small></span><button class="pill" data-tcancel="' + esc(x.id) + '">Cancel</button></div>').join('');
+  $('#sheetbody').onclick = (e) => {
+    const b = e.target.closest('[data-tm]'); if (b) { const [w, m] = b.dataset.tm.split(':');
+      const keys = w === 'lamp' ? [sel] : w === 'room' ? inRoom : ids;
+      const label = (w === 'lamp' ? LIGHTS[sel].name : w === 'room' ? ROOMS[room].name : 'Everything') + ' off';
+      addTimer(label, +m, keys); closeSheet(); }
+  };
+}
+document.addEventListener('click', async (e) => {
+  const c = e.target.closest('[data-tcancel]'); if (!c) return;
+  try { const r = await tReq('/lepro/timer/' + encodeURIComponent(c.dataset.tcancel), { cancel: true }); sc.timers = r.timers || []; renderTimers(); const p = c.closest('.timer'); if (p && p.parentNode.id === 'tmsheet') p.remove(); toast('Timer cancelled'); } catch (er) { toast(er.message); }
+});
+$('#awaytog').addEventListener('click', async () => {
+  const on = !(sc.away && sc.away.on);
+  const devs = [...new Set(ids.filter((k) => ['living', 'dining', 'bedroom', 'kitchen'].includes(LIGHTS[k].room) && !LIGHTS[k].plug).flatMap((k) => tlist(k)))];
+  sc.away = { on, devs }; renderTimers(); $('#awaytog').setAttribute('aria-pressed', on);
+  try { await scPush(); toast(on ? 'Away mode on · starts at sunset' : 'Away mode off'); } catch (er) { toast(er.message); }
+});
 $('#sc-routines').addEventListener('click', (e) => {
   const ed = e.target.closest('[data-redit]');
   if (ed) { const ids2 = ed.dataset.redit.split(','); if (ids2.length === 1) sceneSheet(sc.scenes.find((s) => s.id === ids2[0])); else sheet('<h3>Edit which?</h3>' + ids2.map((id) => '<button class="pill" data-pick="' + esc(id) + '">' + esc(sc.scenes.find((s) => s.id === id).name) + '</button>').join('') + '<button class="pill" data-close>Cancel</button>'); return; }
@@ -1173,7 +1236,7 @@ let lastId = null, lastT = 0;
 function pick(id) {
   const now = performance.now();
   if (id === lastId && now - lastT < 400) { LIGHTS[id].on = !LIGHTS[id].on; applyLight(id); sendReal(id, 'power'); lastId = null; }
-  else { lastId = id; lastT = now; }
+  else { lastId = id; lastT = now; if (document.querySelector('.app').classList.contains('full')) setTimeout(() => { if (lastId === id) setFull(false); }, 450); }
   sel = id; renderUI();
 }
 renderUI();
