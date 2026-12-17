@@ -41,6 +41,7 @@ module.exports = function makeScenes({ dir, log, runDevice }) {
   async function run(id, why) {
     const sc = id === 'alloff' ? { name: 'All off', actions: allOff() } : cfg.scenes.find((s) => s.id === id);
     if (!sc) throw new Error('Scene not found');
+    if (fx) startFx(null); // a scene or All off ends any running effect
     let ok = 0, bad = 0;
     for (const a of sc.actions || []) {
       try { await runDevice(a); ok++; } catch (e) { bad++; log('scene', sc.name, a.dev, 'failed:', e.message); }
@@ -117,7 +118,7 @@ module.exports = function makeScenes({ dir, log, runDevice }) {
 
   function forApp() {
     const sun = sunTimes(new Date());
-    return { scenes: cfg.scenes, schedules: cfg.schedules, timers: cfg.timers.map((x) => ({ id: x.id, label: x.label, at: x.at })), away: cfg.away, sun: { sunrise: hm(sun.sunrise), sunset: hm(sun.sunset) },
+    return { scenes: cfg.scenes, schedules: cfg.schedules, timers: cfg.timers.map((x) => ({ id: x.id, label: x.label, at: x.at })), away: cfg.away, effect: cfg.effect ? cfg.effect.name : null, sun: { sunrise: hm(sun.sunrise), sunset: hm(sun.sunset) },
       next: cfg.schedules.map((s) => ({ id: s.id, at: when(s, sun) })) };
   }
   function put(body) {
@@ -126,6 +127,24 @@ module.exports = function makeScenes({ dir, log, runDevice }) {
     if (body.away && typeof body.away === 'object') cfg.away = { on: !!body.away.on, devs: (body.away.devs || []).slice(0, 60), end: body.away.end };
     save(); return forApp();
   }
+  // Light effects that keep running on the server: christmas, candle, rainbow
+  let fx = null;
+  const FX = {
+    christmas: { every: 30, step: (i, k) => ({ on: true, bri: 70, color: ['#FF3B30', '#2ECC71', '#FFB45C'][(i + k) % 3] }) },
+    candle: { every: 5, step: () => ({ on: true, bri: 18 + Math.round(Math.random() * 22), color: '#FFB45C' }) },
+    rainbow: { every: 12, step: (i, k) => { const h = ((i * 20 + k * 60) % 360) / 60, x = 1 - Math.abs(h % 2 - 1), c = [[1, x, 0], [x, 1, 0], [0, 1, x], [0, x, 1], [x, 0, 1], [1, 0, x]][Math.floor(h) % 6]; return { on: true, bri: 70, color: '#' + c.map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('').toUpperCase() }; } }
+  };
+  function startFx(name, devs) {
+    if (fx) { clearInterval(fx.t); fx = null; }
+    cfg.effect = null;
+    if (!FX[name] || !devs || !devs.length) { save(); return; }
+    const def = FX[name]; let i = 0;
+    const go = () => { devs.forEach((dev, k) => { if (name === 'candle' && dev.indexOf('L:T:') === 0) return; runDevice(Object.assign({ dev }, def.step(i, k))).catch(() => {}); }); i++; };
+    go(); fx = { name, t: setInterval(go, def.every * 1000) };
+    cfg.effect = { name, devs }; save(); log('effect', name, 'on', devs.length, 'lights');
+  }
+  if (cfg.effect && cfg.effect.name) setTimeout(() => startFx(cfg.effect.name, cfg.effect.devs), 15000);
+  function effect(m) { const b = m.body || {}; startFx(b.name, (b.devs || []).slice(0, 30)); return forApp(); }
   function timer(m) {
     if (m.arg) { cfg.timers = cfg.timers.filter((x) => x.id !== m.arg); save(); return forApp(); }
     const b = m.body || {}, min = Math.max(1, Math.min(600, +b.minutes || 30));
@@ -133,5 +152,5 @@ module.exports = function makeScenes({ dir, log, runDevice }) {
     cfg.timers.push({ id: 't' + Date.now().toString(36), label: String(b.label || 'Timer').slice(0, 60), at: Date.now() + min * 60000, actions: (b.actions || []).slice(0, 60) });
     save(); return forApp();
   }
-  return { run, forApp, put, sunTimes, timer };
+  return { run, forApp, put, sunTimes, timer, effect };
 };
