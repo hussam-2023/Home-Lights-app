@@ -14,7 +14,8 @@ const env = Object.assign({}, process.env);
 for (const k of ['LEPRO_EMAIL', 'LEPRO_PASSWORD', 'APP_KEY', 'WORKER_URL', 'TAPO_EMAIL', 'TAPO_PASSWORD']) if (env[k]) env[k] = env[k].replace(/\x1b\[20[01]~/g, '').replace(/[\x00-\x1f\x7f]/g, '').trim();
 const HOSTS = { eu: 'api-eu-iot.lepro.com', na: 'api-na-iot.lepro.com', us: 'api-us-iot.lepro.com', fe: 'api-fe-iot.lepro.com' };
 let API = 'https://' + HOSTS[env.LEPRO_REGION || 'eu'];
-const log = (...a) => console.log(new Date().toISOString(), ...a);
+const LOGS = [];
+const log = (...a) => { const line = new Date().toISOString().slice(5, 19).replace('T', ' ') + ' ' + a.map((x) => (typeof x === 'string' ? x : JSON.stringify(x))).join(' '); console.log(line); LOGS.push(line.replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '(email)')); if (LOGS.length > 80) LOGS.shift(); };
 
 const md5 = (s) => crypto.createHash('md5').update(s).digest('hex');
 const h = md5(env.LEPRO_EMAIL || 'x');
@@ -205,7 +206,7 @@ function connectRelay() {
         out = m.op === 'devices' ? { list: listForApp().concat(tapo ? tapo.list() : []) }
           : m.op === 'set' ? (tapo && tapo.has(m.id) ? await tapo.set(m) : setLight(m)) : m.op === 'usage' ? usage.forApp()
           : m.op === 'scenes' ? (m.method === 'POST' ? scenes.put(m.body) : scenes.forApp())
-          : m.op === 'run' ? await scenes.run(m.arg) : m.op === 'timer' ? scenes.timer(m) : m.op === 'effect' ? scenes.effect(m) : { error: 'unknown op' };
+          : m.op === 'run' ? await scenes.run(m.arg) : m.op === 'timer' ? scenes.timer(m) : m.op === 'effect' ? scenes.effect(m) : m.op === 'log' ? { lines: LOGS.slice(-60), tapo: tapo ? tapo.list().map((d) => d.name) : null } : { error: 'unknown op' };
       } catch (e) { out = { error: e.message }; }
       out.rid = m.rid; if (ws.readyState === 1) ws.send(JSON.stringify(out));
     })();

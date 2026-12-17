@@ -108,7 +108,7 @@ module.exports = function makeTapo({ email, password, dir, log }) {
   }
   async function set(m) {
     const dev = devices.find((d) => d.id === m.id);
-    if (!dev) throw new Error('Tapo device not found');
+    if (!dev) { log('Tapo: device', m.id, 'not in list (' + devices.length + ' known)'); throw new Error(devices.length ? 'Tapo device not found' : 'Tapo is not signed in on the server'); }
     const p = {};
     if (m.on === false) p.device_on = false;
     else {
@@ -117,7 +117,8 @@ module.exports = function makeTapo({ email, password, dir, log }) {
       if (m.color && TEMPS[m.color.toUpperCase()]) { p.color_temp = TEMPS[m.color.toUpperCase()]; }
       else if (m.color) Object.assign(p, hexToHs(m.color), { color_temp: 0 });
     }
-    await pass(dev, { method: 'set_device_info', params: p });
+    try { await pass(dev, { method: 'set_device_info', params: p }); } catch (e) { log('Tapo command to', dev.name, 'failed:', e.message); throw e; }
+    log('Tapo', dev.name, JSON.stringify(p));
     state[m.id] = Object.assign(state[m.id] || {}, p);
     return { ok: true, sent: p };
   }

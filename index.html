@@ -400,6 +400,7 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--accent)}
       <label class="set"><div>Electricity price<span class="sub">CHF per kWh, from your bill</span></div><input id="e-price" type="number" step="0.001" min="0" inputmode="decimal" style="width:90px;height:38px;border-radius:10px;border:1px solid var(--line);background:#0f1217;color:var(--ink);text-align:right;padding:0 8px;font-size:15px"></label>
     </section>
     <section class="card"><h3>Wall display</h3><div class="set"><div>Clock screen when idle<span class="sub">after 2 minutes without touching, show the time, weather and quick buttons. Ideal for the wall tablet.</span></div><button class="sw sm" id="walltog" aria-pressed="false" aria-label="Clock screen when idle"></button></div></section>
+    <section class="card"><div class="row"><h3>Server</h3><button class="pill" id="logbtn">Show log</button></div><pre id="logbox" hidden style="white-space:pre-wrap;font-size:11px;line-height:1.45;max-height:50vh;overflow:auto;margin:0;color:var(--muted)"></pre></section>
     <section class="card"><h3>About</h3><div class="set"><div>Home Lights 3D<span class="sub" id="m-ver"></span></div></div></section>
   </div>
   </main>
@@ -1050,7 +1051,7 @@ $('#keyform').addEventListener('submit', async (e) => {
 tLoad();
 
 /* ---------- Sections (bottom bar) ---------- */
-const APP_VER = 'v27';
+const APP_VER = 'v28';
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 $('#m-ver').textContent = 'Version ' + APP_VER;
 let view = 'home';
@@ -1256,6 +1257,11 @@ $('#sc-sched').addEventListener('click', async (e) => {
   const d = e.target.closest('[data-sedit]'); if (d) schedSheet(sc.schedules.find((y) => y.id === d.dataset.sedit));
 });
 $('#sc-addsched').addEventListener('click', () => schedSheet(null));
+$('#logbtn').addEventListener('click', async () => {
+  const box = $('#logbox'); box.hidden = false; box.textContent = 'Loading…';
+  try { const r = await tReq('/lepro/log'); box.textContent = (r.tapo ? 'Tapo lights on server: ' + (r.tapo.join(', ') || 'none') + '\n\n' : 'Tapo: not set up\n\n') + (r.lines || []).slice().reverse().join('\n'); }
+  catch (e) { box.textContent = 'Could not reach the server: ' + e.message; }
+});
 /* ---------- Plants & sensors (Tuya soil, leak and climate sensors) ---------- */
 let plNames = store.get('plnames') || {};
 const sv = (d, code) => { const x = (d.status || []).find((y) => y.code === code); return x ? x.value : undefined; };
