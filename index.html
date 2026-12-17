@@ -176,6 +176,14 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--accent)}
 .chip{flex:none;width:36px;height:36px;border-radius:50%;border:3px solid transparent;outline:1px solid rgba(255,255,255,.12)}
 .chip[aria-pressed=true]{border-color:#fff}
 @media(min-width:900px){.home{grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto minmax(0,1fr)}.tabs{grid-column:1/3}.stage{grid-row:2}.side{grid-row:2;align-self:start;margin:0 16px 16px 0}.page{max-width:760px;margin:0 auto;width:100%}}
+/* v22: slimmer brightness bar */
+.pwr{width:38px;height:38px;border-radius:12px}
+.pwr svg{width:18px;height:18px}
+.slide{height:34px}.slide input{height:34px;border-radius:11px}
+.slide input::-webkit-slider-thumb{height:20px;width:5px}
+.slabel{inset:0 12px;font-size:13px}.slabel b{font-size:13.5px}
+.qs button.all{border-color:#3a4350;background:#232a35}
+.qs button.all[data-any=true] i{color:#ffb45c}
 /* v21: the 3D room runs under the controls, which float over it */
 @media(max-width:899px){
 .home{position:relative;grid-template-rows:auto auto minmax(0,1fr)}
@@ -498,9 +506,10 @@ $('#lamps').addEventListener('click', (e) => {
 });
 function renderQS() {
   const list = (typeof sc !== 'undefined' && sc.scenes) ? sc.scenes.filter((x) => !x.routine).slice(0, 8) : [];
-  $('#qs').innerHTML = list.length ? list.map((x) => '<button data-run="' + esc(x.id) + '"><i>✦</i>' + esc(x.name) + '</button>').join('') : '';
+  const any = ids.some((k) => LIGHTS[k].on);
+  $('#qs').innerHTML = '<button class="all" id="qsall" data-any="' + any + '"><i>⏻</i>' + (any ? 'All off' : 'All on') + '</button>' + list.map((x) => '<button data-run="' + esc(x.id) + '"><i>✦</i>' + esc(x.name) + '</button>').join('');
 }
-$('#qs').addEventListener('click', (e) => { const b = e.target.closest('[data-run]'); if (!b) return; document.querySelectorAll('#qs button').forEach((y) => y.classList.toggle('run', y === b)); runScene(b.dataset.run); });
+$('#qs').addEventListener('click', (e) => { if (e.target.closest('#qsall')) { $('#alloff').click(); return; } const b = e.target.closest('[data-run]'); if (!b) return; document.querySelectorAll('#qs button').forEach((y) => y.classList.toggle('run', y === b)); runScene(b.dataset.run); });
 $('#alloff').addEventListener('click', () => { const any = ids.some((k) => LIGHTS[k].on); ids.forEach((k) => { LIGHTS[k].on = !any; applyLight(k); sendReal(k, 'power'); }); renderUI(); });
 
 /* ---------- 3D ---------- */
@@ -952,7 +961,7 @@ $('#keyform').addEventListener('submit', async (e) => {
 tLoad();
 
 /* ---------- Sections (bottom bar) ---------- */
-const APP_VER = 'v21';
+const APP_VER = 'v22';
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 $('#m-ver').textContent = 'Version ' + APP_VER;
 let view = 'home';
