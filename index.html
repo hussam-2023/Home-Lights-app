@@ -176,6 +176,15 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--accent)}
 .chip{flex:none;width:36px;height:36px;border-radius:50%;border:3px solid transparent;outline:1px solid rgba(255,255,255,.12)}
 .chip[aria-pressed=true]{border-color:#fff}
 @media(min-width:900px){.home{grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto minmax(0,1fr)}.tabs{grid-column:1/3}.stage{grid-row:2}.side{grid-row:2;align-self:start;margin:0 16px 16px 0}.page{max-width:760px;margin:0 auto;width:100%}}
+/* v21: the 3D room runs under the controls, which float over it */
+@media(max-width:899px){
+.home{position:relative;grid-template-rows:auto auto minmax(0,1fr)}
+.side{position:absolute;left:0;right:0;bottom:0;margin:0 8px 8px;z-index:5}
+.panel{background:rgba(23,27,34,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 -6px 24px rgba(0,0,0,.35)}
+.home .fab{bottom:calc(var(--ph,200px) + 10px)}
+.home .stage .player{bottom:calc(var(--ph,200px) + 10px)}
+}
+#tstat:empty{display:none}
 /* v20: floating music, compact controls, more 3D */
 .reset{top:10px;right:10px;bottom:auto;width:36px;height:36px;padding:0;display:grid;place-items:center;border-radius:12px}
 .reset svg{width:18px;height:18px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -670,7 +679,10 @@ function build() {
 let refW = 0, refH = 0;
 function frame3d(resetPan) {
   const R = ROOMS[room], W = R.w || 10, D = R.d || 10, w = stage.clientWidth, h = stage.clientHeight;
-  if (w && h && (resetPan || w !== refW || !refH)) { refW = w; refH = h; }
+  const side = document.querySelector('.side'), over = side && getComputedStyle(side).position === 'absolute' ? side.offsetHeight + 8 : 0;
+  document.querySelector('.home').style.setProperty('--ph', over + 'px');
+  const vis = Math.max(140, h - over);
+  if (w && h && (resetPan || w !== refW || !refH)) { refW = w; refH = vis; }
   const asp = w / Math.max(1, refH);
   if (resetPan) {
     const c = new THREE.Vector3(W / 2, 1.6, D / 2);
@@ -820,6 +832,7 @@ function renderPlayer() {
 var musOpen = false;
 function playerVis() { $('#player').classList.toggle('idle', !musOpen); $('#musbtn').setAttribute('aria-pressed', musOpen); $('#musbtn').classList.toggle('live', !!(tok && sp.playing)); }
 $('#stage').appendChild($('#player'));
+new ResizeObserver(() => { const sd = document.querySelector('.side'); document.querySelector('.home').style.setProperty('--ph', (getComputedStyle(sd).position === 'absolute' ? sd.offsetHeight + 8 : 0) + 'px'); }).observe(document.querySelector('.side'));
 $('#musbtn').addEventListener('click', () => { musOpen = !musOpen; playerVis(); if (musOpen && tok) spPoll(); });
 function tickProgress() { const p = sp.playing ? sp.pos + (Date.now() - sp.at) : sp.pos; $('#prog').style.width = Math.min(100, p / sp.dur * 100).toFixed(1) + '%'; }
 $('#pexp').addEventListener('click', () => { const p = $('#player'), mini = p.classList.toggle('mini'); $('#pexp').setAttribute('aria-expanded', !mini); $('#pexp').setAttribute('aria-label', mini ? 'Show music controls' : 'Hide music controls'); if (!mini && tok) spDevices(); });
@@ -878,6 +891,8 @@ async function tLoad() {
   catch (e) { $('#linkbtn').textContent = 'Connect lights'; tNote(/key/i.test(e.message) ? 'Wrong helper password' : e.message); if (/key/i.test(e.message)) { tkey = null; store.set('tuya_key', null); } }
 }
 const tWhat = {};
+let tstatT = 0;
+new MutationObserver(() => { clearTimeout(tstatT); if ($('#tstat').textContent) tstatT = setTimeout(() => { $('#tstat').textContent = ''; }, 3500); }).observe($('#tstat'), { childList: true, characterData: true, subtree: true });
 function sendReal(id, what) {
   // power: only on/off, so the bulb keeps its own colour and brightness; bri / color: send that change
   tWhat[id] = what === 'color' || tWhat[id] === 'color' ? 'color' : what === 'bri' || tWhat[id] === 'bri' ? 'bri' : 'power';
@@ -937,7 +952,7 @@ $('#keyform').addEventListener('submit', async (e) => {
 tLoad();
 
 /* ---------- Sections (bottom bar) ---------- */
-const APP_VER = 'v20';
+const APP_VER = 'v21';
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 $('#m-ver').textContent = 'Version ' + APP_VER;
 let view = 'home';
