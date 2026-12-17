@@ -176,6 +176,35 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--accent)}
 .chip{flex:none;width:36px;height:36px;border-radius:50%;border:3px solid transparent;outline:1px solid rgba(255,255,255,.12)}
 .chip[aria-pressed=true]{border-color:#fff}
 @media(min-width:900px){.home{grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto minmax(0,1fr)}.tabs{grid-column:1/3}.stage{grid-row:2}.side{grid-row:2;align-self:start;margin:0 16px 16px 0}.page{max-width:760px;margin:0 auto;width:100%}}
+/* v20: floating music, compact controls, more 3D */
+.reset{top:10px;right:10px;bottom:auto;width:36px;height:36px;padding:0;display:grid;place-items:center;border-radius:12px}
+.reset svg{width:18px;height:18px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fab{position:absolute;right:12px;bottom:12px;z-index:4;width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:rgba(23,27,34,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+.fab svg{width:22px;height:22px;fill:none;stroke:#1ed760;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fab .eq{display:none;position:absolute;bottom:9px;gap:2px;align-items:flex-end;height:8px}
+.fab .eq i{width:3px;background:#1ed760;border-radius:1px;animation:eq 1s ease-in-out infinite}
+.fab .eq i:nth-child(2){animation-delay:.2s}.fab .eq i:nth-child(3){animation-delay:.4s}
+.fab.live svg{transform:translateY(-4px) scale(.85)}
+.fab.live .eq{display:flex}
+.fab[aria-pressed=true]{background:#1ed760}.fab[aria-pressed=true] svg{stroke:#0f1217}.fab[aria-pressed=true] .eq i{background:#0f1217}
+@keyframes eq{0%,100%{height:3px}50%{height:8px}}
+.stage .player{position:absolute;left:10px;right:74px;bottom:10px;z-index:4;background:rgba(23,27,34,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.tag b{display:none}
+.tag[aria-pressed=true] b{display:block}
+.tag i{width:28px;height:28px}
+.tab{height:34px}
+.qs button{height:30px;font-size:12.5px}
+.panel{padding:8px 12px;gap:6px}
+.lc{height:32px}
+.lc .t{width:22px;height:22px}
+.pwr{width:44px;height:44px;border-radius:14px}
+.pwr svg{width:20px;height:20px}
+.slide{height:44px}.slide input{height:44px;border-radius:14px}
+.slide input::-webkit-slider-thumb{height:24px}
+.chip{width:32px;height:32px}
+.chip.w{height:32px;padding:0 10px}
+.scene{background:linear-gradient(140deg,var(--g1,transparent),transparent 70%),var(--panel)}
+.scene b{text-shadow:0 1px 2px rgba(0,0,0,.4)}
 /* v19: more room for the 3D view */
 .allbtn span{white-space:nowrap}
 .top>div:first-child{min-width:0}
@@ -234,8 +263,7 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--accent)}
 <div class="app">
   <header class="top">
     <div><small id="summary">Loading your home…</small><h1 id="ptitle-h">My Home</h1></div>
-    <div class="topbtns"><button class="allbtn mus" id="musbtn" aria-label="Music" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
-    <button class="allbtn" id="alloff" data-any="false"><i><svg viewBox="0 0 24 24"><path d="M12 4v8M7.5 7.5a6 6 0 1 0 9 0"/></svg></i><span id="alltxt">All off</span></button></div>
+    <div class="topbtns"><button class="allbtn" id="alloff" data-any="false"><i><svg viewBox="0 0 24 24"><path d="M12 4v8M7.5 7.5a6 6 0 1 0 9 0"/></svg></i><span id="alltxt">All off</span></button></div>
   </header>
   <main class="views">
   <div class="view home" id="v-home">
@@ -244,8 +272,8 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--accent)}
   <section class="stage" id="stage" aria-label="3D room view">
     <div class="msg" id="msg">Loading the 3D view…</div>
     <div class="tags" id="tags"></div>
-    <span class="hint">Tap a lamp to choose it · double-tap to switch</span>
-    <button class="reset" id="reset">Reset view</button>
+    <button class="reset" id="reset" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button class="fab" id="musbtn" aria-label="Music" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></button>
   </section>
   <div class="side">
   <section class="player mini" id="player" aria-label="Now playing on Spotify">
@@ -411,7 +439,7 @@ const LIGHTS = {
   kd: { name: 'Nightstand LED strip', room: 'kid', brand: 'Smart Life (Tuya)', bulbs: 1, kind: 'strip', x: 0.1, x2: 1.1, y: 3.8, z: 1.02, on: true, bri: 40, color: '#9B6BFF' }
 };
 const WHITES = [['#FFB45C', 'Warm white'], ['#FFF1DC', 'Neutral white'], ['#DCEBFF', 'Cool white']];
-const COLOURS = [['#FF5A5A', 'Red'], ['#FF6FB5', 'Pink'], ['#9B6BFF', 'Purple'], ['#4C8DFF', 'Blue'], ['#3DDC84', 'Green']];
+const COLOURS = [['#FF5A5A', 'Red'], ['#FF6FB5', 'Pink'], ['#9B6BFF', 'Purple'], ['#7B61FF', 'Indigo'], ['#4C8DFF', 'Blue'], ['#3DDC84', 'Green']];
 const WH = 5;
 let room = 'living', sel = 'w1';
 
@@ -774,7 +802,6 @@ function renderPlayer() {
     $('#cover').style.background = 'linear-gradient(135deg,#1ed760,#0d7a37)'; $('#prog').style.width = '0'; $('#volrow').hidden = true; return;
   }
   const it = sp.item;
-  $('#musbtn').classList.toggle('live', !!sp.playing);
   playerVis();
   $('#ptitle').textContent = it ? it.name : 'Nothing playing';
   if (Date.now() - msgT > 4000) $('#partist').textContent = it ? (it.artists ? it.artists.map((a) => a.name).join(', ') : (it.show ? it.show.name : '')) : 'Start music or pick a speaker';
@@ -791,8 +818,9 @@ function renderPlayer() {
 }
 // The music card only takes space when music is playing, or when you open it with the ♪ button.
 var musOpen = false;
-function playerVis() { const show = musOpen || !!(tok && sp.item && sp.playing); $('#player').classList.toggle('idle', !show); $('#musbtn').setAttribute('aria-pressed', musOpen); }
-$('#musbtn').addEventListener('click', () => { musOpen = !musOpen; if (view !== 'home') showView('home'); playerVis(); });
+function playerVis() { $('#player').classList.toggle('idle', !musOpen); $('#musbtn').setAttribute('aria-pressed', musOpen); $('#musbtn').classList.toggle('live', !!(tok && sp.playing)); }
+$('#stage').appendChild($('#player'));
+$('#musbtn').addEventListener('click', () => { musOpen = !musOpen; playerVis(); if (musOpen && tok) spPoll(); });
 function tickProgress() { const p = sp.playing ? sp.pos + (Date.now() - sp.at) : sp.pos; $('#prog').style.width = Math.min(100, p / sp.dur * 100).toFixed(1) + '%'; }
 $('#pexp').addEventListener('click', () => { const p = $('#player'), mini = p.classList.toggle('mini'); $('#pexp').setAttribute('aria-expanded', !mini); $('#pexp').setAttribute('aria-label', mini ? 'Show music controls' : 'Hide music controls'); if (!mini && tok) spDevices(); });
 $('#cover').addEventListener('click', () => $('#pexp').click());
@@ -909,7 +937,7 @@ $('#keyform').addEventListener('submit', async (e) => {
 tLoad();
 
 /* ---------- Sections (bottom bar) ---------- */
-const APP_VER = 'v19';
+const APP_VER = 'v20';
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 $('#m-ver').textContent = 'Version ' + APP_VER;
 let view = 'home';
@@ -990,7 +1018,7 @@ const W_ = '#FFB45C', N_ = '#FFF1DC';
 const on_ = (bri, color) => ({ on: true, bri, color: color || W_ }), off_ = { on: false };
 const DEF_SCENES = [
   { id: 'cozy', name: 'Cozy evening', lamps: { w1: on_(45), w2: on_(45), ls: on_(40), sv: on_(35), tv: on_(25), xm: { on: true }, st: on_(35), ch: off_ } },
-  { id: 'movie', name: 'Movie night', lamps: { w1: off_, w2: off_, ls: on_(12), sv: off_, tv: on_(30, '#4C8DFF'), xm: { on: true }, st: off_, ch: off_, kt: off_ } },
+  { id: 'movie', name: 'Movie night', lamps: { w1: off_, w2: off_, ls: on_(10), sv: off_, tv: on_(30, '#7B61FF'), xm: { on: true }, st: off_, ch: off_, kt: off_ } },
   { id: 'dinner', name: 'Dinner', lamps: { ch: on_(75), st: on_(45), w1: on_(35), w2: on_(35), sv: on_(30), ls: off_, tv: off_ } },
   { id: 'bedtime', name: 'Bedtime', lamps: Object.assign(Object.fromEntries(ids.map((k) => [k, off_])), { nl: on_(12), nr: on_(12) }) }
 ];
@@ -1021,19 +1049,23 @@ async function scLoad() {
       sc.scenes.forEach((x) => { const r = RT[x.id]; if (r) { x.routine = true; x.group = r[0]; if (r[1]) x.btn = r[1]; } });
       store.set('rt_mig', true); await scPush();
     }
+    const mv = sc.scenes.find((x) => x.id === 'movie');
+    if (!store.get('mv_col') && mv && mv.lamps.tv && mv.lamps.tv.color === '#4C8DFF') { mv.lamps.tv.color = '#7B61FF'; mv.lamps.ls = { on: true, bri: 10, color: '#FFB45C' }; store.set('mv_col', true); await scPush(); }
     if (!sc.scenes.length && !store.get('sc_seeded')) { sc.scenes = DEF_SCENES.map((s) => Object.assign({}, s)); store.set('sc_seeded', true); await scPush(); }
     else if (JSON.stringify(scPayload().scenes.map((s) => s.actions)) !== JSON.stringify((r.scenes || []).map((s) => s.actions))) await scPush(); // keep server in step with bulb links
     scLoaded = true;
   } catch (e) { toast('Scenes: ' + e.message); }
   scRender();
 }
-function scDots(s) { return Object.entries(s.lamps || {}).filter(([k, v]) => v.on && LIGHTS[k]).slice(0, 10).map(([k, v]) => '<i style="background:' + (LIGHTS[k].plug ? '#3ddc84' : v.color || W_) + ';opacity:' + (LIGHTS[k].plug ? 1 : 0.35 + 0.65 * (v.bri || 100) / 100) + '"></i>').join(''); }
+const SHOW = { '#FFB45C': '#FFB45C', '#FFF1DC': '#FFE2B3', '#DCEBFF': '#CFE3FF' }; // how whites look on screen
+function scDots(s) { return Object.entries(s.lamps || {}).filter(([k, v]) => v.on && LIGHTS[k] && !LIGHTS[k].plug).slice(0, 10).map(([k, v]) => { const c = SHOW[(v.color || W_).toUpperCase()] || v.color; return '<i style="background:' + c + ';box-shadow:0 0 6px ' + c + '80;opacity:' + (0.6 + 0.4 * (v.bri || 100) / 100) + '"></i>'; }).join(''); }
 function scRender() {
   const moods = sc.scenes.filter((s) => !s.routine), routines = sc.scenes.filter((s) => s.routine);
   const groups = []; routines.forEach((s) => { const g = s.group || s.name, f = groups.find((x) => x.g === g); if (f) f.list.push(s); else groups.push({ g, list: [s] }); });
   $('#sc-routines').innerHTML = groups.map((x) => '<div class="rt"><span>' + esc(x.g) + '</span>' + x.list.map((s) => '<button class="pill" data-run="' + esc(s.id) + '">' + esc(s.btn || (x.list.length > 1 ? s.name : 'Run')) + '</button>').join('') + '<button class="more2" data-redit="' + esc(x.list.map((s) => s.id).join(',')) + '" aria-label="Edit ' + esc(x.g) + '">⋯</button></div>').join('') || '<div class="note">Scenes marked as routines show here, out of the way.</div>';
   $('#sc-rcard').hidden = !routines.length;
-  $('#sc-list').innerHTML = moods.map((s) => '<button class="scene" data-run="' + esc(s.id) + '"><b>' + esc(s.name) + '</b><span class="dots">' + scDots(s) + '</span><span class="sub">' + Object.values(s.lamps || {}).filter((v) => v.on).length + ' lights on</span><span class="more" data-edit="' + esc(s.id) + '" role="button" aria-label="Edit ' + esc(s.name) + '">⋯</span></button>').join('') +
+  const wash = (s) => { const cs = [...new Set(Object.entries(s.lamps || {}).filter(([k, v]) => v.on && LIGHTS[k] && !LIGHTS[k].plug).map(([k, v]) => v.color || W_))]; return cs.length ? 'style="--g1:' + (SHOW[cs[0].toUpperCase()] || cs[0]) + '40' + '"' : ''; };
+  $('#sc-list').innerHTML = moods.map((s) => '<button class="scene" ' + wash(s) + ' data-run="' + esc(s.id) + '"><b>' + esc(s.name) + '</b><span class="dots">' + scDots(s) + '</span><span class="sub">' + Object.values(s.lamps || {}).filter((v) => v.on).length + ' lights on</span><span class="more" data-edit="' + esc(s.id) + '" role="button" aria-label="Edit ' + esc(s.name) + '">⋯</span></button>').join('') +
     '<button class="scene" data-run="alloff"><b>All off</b><span class="dots"></span><span class="sub">every light</span></button><button class="scene add" id="sc-new"><b>+ New scene</b><span class="sub">from the lights as they are now</span></button>';
   const nm = (id) => id === 'alloff' ? 'All off' : (sc.scenes.find((s) => s.id === id) || {}).name || '(deleted scene)';
   $('#sc-sched').innerHTML = sc.schedules.map((x) => '<div class="sched"><div class="t">' + esc(scNext[x.id] || x.time || '') + '<small>' + (x.at === 'sunset' || x.at === 'sunrise' ? x.at + (x.offset ? (x.offset > 0 ? ' +' : ' ') + x.offset + ' min' : '') : 'time') + '</small></div><button class="d" data-sedit="' + esc(x.id) + '">' + esc(nm(x.scene)) + '<small>' + (x.days && x.days.length && x.days.length < 7 ? x.days.map((d) => DAYS[d]).join(' ') : 'Every day') + '</small></button><button class="sw sm" data-stog="' + esc(x.id) + '" aria-pressed="' + !!x.on + '" aria-label="Schedule on"></button></div>').join('') || '<div class="note">No schedules yet. Try lights on at sunset.</div>';
