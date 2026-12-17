@@ -176,6 +176,23 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--accent)}
 .chip{flex:none;width:36px;height:36px;border-radius:50%;border:3px solid transparent;outline:1px solid rgba(255,255,255,.12)}
 .chip[aria-pressed=true]{border-color:#fff}
 @media(min-width:900px){.home{grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto minmax(0,1fr)}.tabs{grid-column:1/3}.stage{grid-row:2}.side{grid-row:2;align-self:start;margin:0 16px 16px 0}.page{max-width:760px;margin:0 auto;width:100%}}
+/* v19: more room for the 3D view */
+.allbtn span{white-space:nowrap}
+.top>div:first-child{min-width:0}
+#summary{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbtns{display:flex;gap:8px;align-items:center}
+.allbtn.mus{width:40px;padding:0;justify-content:center}
+.allbtn.mus svg{width:18px;height:18px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.allbtn.mus[aria-pressed=true] svg,.allbtn.mus.live svg{stroke:#1ed760}
+.player.idle{display:none}
+.slabel b{max-width:62%}
+.scene{min-height:78px;padding:12px}
+.scene .dots i{width:8px;height:8px}
+.rt{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.rt:first-child{border-top:0}
+.rt span{flex:1;font-weight:500}
+.rt .pill{height:34px;padding:0 14px;font-size:13px}
+.more2{width:34px;height:34px;border:0;background:none;color:var(--muted);font-size:18px}
 /* v18: easier controls */
 .qs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:0 max(4vw,16px) 6px}
 .qs:empty{display:none}
@@ -217,7 +234,8 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--accent)}
 <div class="app">
   <header class="top">
     <div><small id="summary">Loading your home…</small><h1 id="ptitle-h">My Home</h1></div>
-    <button class="allbtn" id="alloff" data-any="false"><i><svg viewBox="0 0 24 24"><path d="M12 4v8M7.5 7.5a6 6 0 1 0 9 0"/></svg></i><span id="alltxt">All off</span></button>
+    <div class="topbtns"><button class="allbtn mus" id="musbtn" aria-label="Music" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
+    <button class="allbtn" id="alloff" data-any="false"><i><svg viewBox="0 0 24 24"><path d="M12 4v8M7.5 7.5a6 6 0 1 0 9 0"/></svg></i><span id="alltxt">All off</span></button></div>
   </header>
   <main class="views">
   <div class="view home" id="v-home">
@@ -261,6 +279,7 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--accent)}
 
   <div class="view page" id="v-scenes" hidden>
     <div class="scgrid" id="sc-list"></div>
+    <section class="card" id="sc-rcard" hidden><div class="row"><h3>Routines</h3><span class="sub">used by your schedules</span></div><div id="sc-routines"></div></section>
     <section class="card"><div class="row"><h3>Schedules</h3><span class="sub" id="sc-sun"></span></div><div id="sc-sched"></div><button class="pill" id="sc-addsched" style="justify-self:start">+ Add schedule</button></section>
     <p class="note">Scenes and schedules are kept on your Home Lights server, so schedules run even when your phone is off. Tap a scene to set it; tap ⋯ to change or delete it.</p>
   </div>
@@ -403,7 +422,7 @@ function renderUI() {
   const on = ids.filter((k) => LIGHTS[k].on).length;
   const bulbs = ids.reduce((n, k) => n + LIGHTS[k].bulbs, 0);
   const hr = new Date().getHours(), greet = hr < 5 ? 'Good night' : hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
-  $('#summary').textContent = greet + ' · ' + on + ' of ' + ids.length + ' lights on';
+  $('#summary').textContent = greet + ' · ' + on + ' of ' + ids.length + ' on';
   $('#alltxt').textContent = on ? 'All off' : 'All on'; $('#alloff').dataset.any = !!on;
   $('#tabs').innerHTML = Object.keys(ROOMS).map((r) => {
     const inR = ids.filter((k) => LIGHTS[k].room === r);
@@ -419,11 +438,12 @@ function renderUI() {
   $('#chips').innerHTML = WHITES.map((c) => '<button class="chip w" data-c="' + c[0] + '" aria-label="' + c[1] + '" aria-pressed="' + (l.color === c[0]) + '" style="background:' + c[0] + '">' + c[1].split(' ')[0] + '</button>').join('') +
     COLOURS.map((c) => '<button class="chip" data-c="' + c[0] + '" aria-label="' + c[1] + '" aria-pressed="' + (l.color === c[0]) + '" style="background:' + c[0] + '"></button>').join('');
   document.querySelectorAll('.tag').forEach((t) => t.setAttribute('aria-pressed', t.dataset.id === sel));
-  $('#bri').disabled = !!l.plug; $('#chips').hidden = !!l.plug;
+  $('#bri').disabled = !!l.plug; $('#chips').hidden = false; $('#chips').style.visibility = l.plug ? 'hidden' : '';
   // lights in this room, as big tappable chips (easier than tapping the 3D lamp)
   const inRoom = ids.filter((k) => LIGHTS[k].room === room), roomOn = inRoom.some((k) => LIGHTS[k].on);
   $('#lamps').innerHTML = inRoom.map((k) => '<button class="lc" data-id="' + k + '" aria-pressed="' + (k === sel) + '" data-on="' + LIGHTS[k].on + '" style="--c:' + (LIGHTS[k].plug ? '#3ddc84' : LIGHTS[k].color) + '"><span>' + esc(LIGHTS[k].name) + '</span><i class="t" data-tog="' + k + '" role="button" aria-label="Switch ' + esc(LIGHTS[k].name) + (LIGHTS[k].on ? ' off' : ' on') + '"></i></button>').join('') +
-    (inRoom.length > 1 ? '<button class="lc room" id="roomtog">' + (roomOn ? 'Room off' : 'Room on') + '</button>' : '');
+    (inRoom.length > 1 ? '<button class="lc room" id="roomtog">' + (roomOn ? 'Room off' : 'Room on') + '</button>' : '') +
+    (tkey && tdevs.length && tlist(sel).length ? '<button class="lc room" id="tedit2" aria-label="Change which real bulb this light controls">⚙ Bulb</button>' : '');
   renderQS();
   renderLink();
 }
@@ -434,12 +454,13 @@ $('#bri').addEventListener('input', (e) => { const l = LIGHTS[sel]; l.bri = +e.t
 $('#bri').addEventListener('change', renderUI);
 $('#chips').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (!b) return; LIGHTS[sel].color = b.dataset.c; LIGHTS[sel].on = true; applyLight(sel); sendReal(sel, 'color'); renderUI(); });
 $('#lamps').addEventListener('click', (e) => {
+  if (e.target.id === 'tedit2') { tEditFor = sel; renderUI(); return; }
   if (e.target.id === 'roomtog') { const inRoom = ids.filter((k) => LIGHTS[k].room === room), any = inRoom.some((k) => LIGHTS[k].on); inRoom.forEach((k) => { LIGHTS[k].on = !any; applyLight(k); sendReal(k, 'power'); }); renderUI(); return; }
   const t = e.target.closest('[data-tog]'); if (t) { const k = t.dataset.tog; LIGHTS[k].on = !LIGHTS[k].on; sel = k; applyLight(k); sendReal(k, 'power'); renderUI(); return; }
   const b = e.target.closest('.lc'); if (b && b.dataset.id) { sel = b.dataset.id; renderUI(); }
 });
 function renderQS() {
-  const list = (typeof sc !== 'undefined' && sc.scenes) ? sc.scenes.slice(0, 6) : [];
+  const list = (typeof sc !== 'undefined' && sc.scenes) ? sc.scenes.filter((x) => !x.routine).slice(0, 8) : [];
   $('#qs').innerHTML = list.length ? list.map((x) => '<button data-run="' + esc(x.id) + '"><i>✦</i>' + esc(x.name) + '</button>').join('') : '';
 }
 $('#qs').addEventListener('click', (e) => { const b = e.target.closest('[data-run]'); if (!b) return; document.querySelectorAll('#qs button').forEach((y) => y.classList.toggle('run', y === b)); runScene(b.dataset.run); });
@@ -621,7 +642,7 @@ function build() {
 let refW = 0, refH = 0;
 function frame3d(resetPan) {
   const R = ROOMS[room], W = R.w || 10, D = R.d || 10, w = stage.clientWidth, h = stage.clientHeight;
-  if (w && h && (w !== refW || !refH)) { refW = w; refH = h; }
+  if (w && h && (resetPan || w !== refW || !refH)) { refW = w; refH = h; }
   const asp = w / Math.max(1, refH);
   if (resetPan) {
     const c = new THREE.Vector3(W / 2, 1.6, D / 2);
@@ -633,7 +654,7 @@ function frame3d(resetPan) {
     });
     fitBox = b;
   }
-  const b = fitBox, m = 0.25, bw = b[1] - b[0] + 2 * m, bh = b[3] - b[2] + 2 * m;
+  const b = fitBox, m = 0.1, bw = b[1] - b[0] + 2 * m, bh = b[3] - b[2] + 2 * m;
   const hh = (bw / bh > asp ? bw / asp : bh) / 2, hw = hh * asp, cx = (b[0] + b[1]) / 2, cy = (b[2] + b[3]) / 2;
   const per = 2 * hh / Math.max(1, refH);
   cam.left = cx - hw; cam.right = cx + hw; cam.top = cy + hh; cam.bottom = cam.top - per * Math.max(1, h); cam.updateProjectionMatrix();
@@ -748,10 +769,13 @@ function renderPlayer() {
   const on = !!tok;
   $('#sconn').hidden = on; $('#play').hidden = !on; $('#sdisc').hidden = !on; $('#spk').hidden = !on;
   if (!on) {
+    playerVis();
     $('#ptitle').textContent = 'Spotify'; if (Date.now() - msgT > 4000) $('#partist').textContent = 'Not connected yet';
     $('#cover').style.background = 'linear-gradient(135deg,#1ed760,#0d7a37)'; $('#prog').style.width = '0'; $('#volrow').hidden = true; return;
   }
   const it = sp.item;
+  $('#musbtn').classList.toggle('live', !!sp.playing);
+  playerVis();
   $('#ptitle').textContent = it ? it.name : 'Nothing playing';
   if (Date.now() - msgT > 4000) $('#partist').textContent = it ? (it.artists ? it.artists.map((a) => a.name).join(', ') : (it.show ? it.show.name : '')) : 'Start music or pick a speaker';
   const imgs = it ? ((it.album && it.album.images) || it.images || []) : [];
@@ -765,6 +789,10 @@ function renderPlayer() {
   if (sp.device && document.activeElement !== $('#vol')) $('#vol').value = sp.device.volume_percent == null ? 50 : sp.device.volume_percent;
   tickProgress();
 }
+// The music card only takes space when music is playing, or when you open it with the ♪ button.
+var musOpen = false;
+function playerVis() { const show = musOpen || !!(tok && sp.item && sp.playing); $('#player').classList.toggle('idle', !show); $('#musbtn').setAttribute('aria-pressed', musOpen); }
+$('#musbtn').addEventListener('click', () => { musOpen = !musOpen; if (view !== 'home') showView('home'); playerVis(); });
 function tickProgress() { const p = sp.playing ? sp.pos + (Date.now() - sp.at) : sp.pos; $('#prog').style.width = Math.min(100, p / sp.dur * 100).toFixed(1) + '%'; }
 $('#pexp').addEventListener('click', () => { const p = $('#player'), mini = p.classList.toggle('mini'); $('#pexp').setAttribute('aria-expanded', !mini); $('#pexp').setAttribute('aria-label', mini ? 'Show music controls' : 'Hide music controls'); if (!mini && tok) spDevices(); });
 $('#cover').addEventListener('click', () => $('#pexp').click());
@@ -847,7 +875,7 @@ function renderLink() {
   const mine = tlist(sel), nameOf = (v) => { const d = tdevs.find((x) => x.id === v); return d ? d.name.replace(/ \((Lepro|Tapo)\)$/, '') : 'missing bulb'; };
   if (mine.length && tEditFor !== sel) {
     // Linked: keep the panel clean, just show what it drives.
-    row.innerHTML = '<div class="linked"><span>Linked: ' + esc(mine.map(nameOf).join(' + ')) + '</span><button type="button" class="tlink" id="tedit">Change</button></div>';
+    row.innerHTML = ''; row.hidden = true; // linked: nothing to show; the ⚙ chip in the lights row reopens this
     return;
   }
   const want = Math.max(1, LIGHTS[sel].bulbs || 1, mine.length) + tExtra;
@@ -881,7 +909,7 @@ $('#keyform').addEventListener('submit', async (e) => {
 tLoad();
 
 /* ---------- Sections (bottom bar) ---------- */
-const APP_VER = 'v18';
+const APP_VER = 'v19';
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 $('#m-ver').textContent = 'Version ' + APP_VER;
 let view = 'home';
@@ -987,6 +1015,12 @@ async function scLoad() {
   try {
     const r = await tReq('/lepro/scenes');
     sc = { scenes: r.scenes || [], schedules: r.schedules || [] }; scSun = r.sun; scNext = Object.fromEntries((r.next || []).map((x) => [x.id, x.at]));
+    // one-time tidy-up: the helper scenes made from the Alexa routines become "routines" (kept off the quick bar, on/off paired)
+    const RT = { 'office-on': ['Office', 'On'], 'office-off': ['Office', 'Off'], 'kitchen-night': ['Kitchen lamp', 'On'], 'kitchen-off': ['Kitchen lamp', 'Off'], 'late-night': ['Late night'], 'night-off': ['Night off (kitchen stays)'], 'bedroom-off': ['Bedroom off'] };
+    if (!store.get('rt_mig') && sc.scenes.some((x) => RT[x.id] && !x.routine)) {
+      sc.scenes.forEach((x) => { const r = RT[x.id]; if (r) { x.routine = true; x.group = r[0]; if (r[1]) x.btn = r[1]; } });
+      store.set('rt_mig', true); await scPush();
+    }
     if (!sc.scenes.length && !store.get('sc_seeded')) { sc.scenes = DEF_SCENES.map((s) => Object.assign({}, s)); store.set('sc_seeded', true); await scPush(); }
     else if (JSON.stringify(scPayload().scenes.map((s) => s.actions)) !== JSON.stringify((r.scenes || []).map((s) => s.actions))) await scPush(); // keep server in step with bulb links
     scLoaded = true;
@@ -995,7 +1029,11 @@ async function scLoad() {
 }
 function scDots(s) { return Object.entries(s.lamps || {}).filter(([k, v]) => v.on && LIGHTS[k]).slice(0, 10).map(([k, v]) => '<i style="background:' + (LIGHTS[k].plug ? '#3ddc84' : v.color || W_) + ';opacity:' + (LIGHTS[k].plug ? 1 : 0.35 + 0.65 * (v.bri || 100) / 100) + '"></i>').join(''); }
 function scRender() {
-  $('#sc-list').innerHTML = sc.scenes.map((s) => '<button class="scene" data-run="' + esc(s.id) + '"><b>' + esc(s.name) + '</b><span class="dots">' + scDots(s) + '</span><span class="sub">' + Object.values(s.lamps || {}).filter((v) => v.on).length + ' lights on</span><span class="more" data-edit="' + esc(s.id) + '" role="button" aria-label="Edit ' + esc(s.name) + '">⋯</span></button>').join('') +
+  const moods = sc.scenes.filter((s) => !s.routine), routines = sc.scenes.filter((s) => s.routine);
+  const groups = []; routines.forEach((s) => { const g = s.group || s.name, f = groups.find((x) => x.g === g); if (f) f.list.push(s); else groups.push({ g, list: [s] }); });
+  $('#sc-routines').innerHTML = groups.map((x) => '<div class="rt"><span>' + esc(x.g) + '</span>' + x.list.map((s) => '<button class="pill" data-run="' + esc(s.id) + '">' + esc(s.btn || (x.list.length > 1 ? s.name : 'Run')) + '</button>').join('') + '<button class="more2" data-redit="' + esc(x.list.map((s) => s.id).join(',')) + '" aria-label="Edit ' + esc(x.g) + '">⋯</button></div>').join('') || '<div class="note">Scenes marked as routines show here, out of the way.</div>';
+  $('#sc-rcard').hidden = !routines.length;
+  $('#sc-list').innerHTML = moods.map((s) => '<button class="scene" data-run="' + esc(s.id) + '"><b>' + esc(s.name) + '</b><span class="dots">' + scDots(s) + '</span><span class="sub">' + Object.values(s.lamps || {}).filter((v) => v.on).length + ' lights on</span><span class="more" data-edit="' + esc(s.id) + '" role="button" aria-label="Edit ' + esc(s.name) + '">⋯</span></button>').join('') +
     '<button class="scene" data-run="alloff"><b>All off</b><span class="dots"></span><span class="sub">every light</span></button><button class="scene add" id="sc-new"><b>+ New scene</b><span class="sub">from the lights as they are now</span></button>';
   const nm = (id) => id === 'alloff' ? 'All off' : (sc.scenes.find((s) => s.id === id) || {}).name || '(deleted scene)';
   $('#sc-sched').innerHTML = sc.schedules.map((x) => '<div class="sched"><div class="t">' + esc(scNext[x.id] || x.time || '') + '<small>' + (x.at === 'sunset' || x.at === 'sunrise' ? x.at + (x.offset ? (x.offset > 0 ? ' +' : ' ') + x.offset + ' min' : '') : 'time') + '</small></div><button class="d" data-sedit="' + esc(x.id) + '">' + esc(nm(x.scene)) + '<small>' + (x.days && x.days.length && x.days.length < 7 ? x.days.map((d) => DAYS[d]).join(' ') : 'Every day') + '</small></button><button class="sw sm" data-stog="' + esc(x.id) + '" aria-pressed="' + !!x.on + '" aria-label="Schedule on"></button></div>').join('') || '<div class="note">No schedules yet. Try lights on at sunset.</div>';
@@ -1022,14 +1060,16 @@ function sceneSheet(s) {
   sheet('<h3>' + (isNew ? 'New scene' : 'Edit scene') + '</h3><input type="text" id="sh-name" placeholder="Name, e.g. Reading" value="' + esc(isNew ? '' : s.name) + '">' +
     '<div class="sub">' + (isNew ? 'Saves the lights in these rooms exactly as they are now:' : 'Rooms in this scene:') + '</div><div class="ck" id="sh-rooms">' + Object.keys(ROOMS).map((r) => '<button data-r="' + r + '" aria-pressed="' + rooms.includes(r) + '">' + esc(ROOMS[r].name) + '</button>').join('') + '</div>' +
     (isNew ? '' : '<label class="set"><span>Update to the lights as they are now</span><input type="checkbox" id="sh-upd"></label>') +
+    '<label class="set"><span>Routine<span class="sub">only for schedules; kept out of the quick bar</span></span><input type="checkbox" id="sh-rt"' + (!isNew && s.routine ? ' checked' : '') + '></label>' +
     '<div class="row2"><button class="pill pri" id="sh-save">Save</button><button class="pill" data-close>Cancel</button>' + (isNew ? '' : '<button class="pill danger" id="sh-del" style="margin-left:auto">Delete</button>') + '</div>');
   $('#sh-rooms').onclick = (e) => { const b = e.target.closest('button'); if (b) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); };
   $('#sh-save').onclick = async () => {
     const name = $('#sh-name').value.trim() || 'My scene', sel = [...document.querySelectorAll('#sh-rooms button[aria-pressed=true]')].map((b) => b.dataset.r);
     const snap = (k) => LIGHTS[k].plug ? { on: LIGHTS[k].on } : LIGHTS[k].on ? { on: true, bri: LIGHTS[k].bri, color: LIGHTS[k].color } : { on: false };
-    if (isNew) sc.scenes.push({ id: 's' + Date.now().toString(36), name, lamps: Object.fromEntries(ids.filter((k) => sel.includes(LIGHTS[k].room)).map((k) => [k, snap(k)])) });
+    const rt = $('#sh-rt').checked;
+    if (isNew) sc.scenes.push({ id: 's' + Date.now().toString(36), name, routine: rt || undefined, lamps: Object.fromEntries(ids.filter((k) => sel.includes(LIGHTS[k].room)).map((k) => [k, snap(k)])) });
     else {
-      s.name = name; const upd = $('#sh-upd').checked, keep = {};
+      s.name = name; s.routine = rt || undefined; const upd = $('#sh-upd').checked, keep = {};
       ids.filter((k) => sel.includes(LIGHTS[k].room)).forEach((k) => { keep[k] = upd || !s.lamps[k] ? snap(k) : s.lamps[k]; });
       s.lamps = keep;
     }
@@ -1065,6 +1105,12 @@ $('#sc-sched').addEventListener('click', async (e) => {
   const d = e.target.closest('[data-sedit]'); if (d) schedSheet(sc.schedules.find((y) => y.id === d.dataset.sedit));
 });
 $('#sc-addsched').addEventListener('click', () => schedSheet(null));
+$('#sc-routines').addEventListener('click', (e) => {
+  const ed = e.target.closest('[data-redit]');
+  if (ed) { const ids2 = ed.dataset.redit.split(','); if (ids2.length === 1) sceneSheet(sc.scenes.find((s) => s.id === ids2[0])); else sheet('<h3>Edit which?</h3>' + ids2.map((id) => '<button class="pill" data-pick="' + esc(id) + '">' + esc(sc.scenes.find((s) => s.id === id).name) + '</button>').join('') + '<button class="pill" data-close>Cancel</button>'); return; }
+  const b = e.target.closest('[data-run]'); if (b) runScene(b.dataset.run);
+});
+$('#sheetbody').addEventListener('click', (e) => { const p = e.target.closest('[data-pick]'); if (p) sceneSheet(sc.scenes.find((s) => s.id === p.dataset.pick)); });
 if (tkey) setTimeout(() => scLoad(), 1200);
 
 let lastId = null, lastT = 0;
