@@ -34,7 +34,7 @@ button:focus:not(:focus-visible){outline:none}
 .app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding-top:env(safe-area-inset-top,0px)}
 .views{min-height:0;position:relative}
 .view{height:100%;min-height:0}
-.home{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.home{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto}
 .page{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px max(4vw,16px) 24px;display:grid;gap:12px;align-content:start}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px 16px;display:grid;gap:10px}
 .card h3{margin:0;font:600 15px/1.2 'Space Grotesk',Inter,sans-serif}
@@ -176,7 +176,39 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--accent)}
 .chip{flex:none;width:36px;height:36px;border-radius:50%;border:3px solid transparent;outline:1px solid rgba(255,255,255,.12)}
 .chip[aria-pressed=true]{border-color:#fff}
 @media(min-width:900px){.home{grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto minmax(0,1fr)}.tabs{grid-column:1/3}.stage{grid-row:2}.side{grid-row:2;align-self:start;margin:0 16px 16px 0}.page{max-width:760px;margin:0 auto;width:100%}}
-@media(prefers-reduced-motion:reduce){.sw,.sw::after{transition:none}}
+/* v18: easier controls */
+.qs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:0 max(4vw,16px) 6px}
+.qs:empty{display:none}
+.qs button{flex:none;height:34px;padding:0 14px;border-radius:17px;border:1px solid var(--line);background:#161b22;font-size:13px;font-weight:500;display:flex;align-items:center;gap:6px;color:var(--ink)}
+.qs button i{font-style:normal;font-size:14px}
+.qs button.run{border-color:#ffb45c;color:#ffb45c}
+.lamps{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -4px;padding:0 4px}
+.lc{flex:none;height:36px;padding:0 6px 0 12px;border-radius:18px;border:1px solid var(--line);background:#11151b;font-size:13px;display:flex;align-items:center;gap:8px;color:var(--muted);max-width:180px}
+.lc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lc[aria-pressed=true]{border-color:#3a4350;background:#232a35;color:var(--ink)}
+.lc .t{flex:none;width:24px;height:24px;border-radius:50%;background:#2a313c;display:grid;place-items:center}
+.lc .t::before{content:'';width:8px;height:8px;border-radius:50%;background:#56606e}
+.lc[data-on=true] .t{background:color-mix(in srgb,var(--c) 30%,transparent)}
+.lc[data-on=true] .t::before{background:var(--c);box-shadow:0 0 8px var(--c)}
+.lc.room{color:var(--ink);font-weight:500;padding:0 12px}
+.lrow{display:flex;align-items:center;gap:10px}
+.pwr{flex:none;width:52px;height:52px;border-radius:16px;border:0;background:#2a313c;display:grid;place-items:center;transition:background .2s,box-shadow .2s}
+.pwr svg{width:22px;height:22px;fill:none;stroke:#9aa3ad;stroke-width:2.4;stroke-linecap:round}
+.pwr[aria-pressed=true]{background:var(--accent);box-shadow:0 0 18px color-mix(in srgb,var(--accent) 55%,transparent)}
+.pwr[aria-pressed=true] svg{stroke:#0f1217}
+.slide{position:relative;flex:1;height:52px}
+.slide input{-webkit-appearance:none;appearance:none;width:100%;height:52px;border-radius:16px;margin:0;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 80%,#000) 0 var(--p,50%),#232a35 var(--p,50%));cursor:pointer;touch-action:pan-y}
+.slide input:disabled{opacity:.45}
+.slide input::-webkit-slider-thumb{-webkit-appearance:none;width:6px;height:30px;border-radius:3px;background:rgba(255,255,255,.9);box-shadow:0 0 0 3px rgba(0,0,0,.15)}
+.slide input::-moz-range-thumb{width:6px;height:30px;border:0;border-radius:3px;background:#fff}
+.slabel{position:absolute;inset:0 14px;display:flex;align-items:center;justify-content:space-between;pointer-events:none;font-size:14px;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.slabel b{font:600 15px 'Space Grotesk',Inter,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:8px}
+.slabel strong{font-weight:600}
+.chips{gap:8px;align-items:center}
+.chip.w{width:auto;padding:0 12px;border-radius:18px;font-size:12px;font-weight:600;color:#1b1f26;outline:0}
+.chip.w[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 1px #0f1217 inset}
+.plugrow{display:flex;align-items:center;gap:12px;font-size:14px}
+@media(prefers-reduced-motion:reduce){.sw,.sw::after,.pwr{transition:none}}
 </style>
 </head>
 <body>
@@ -190,10 +222,11 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--accent)}
   <main class="views">
   <div class="view home" id="v-home">
   <nav class="tabs" id="tabs" aria-label="Rooms"></nav>
+  <div class="qs" id="qs" aria-label="Quick scenes"></div>
   <section class="stage" id="stage" aria-label="3D room view">
     <div class="msg" id="msg">Loading the 3D view…</div>
     <div class="tags" id="tags"></div>
-    <span class="hint">Double-tap a lamp to switch it · pinch to zoom</span>
+    <span class="hint">Tap a lamp to choose it · double-tap to switch</span>
     <button class="reset" id="reset">Reset view</button>
   </section>
   <div class="side">
@@ -213,13 +246,13 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--accent)}
     <button class="link" id="sdisc" hidden>Disconnect Spotify</button>
   </section>
   <section class="panel" aria-label="Light controls">
-    <div class="row">
-      <div><h2 id="lname">—</h2><div class="sub" id="lsub"></div></div>
-      <button class="sw" id="power" aria-label="Power" aria-pressed="false"></button>
+    <div class="lamps" id="lamps" aria-label="Lights in this room"></div>
+    <div class="lrow">
+      <button class="pwr" id="power" aria-label="Power" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3.5v8M7 6.8a7 7 0 1 0 10 0"/></svg></button>
+      <div class="slide ctl"><input id="bri" type="range" min="1" max="100" value="50" aria-label="Brightness"><div class="slabel"><b id="lname">—</b><strong id="briv">0%</strong></div></div>
     </div>
-    <div class="ctl"><input id="bri" type="range" min="1" max="100" value="50" aria-label="Brightness"><strong id="briv">0%</strong>
-      <button class="cbtn" id="cbtn" aria-label="White and colour" aria-expanded="false" aria-controls="chips"></button></div>
-    <div class="chips" id="chips" hidden></div>
+    <div class="chips" id="chips" aria-label="Colour"></div>
+    <div class="sub" id="lsub" hidden></div>
     <div id="realrow" hidden></div>
     <div class="sub" id="tstat" aria-live="polite"></div>
   </section>
@@ -380,22 +413,36 @@ function renderUI() {
   $('#lname').textContent = l.name;
   $('#lsub').textContent = ROOMS[l.room].name + ' · ' + l.brand + ' · ' + l.bulbs + (l.bulbs > 1 ? ' bulbs, grouped' : ' bulb');
   $('#power').setAttribute('aria-pressed', l.on);
-  $('#bri').value = l.bri;
-  $('#briv').textContent = l.bri + '%';
+  $('#bri').value = l.bri; $('#bri').style.setProperty('--p', l.on ? l.bri + '%' : '0%');
+  $('#briv').textContent = l.plug ? (l.on ? 'On' : 'Off') : l.on ? l.bri + '%' : 'Off';
   document.documentElement.style.setProperty('--accent', l.color);
-  $('#chips').innerHTML = WHITES.concat(COLOURS).map((c) => '<button class="chip" data-c="' + c[0] + '" aria-label="' + c[1] + '" aria-pressed="' + (l.color === c[0]) + '" style="background:' + c[0] + '"></button>').join('');
+  $('#chips').innerHTML = WHITES.map((c) => '<button class="chip w" data-c="' + c[0] + '" aria-label="' + c[1] + '" aria-pressed="' + (l.color === c[0]) + '" style="background:' + c[0] + '">' + c[1].split(' ')[0] + '</button>').join('') +
+    COLOURS.map((c) => '<button class="chip" data-c="' + c[0] + '" aria-label="' + c[1] + '" aria-pressed="' + (l.color === c[0]) + '" style="background:' + c[0] + '"></button>').join('');
   document.querySelectorAll('.tag').forEach((t) => t.setAttribute('aria-pressed', t.dataset.id === sel));
-  document.querySelector('.ctl').hidden = !!l.plug;
-  if (l.plug) $('#chips').hidden = true;
+  $('#bri').disabled = !!l.plug; $('#chips').hidden = !!l.plug;
+  // lights in this room, as big tappable chips (easier than tapping the 3D lamp)
+  const inRoom = ids.filter((k) => LIGHTS[k].room === room), roomOn = inRoom.some((k) => LIGHTS[k].on);
+  $('#lamps').innerHTML = inRoom.map((k) => '<button class="lc" data-id="' + k + '" aria-pressed="' + (k === sel) + '" data-on="' + LIGHTS[k].on + '" style="--c:' + (LIGHTS[k].plug ? '#3ddc84' : LIGHTS[k].color) + '"><span>' + esc(LIGHTS[k].name) + '</span><i class="t" data-tog="' + k + '" role="button" aria-label="Switch ' + esc(LIGHTS[k].name) + (LIGHTS[k].on ? ' off' : ' on') + '"></i></button>').join('') +
+    (inRoom.length > 1 ? '<button class="lc room" id="roomtog">' + (roomOn ? 'Room off' : 'Room on') + '</button>' : '');
+  renderQS();
   renderLink();
 }
 
 $('#tabs').addEventListener('click', (e) => { const b = e.target.closest('.tab'); if (!b) return; room = b.dataset.room; sel = ids.find((k) => LIGHTS[k].room === room); build(); renderUI(); });
 $('#power').addEventListener('click', () => { LIGHTS[sel].on = !LIGHTS[sel].on; applyLight(sel); sendReal(sel, 'power'); renderUI(); });
-$('#bri').addEventListener('input', (e) => { const l = LIGHTS[sel]; l.bri = +e.target.value; l.on = true; $('#briv').textContent = l.bri + '%'; applyLight(sel); sendReal(sel, 'bri'); $('#power').setAttribute('aria-pressed', true); });
+$('#bri').addEventListener('input', (e) => { const l = LIGHTS[sel]; l.bri = +e.target.value; l.on = true; $('#briv').textContent = l.bri + '%'; e.target.style.setProperty('--p', l.bri + '%'); applyLight(sel); sendReal(sel, 'bri'); $('#power').setAttribute('aria-pressed', true); });
 $('#bri').addEventListener('change', renderUI);
 $('#chips').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (!b) return; LIGHTS[sel].color = b.dataset.c; LIGHTS[sel].on = true; applyLight(sel); sendReal(sel, 'color'); renderUI(); });
-$('#cbtn').addEventListener('click', () => { const c = $('#chips'), open = c.hidden; c.hidden = !open; $('#cbtn').setAttribute('aria-expanded', open); });
+$('#lamps').addEventListener('click', (e) => {
+  if (e.target.id === 'roomtog') { const inRoom = ids.filter((k) => LIGHTS[k].room === room), any = inRoom.some((k) => LIGHTS[k].on); inRoom.forEach((k) => { LIGHTS[k].on = !any; applyLight(k); sendReal(k, 'power'); }); renderUI(); return; }
+  const t = e.target.closest('[data-tog]'); if (t) { const k = t.dataset.tog; LIGHTS[k].on = !LIGHTS[k].on; sel = k; applyLight(k); sendReal(k, 'power'); renderUI(); return; }
+  const b = e.target.closest('.lc'); if (b && b.dataset.id) { sel = b.dataset.id; renderUI(); }
+});
+function renderQS() {
+  const list = (typeof sc !== 'undefined' && sc.scenes) ? sc.scenes.slice(0, 6) : [];
+  $('#qs').innerHTML = list.length ? list.map((x) => '<button data-run="' + esc(x.id) + '"><i>✦</i>' + esc(x.name) + '</button>').join('') : '';
+}
+$('#qs').addEventListener('click', (e) => { const b = e.target.closest('[data-run]'); if (!b) return; document.querySelectorAll('#qs button').forEach((y) => y.classList.toggle('run', y === b)); runScene(b.dataset.run); });
 $('#alloff').addEventListener('click', () => { const any = ids.some((k) => LIGHTS[k].on); ids.forEach((k) => { LIGHTS[k].on = !any; applyLight(k); sendReal(k, 'power'); }); renderUI(); });
 
 /* ---------- 3D ---------- */
@@ -834,7 +881,7 @@ $('#keyform').addEventListener('submit', async (e) => {
 tLoad();
 
 /* ---------- Sections (bottom bar) ---------- */
-const APP_VER = 'v17';
+const APP_VER = 'v18';
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 $('#m-ver').textContent = 'Version ' + APP_VER;
 let view = 'home';
@@ -910,7 +957,7 @@ $('#e-lamps').addEventListener('change', (e) => { const k = e.target.dataset.k; 
 setInterval(() => { if (view === 'energy') eLoad(); }, 60 * 1000);
 
 /* ---------- Scenes and schedules (kept on the Home Lights server) ---------- */
-let sc = { scenes: [], schedules: [] }, scSun = null, scNext = {}, scLoaded = false;
+var sc = { scenes: [], schedules: [] }; let scSun = null, scNext = {}, scLoaded = false;
 const W_ = '#FFB45C', N_ = '#FFF1DC';
 const on_ = (bri, color) => ({ on: true, bri, color: color || W_ }), off_ = { on: false };
 const DEF_SCENES = [
@@ -952,6 +999,7 @@ function scRender() {
     '<button class="scene" data-run="alloff"><b>All off</b><span class="dots"></span><span class="sub">every light</span></button><button class="scene add" id="sc-new"><b>+ New scene</b><span class="sub">from the lights as they are now</span></button>';
   const nm = (id) => id === 'alloff' ? 'All off' : (sc.scenes.find((s) => s.id === id) || {}).name || '(deleted scene)';
   $('#sc-sched').innerHTML = sc.schedules.map((x) => '<div class="sched"><div class="t">' + esc(scNext[x.id] || x.time || '') + '<small>' + (x.at === 'sunset' || x.at === 'sunrise' ? x.at + (x.offset ? (x.offset > 0 ? ' +' : ' ') + x.offset + ' min' : '') : 'time') + '</small></div><button class="d" data-sedit="' + esc(x.id) + '">' + esc(nm(x.scene)) + '<small>' + (x.days && x.days.length && x.days.length < 7 ? x.days.map((d) => DAYS[d]).join(' ') : 'Every day') + '</small></button><button class="sw sm" data-stog="' + esc(x.id) + '" aria-pressed="' + !!x.on + '" aria-label="Schedule on"></button></div>').join('') || '<div class="note">No schedules yet. Try lights on at sunset.</div>';
+  renderQS();
   $('#sc-sun').textContent = scSun ? '☀ ' + scSun.sunrise + ' · ☾ ' + scSun.sunset : '';
 }
 function applyScene(id) {
@@ -1017,6 +1065,7 @@ $('#sc-sched').addEventListener('click', async (e) => {
   const d = e.target.closest('[data-sedit]'); if (d) schedSheet(sc.schedules.find((y) => y.id === d.dataset.sedit));
 });
 $('#sc-addsched').addEventListener('click', () => schedSheet(null));
+if (tkey) setTimeout(() => scLoad(), 1200);
 
 let lastId = null, lastT = 0;
 function pick(id) {
