@@ -482,8 +482,8 @@ const LIGHTS = {
   ch: { name: 'Chandelier', room: 'dining', brand: 'Lepro', bulbs: 4, kind: 'chand', x: 5, y: 5, z: 3.9, on: true, bri: 90, color: '#FFF1DC' },
   kt: { name: 'Kitchen spotlights', room: 'kitchen', brand: 'Brand unknown', bulbs: 5, kind: 'spots', pts: [[3.5, 5.05], [4.4, 5.05], [5.3, 5.05], [6.2, 5.05], [7.1, 5.05]], x: 5.3, y: 5.05, z: 4.95, on: true, bri: 80, color: '#FFF1DC' },
   kw: { name: 'Window lamp', room: 'kitchen', brand: 'Lepro', bulbs: 1, kind: 'lamp', base: '#C9A66B', shade: '#E8E1D4', x: 0.55, y: 7.12, z0: 1.05, z: 1.85, on: false, bri: 40, color: '#FFB45C' },
-  nl: { name: 'Night light left', room: 'bedroom', brand: 'Lepro', bulbs: 1, kind: 'lamp', base: '#8C8577', shade: '#D9D2C4', x: 3.45, y: 0.85, z0: 1, z: 1.75, on: true, bri: 25, color: '#FF6FB5' },
-  nr: { name: 'Night light right', room: 'bedroom', brand: 'Lepro', bulbs: 1, kind: 'lamp', base: '#8C8577', shade: '#D9D2C4', x: 8.55, y: 0.85, z0: 1, z: 1.75, on: true, bri: 25, color: '#FF6FB5' },
+  nl: { name: 'Bedside right', room: 'bedroom', brand: 'Lepro', bulbs: 1, kind: 'lamp', base: '#8C8577', shade: '#D9D2C4', x: 3.45, y: 0.85, z0: 1, z: 1.75, on: true, bri: 25, color: '#FF6FB5' },
+  nr: { name: 'Bedside left', room: 'bedroom', brand: 'Lepro', bulbs: 1, kind: 'lamp', base: '#8C8577', shade: '#D9D2C4', x: 8.55, y: 0.85, z0: 1, z: 1.75, on: true, bri: 25, color: '#FF6FB5' },
   s2: { name: 'Sideboard lamp', room: 'bedroom', brand: 'Lepro', bulbs: 2, kind: 'lamp', base: '#D9CFC0', shade: '#F1ECE2', x: 11.4, y: 7.7, z0: 1.5, z: 2.7, on: false, bri: 60, color: '#FFB45C' },
   s1: { name: 'Second sideboard', room: 'bedroom', brand: 'Lepro', bulbs: 1, kind: 'dome', base: '#C9A55A', x: 6.9, y: 10.45, z0: 1.1, z: 1.95, on: false, bri: 60, color: '#FFB45C' },
   os: { name: 'Standing light', room: 'office', brand: 'Lepro', bulbs: 1, kind: 'pole', x: 1.6, y: 1.2, z: 4, on: false, bri: 80, color: '#FFF1DC' },
@@ -995,7 +995,7 @@ function renderLink() {
   if (row.hidden) return;
   if (tEditFor !== sel) { tEditFor = null; tExtra = 0; }
   const mine = tlist(sel), nameOf = (v) => { const d = tdevs.find((x) => x.id === v); return d ? d.name.replace(/ \((Lepro|Tapo)\)$/, '') : 'missing bulb'; };
-  if (mine.length && tEditFor !== sel) {
+  if (mine.length && mine.length >= (LIGHTS[sel].bulbs || 1) && tEditFor !== sel) {
     // Linked: keep the panel clean, just show what it drives.
     row.innerHTML = ''; row.hidden = true; // linked: nothing to show; the ⚙ chip in the lights row reopens this
     return;
@@ -1004,6 +1004,7 @@ function renderLink() {
   const opts = (v) => '<option value="">Not linked</option>' + tdevs.map((d) => '<option value="' + esc(d.id) + '"' + (v === d.id ? ' selected' : '') + '>' + esc(d.name) + (d.online ? '' : ' (offline)') + '</option>').join('');
   let h = '';
   for (let i = 0; i < want; i++) h += '<div class="real"><label for="tdev' + i + '" class="sub">' + (want > 1 ? 'Bulb ' + (i + 1) : 'Real bulb') + '</label><select id="tdev' + i + '" data-i="' + i + '">' + opts(mine[i]) + '</select></div>';
+  if (mine.length && mine.length < (LIGHTS[sel].bulbs || 1)) h = '<div class="sub" style="color:#ffb45c">' + mine.length + ' of ' + LIGHTS[sel].bulbs + ' bulbs linked. Pick the other one below.</div>' + h;
   h += '<div class="linked"><button type="button" class="tlink" id="tadd">+ Add bulb</button><span></span>' + (mine.length ? '<button type="button" class="tlink" id="tdone">Done</button>' : '') + '</div>';
   row.innerHTML = h;
 }
@@ -1031,7 +1032,7 @@ $('#keyform').addEventListener('submit', async (e) => {
 tLoad();
 
 /* ---------- Sections (bottom bar) ---------- */
-const APP_VER = 'v24';
+const APP_VER = 'v25';
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 $('#m-ver').textContent = 'Version ' + APP_VER;
 let view = 'home';
