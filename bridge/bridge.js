@@ -109,15 +109,24 @@ async function startLepro() {
   client.on('connect', () => {
     const now = Date.now(); flaps = now - lastUp < 30000 ? flaps + 1 : 0; lastUp = now;
     if (flaps < 3 || flaps % 60 === 0) log('MQTT connected' + (flaps ? ' (reconnect #' + flaps + ')' : ''));
-    // one subscription for all devices instead of one per bulb
-    client.subscribe(devices.map((d) => 'le/' + d.id + '/prp/#'), (err, granted) => {
-      if (err) log('MQTT subscribe error', err.message);
-      const bad = (granted || []).filter((g) => g.qos === 128).length;
-      if (bad && flaps < 3) log('MQTT: broker refused', bad, 'of', devices.length, 'subscriptions');
-    });
+    // Subscribe one bulb at a time. If the broker hangs up right after one of them, that bulb is one
+    // this account may no longer see (for example un-shared); skip it from then on so the rest keep working.
+    const me = client;
+    (async () => {
+      for (const d of devices) {
+        if (mqttBad.has(d.id) || me !== client || !me.connected) continue;
+        subPending = d.id;
+        await new Promise((res) => me.subscribe('le/' + d.id + '/prp/#', () => res()));
+        await new Promise((res) => setTimeout(res, 150));
+      }
+      subPending = null;
+    })();
   });
   client.on('error', (e) => log('MQTT error', e.message));
-  client.on('close', () => { if (flaps < 3) log('MQTT closed'); });
+  client.on('close', () => {
+    if (subPending) { mqttBad.add(subPending); const d = devices.find((x) => x.id === subPending); log('MQTT: broker hung up after subscribing to', d ? d.name : subPending, '- skipping that bulb'); subPending = null; }
+    else if (flaps < 3) log('MQTT closed');
+  });
   client.on('disconnect', (p) => log('MQTT disconnected by broker', p && p.reasonCode));
   // if it keeps getting kicked off, log in to Lepro again from scratch (fresh certificate and token)
   clearInterval(global.__flapT);
@@ -137,6 +146,7 @@ const WHITES = { '#FFB45C': 0, '#FFF1DC': 500, '#DCEBFF': 1000 };
 const hex4 = (v) => Math.max(0, Math.round(v)).toString(16).toUpperCase().padStart(4, '0');
 function setLight(m) {
   if (!client || !client.connected) throw new Error('not connected to Lepro yet');
+  if (mqttBad.has(m.id)) throw new Error('Lepro does not let the bridge account use this bulb any more: share it again in the Lepro app');
   const cur = state[m.id] || {};
   const bri = m.bri !== undefined ? Math.max(1, Math.min(100, m.bri)) * 10 : null;
   let d;
@@ -164,6 +174,7 @@ function listForApp() {
 }
 
 let ws = null, wait = 1, tapo = null;
+const mqttBad = new Set(); let subPending = null;
 
 // ---- Scenes and schedules ----
 async function runDevice(a) {
