@@ -97,15 +97,31 @@ async function startLepro() {
   await download(mqttInfo.root, DIR + '/root_ca.pem');
   await download(mqttInfo.cert, DIR + '/client_cert.pem');
   await loadDevices();
-  const idFile = DIR + '/client_id';
-  if (!fs.existsSync(idFile)) fs.writeFileSync(idFile, 'lepro-app-' + crypto.randomBytes(16).toString('hex'));
+  // A fresh client id on every start: if an old connection with the same id is still alive somewhere,
+  // the broker would otherwise keep kicking one of them off every few seconds.
+  const clientId = 'lepro-app-' + crypto.randomBytes(16).toString('hex');
   if (client) client.end(true);
+  let flaps = 0, lastUp = 0;
   client = mqtt.connect('mqtts://' + mqttInfo.host + ':' + mqttInfo.port, {
-    clientId: fs.readFileSync(idFile, 'utf8').trim(), reconnectPeriod: 5000, keepalive: 60,
+    clientId, reconnectPeriod: 5000, keepalive: 60,
     ca: fs.readFileSync(DIR + '/root_ca.pem'), cert: fs.readFileSync(DIR + '/client_cert.pem'), key: fs.readFileSync(DIR + '/client_key.pem')
   });
-  client.on('connect', () => { log('MQTT connected'); devices.forEach((d) => client.subscribe('le/' + d.id + '/prp/#')); });
+  client.on('connect', () => {
+    const now = Date.now(); flaps = now - lastUp < 30000 ? flaps + 1 : 0; lastUp = now;
+    if (flaps < 3 || flaps % 60 === 0) log('MQTT connected' + (flaps ? ' (reconnect #' + flaps + ')' : ''));
+    // one subscription for all devices instead of one per bulb
+    client.subscribe(devices.map((d) => 'le/' + d.id + '/prp/#'), (err, granted) => {
+      if (err) log('MQTT subscribe error', err.message);
+      const bad = (granted || []).filter((g) => g.qos === 128).length;
+      if (bad && flaps < 3) log('MQTT: broker refused', bad, 'of', devices.length, 'subscriptions');
+    });
+  });
   client.on('error', (e) => log('MQTT error', e.message));
+  client.on('close', () => { if (flaps < 3) log('MQTT closed'); });
+  client.on('disconnect', (p) => log('MQTT disconnected by broker', p && p.reasonCode));
+  // if it keeps getting kicked off, log in to Lepro again from scratch (fresh certificate and token)
+  clearInterval(global.__flapT);
+  global.__flapT = setInterval(() => { if (flaps >= 20 && Date.now() - lastUp < 60000) { log('MQTT unstable, starting Lepro again'); flaps = 0; startLepro().catch((e) => log('restart failed', e.message)); } }, 60000);
   client.on('message', (topic, buf) => {
     const p = topic.split('/'); if (p[0] !== 'le') return;
     try { const m = JSON.parse(buf.toString()); if (m.d) state[p[1]] = Object.assign(state[p[1]] || {}, m.d); } catch (e) {}
