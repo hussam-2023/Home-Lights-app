@@ -313,6 +313,38 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--accent)}
 .chip.w[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 1px #0f1217 inset}
 .plugrow{display:flex;align-items:center;gap:12px;font-size:14px}
 @media(prefers-reduced-motion:reduce){.sw,.sw::after,.pwr{transition:none}}
+/* v29: tablet layout (landscape) */
+@media(min-width:900px){
+.app{grid-template-columns:1fr}
+.home{grid-template-columns:230px minmax(0,1fr) 380px!important;grid-template-rows:auto minmax(0,1fr)!important;gap:0 14px;padding:0 14px 14px;position:relative}
+.home .tabs{grid-column:1;grid-row:1/3;flex-direction:column;overflow:auto;padding:4px 0!important;gap:8px;align-self:stretch}
+.home .tab{height:auto;min-height:56px;border-radius:16px;padding:10px 14px;justify-content:flex-start;font-size:15px}
+.home .tab span{margin-left:auto}
+.home .stage{grid-column:2;grid-row:1/3;border-radius:22px;overflow:hidden;border:1px solid var(--line)}
+.home .qsw{grid-column:3;grid-row:1;padding:4px 0 10px;flex-wrap:wrap}
+.home .qs{flex-wrap:wrap;overflow:visible;padding:0}
+.home .qs button,.home .qall{height:40px;font-size:14px;padding:0 16px;border-radius:20px}
+.home .side{grid-column:3;grid-row:2;position:static!important;margin:0!important;align-self:start}
+.home .panel{background:var(--panel)!important;backdrop-filter:none!important;padding:14px!important;gap:12px!important}
+.home .fab{bottom:14px!important}
+.home .stage .player{bottom:14px!important}
+.slide,.slide input{height:46px!important}.pwr{width:46px!important;height:46px!important}
+.chip{width:40px!important;height:40px!important}.chip.w{width:auto!important;height:40px!important}
+.lc{height:40px!important;font-size:14px}
+.home .lamps{flex-wrap:wrap;overflow:visible}
+.home .chips{flex-wrap:wrap}
+.home .qsw{align-items:flex-start}
+.dock{justify-content:center;gap:24px}
+.dock button{max-width:140px;font-size:12px}
+}
+.gest{position:absolute;top:10px;left:56px;z-index:3;height:36px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:rgba(23,27,34,.85);display:none;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.gest.on{display:flex}
+.gest i{width:8px;height:8px;border-radius:50%;background:#3ddc84;box-shadow:0 0 8px #3ddc84}
+.gest b{color:var(--ink);font-weight:600}
+.gtoast{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%);z-index:45;background:rgba(15,18,23,.92);border:1px solid var(--line);border-radius:24px;padding:22px 30px;font:600 22px 'Space Grotesk',Inter,sans-serif;text-align:center;pointer-events:none}
+.gtoast small{display:block;font:500 13px Inter,sans-serif;color:var(--muted);margin-top:6px}
+.gring{position:fixed;inset:0;z-index:44;pointer-events:none;box-shadow:inset 0 0 0 0 #ffb45c;transition:box-shadow .15s}
+.gring.hold{box-shadow:inset 0 0 0 6px #ffb45c}
 </style>
 </head>
 <body>
@@ -330,6 +362,7 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--accent)}
   <section class="stage" id="stage" aria-label="3D room view">
     <div class="msg" id="msg">Loading the 3D view…</div>
     <div class="tags" id="tags"></div>
+    <div class="gest" id="gest" aria-live="polite"><i></i><span id="gestt">Gestures on</span></div>
     <button class="fullbtn" id="fullbtn" aria-label="Full screen room" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button>
     <button class="reset" id="reset" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
     <button class="fab" id="musbtn" aria-label="Music" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></button>
@@ -399,6 +432,10 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--accent)}
     <section class="card"><h3>Energy</h3>
       <label class="set"><div>Electricity price<span class="sub">CHF per kWh, from your bill</span></div><input id="e-price" type="number" step="0.001" min="0" inputmode="decimal" style="width:90px;height:38px;border-radius:10px;border:1px solid var(--line);background:#0f1217;color:var(--ink);text-align:right;padding:0 8px;font-size:15px"></label>
     </section>
+    <section class="card"><div class="row"><div><h3>Hand gestures (camera)</h3><span class="sub">The camera watches for a few hand signs while this screen is open. Everything is recognised on this device; no picture is saved or sent anywhere.</span></div><button class="sw sm" id="gtog" aria-pressed="false" aria-label="Hand gestures"></button></div>
+      <div class="note" style="line-height:1.8">✋ <b>Open hand</b>, hold 1 second: all lights off<br>👍 <b>Thumbs up</b>: all lights on<br>✌️ <b>Victory</b>: next scene<br>👎 <b>Thumbs down</b>: dim this room<br>☝️ <b>Point up</b>: brighten this room</div>
+      <label class="set"><span>Only between<span class="sub">quiet hours: no camera outside these times</span></span><span><input type="time" id="gfrom" value="06:00" style="width:96px"> – <input type="time" id="gto" value="23:30" style="width:96px"></span></label>
+      <p class="sub" id="gmsg"></p></section>
     <section class="card"><h3>Wall display</h3><div class="set"><div>Clock screen when idle<span class="sub">after 2 minutes without touching, show the time, weather and quick buttons. Ideal for the wall tablet.</span></div><button class="sw sm" id="walltog" aria-pressed="false" aria-label="Clock screen when idle"></button></div></section>
     <section class="card"><div class="row"><h3>Server</h3><button class="pill" id="logbtn">Show log</button></div><pre id="logbox" hidden style="white-space:pre-wrap;font-size:11px;line-height:1.45;max-height:50vh;overflow:auto;margin:0;color:var(--muted)"></pre></section>
     <section class="card"><h3>About</h3><div class="set"><div>Home Lights 3D<span class="sub" id="m-ver"></span></div></div></section>
@@ -1051,7 +1088,7 @@ $('#keyform').addEventListener('submit', async (e) => {
 tLoad();
 
 /* ---------- Sections (bottom bar) ---------- */
-const APP_VER = 'v28';
+const APP_VER = 'v29';
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 $('#m-ver').textContent = 'Version ' + APP_VER;
 let view = 'home';
@@ -1257,6 +1294,62 @@ $('#sc-sched').addEventListener('click', async (e) => {
   const d = e.target.closest('[data-sedit]'); if (d) schedSheet(sc.schedules.find((y) => y.id === d.dataset.sedit));
 });
 $('#sc-addsched').addEventListener('click', () => schedSheet(null));
+/* ---------- Hand gestures: MediaPipe gesture recogniser, runs fully on this device ---------- */
+const G = { on: !!store.get('gest'), from: store.get('gfrom') || '06:00', to: store.get('gto') || '23:30', rec: null, video: null, stream: null, timer: 0, cand: null, since: 0, cool: 0, sceneIx: 0 };
+$('#gtog').setAttribute('aria-pressed', G.on); $('#gfrom').value = G.from; $('#gto').value = G.to;
+$('#gfrom').addEventListener('change', (e) => { G.from = e.target.value; store.set('gfrom', G.from); gSync(); });
+$('#gto').addEventListener('change', (e) => { G.to = e.target.value; store.set('gto', G.to); gSync(); });
+$('#gtog').addEventListener('click', () => { G.on = !G.on; store.set('gest', G.on); $('#gtog').setAttribute('aria-pressed', G.on); gSync(); });
+const gNowOk = () => { const t = new Date().toTimeString().slice(0, 5); return G.from <= G.to ? t >= G.from && t < G.to : t >= G.from || t < G.to; };
+async function gStart() {
+  if (G.stream) return;
+  $('#gmsg').textContent = 'Starting camera…';
+  try {
+    if (!G.rec) {
+      const V = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
+      const fs = await V.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+      G.rec = await V.GestureRecognizer.createFromOptions(fs, { baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task', delegate: 'GPU' }, runningMode: 'VIDEO', numHands: 1 });
+    }
+    G.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 640, height: 480 }, audio: false });
+    G.video = document.createElement('video'); G.video.playsInline = true; G.video.muted = true; G.video.srcObject = G.stream; await G.video.play();
+    G.timer = setInterval(gTick, 200); // 5 checks a second is plenty and keeps the tablet cool
+    $('#gest').classList.add('on'); $('#gestt').textContent = 'Gestures on'; $('#gmsg').textContent = 'Camera on. Show a hand sign about 1–3 m from the screen.';
+  } catch (e) { $('#gmsg').textContent = 'Could not start gestures: ' + e.message; gStop(); G.on = false; store.set('gest', false); $('#gtog').setAttribute('aria-pressed', false); }
+}
+function gStop() {
+  clearInterval(G.timer); G.timer = 0;
+  if (G.stream) G.stream.getTracks().forEach((t) => t.stop());
+  G.stream = null; $('#gest').classList.remove('on'); $('.gring') && $('.gring').classList.remove('hold');
+}
+function gSync() { if (G.on && !document.hidden && gNowOk()) gStart(); else { gStop(); if (G.on && !gNowOk()) $('#gmsg').textContent = 'Quiet hours: the camera is off until ' + G.from + '.'; } }
+document.addEventListener('visibilitychange', gSync);
+setInterval(gSync, 60000);
+const ring = document.createElement('div'); ring.className = 'gring'; document.body.appendChild(ring);
+function gShow(big, small) { const t = document.createElement('div'); t.className = 'gtoast'; t.innerHTML = esc(big) + '<small>' + esc(small || '') + '</small>'; document.body.appendChild(t); setTimeout(() => t.remove(), 1600); }
+function gRoomBri(delta) {
+  ids.filter((k) => LIGHTS[k].room === room && !LIGHTS[k].plug && LIGHTS[k].on).forEach((k) => { LIGHTS[k].bri = Math.max(5, Math.min(100, LIGHTS[k].bri + delta)); applyLight(k); sendReal(k, 'bri'); });
+  renderUI();
+}
+function gAct(name) {
+  const moods = (sc.scenes || []).filter((x) => !x.routine);
+  if (name === 'Open_Palm') { if (ids.some((k) => LIGHTS[k].on)) $('#alloff').click(); gShow('✋ All off'); }
+  else if (name === 'Thumb_Up') { if (!ids.some((k) => LIGHTS[k].on)) $('#alloff').click(); gShow('👍 Lights on'); }
+  else if (name === 'Victory' && moods.length) { const m = moods[G.sceneIx++ % moods.length]; runScene(m.id); gShow('✌️ ' + m.name, 'next scene'); }
+  else if (name === 'Thumb_Down') { gRoomBri(-25); gShow('👎 Dimmer', ROOMS[room].name); }
+  else if (name === 'Pointing_Up') { gRoomBri(25); gShow('☝️ Brighter', ROOMS[room].name); }
+}
+const HOLD = { Open_Palm: 1000, Thumb_Up: 700, Victory: 700, Thumb_Down: 600, Pointing_Up: 600 };
+function gTick() {
+  if (!G.rec || !G.video || G.video.readyState < 2) return;
+  let name = null;
+  try { const r = G.rec.recognizeForVideo(G.video, performance.now()); const g = r.gestures && r.gestures[0] && r.gestures[0][0]; if (g && g.score > 0.65 && HOLD[g.categoryName]) name = g.categoryName; } catch (e) { return; }
+  const now = Date.now();
+  if (now < G.cool) { ring.classList.remove('hold'); return; }
+  if (name !== G.cand) { G.cand = name; G.since = now; }
+  ring.classList.toggle('hold', !!name);
+  if (name && now - G.since >= HOLD[name]) { ring.classList.remove('hold'); G.cool = now + 2500; G.cand = null; poke(); if (!$('#wall').hidden) $('#wall').hidden = true; gAct(name); }
+}
+gSync();
 $('#logbtn').addEventListener('click', async () => {
   const box = $('#logbox'); box.hidden = false; box.textContent = 'Loading…';
   try { const r = await tReq('/lepro/log'); box.textContent = (r.tapo ? 'Tapo lights on server: ' + (r.tapo.join(', ') || 'none') + '\n\n' : 'Tapo: not set up\n\n') + (r.lines || []).slice().reverse().join('\n'); }
