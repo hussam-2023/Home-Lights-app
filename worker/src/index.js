@@ -135,8 +135,23 @@ export default {
     if (!env.TUYA_SECRET || !env.TUYA_UID) return out({ error: 'TUYA_SECRET or TUYA_UID is not set in Cloudflare' }, 500);
     try {
       if (req.method === 'GET' && parts[0] === 'devices' && parts.length === 1) {
-        const j = await tuya(env, 'GET', '/v1.0/users/' + env.TUYA_UID + '/devices');
-        return out((j.result || []).map((d) => ({ id: d.id, name: d.name, online: d.online, category: d.category, status: d.status, updated: d.update_time, product: d.product_name, icon: d.icon })));
+        // Devices of every linked app account (Tuya app and Smart Life), plus the main TUYA_UID as before.
+        const all = new Map();
+        for (const uid of String(env.TUYA_UID).split(',').map((x) => x.trim()).filter(Boolean)) {
+          const j = await tuya(env, 'GET', '/v1.0/users/' + uid + '/devices');
+          (j.result || []).forEach((d) => all.set(d.id, d));
+        }
+        try {
+          let key = '';
+          for (let page = 0; page < 5; page++) {
+            const j = await tuya(env, 'GET', '/v1.0/iot-01/associated-users/devices?' + (key ? 'last_row_key=' + encodeURIComponent(key) + '&' : '') + 'size=100');
+            const r = j.result || {};
+            (r.devices || []).forEach((d) => { if (!all.has(d.id)) all.set(d.id, d); });
+            if (!r.has_more || !r.last_row_key) break;
+            key = r.last_row_key;
+          }
+        } catch (e) {}
+        return out([...all.values()].map((d) => ({ id: d.id, name: d.name, online: d.online, category: d.category, status: d.status, updated: d.update_time, product: d.product_name, icon: d.icon })));
       }
       if (req.method === 'POST' && parts[0] === 'devices' && parts.length === 2) {
         return out(await setLight(env, parts[1], await req.json()));

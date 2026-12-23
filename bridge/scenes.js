@@ -31,7 +31,7 @@ const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: TZ });
 const weekday = () => ({ Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 })[new Date().toLocaleDateString('en-US', { timeZone: TZ, weekday: 'short' })];
 const plus = (hhmm, min) => { const [h, m] = hhmm.split(':').map(Number); const t = ((h * 60 + m + min) % 1440 + 1440) % 1440; return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
 
-module.exports = function makeScenes({ dir, log, runDevice }) {
+module.exports = function makeScenes({ dir, log, runDevice, listTuya }) {
   const FILE = dir + '/scenes.json';
   let cfg = { scenes: [], schedules: [], timers: [], away: { on: false, devs: [] } }, ran = {};
   try { cfg = Object.assign(cfg, JSON.parse(fs.readFileSync(FILE, 'utf8'))); } catch (e) {}
@@ -93,6 +93,28 @@ module.exports = function makeScenes({ dir, log, runDevice }) {
       due.forEach(async (x) => { for (const a of x.actions || []) await runDevice(a).catch((e) => log('timer', x.label, a.dev, e.message)); log('timer done:', x.label); });
     }
     awayTick(sun);
+    duskTick().catch((e) => log('dusk check failed', e.message));
+  }
+  // Dusk rule: from 16:00, when the Tuya light sensor says it is dark, run the evening scene once per day.
+  let duskLast = 0;
+  async function duskTick() {
+    const D = Object.assign({ on: true, from: '16:00', until: '23:00', lux: 50, scene: null }, cfg.dusk || {});
+    const now = hm(new Date()), day = today();
+    if (!D.on || !listTuya || now < D.from || now >= D.until || ran.__dusk === day) return;
+    if (Date.now() - duskLast < 3 * 60 * 1000) return;
+    duskLast = Date.now();
+    const devs = await listTuya();
+    const sen = devs.find((d) => d.category === 'ldcg') || devs.find((d) => (d.status || []).some((x) => /bright_value|illuminance/.test(x.code)));
+    if (!sen) { if (!duskTick.warned) { duskTick.warned = true; log('dusk: no light sensor visible yet (is Smart Life linked?)'); } return; }
+    const st = {}; (sen.status || []).forEach((x) => { st[x.code] = x.value; });
+    const lux = st.bright_value != null ? +st.bright_value : st.illuminance_value != null ? +st.illuminance_value : null;
+    const dark = lux != null ? lux < D.lux : st.bright_state === 'low';
+    log('dusk:', sen.name, 'lux', lux, st.bright_state || '', dark ? '-> dark' : '');
+    if (!dark) return;
+    const sc = D.scene ? cfg.scenes.find((x) => x.id === D.scene) : cfg.scenes.find((x) => /^evening$/i.test(x.name)) || cfg.scenes.find((x) => /evening/i.test(x.name));
+    if (!sc) { log('dusk: no Evening scene found'); return; }
+    ran.__dusk = day;
+    await run(sc.id, 'because it got dark (' + (lux != null ? lux + ' lux' : st.bright_state) + ')');
   }
   // Away mode: between sunset and 23:30, lights in the chosen list go on and off at random, like someone is home.
   const awayNext = {};
@@ -118,12 +140,13 @@ module.exports = function makeScenes({ dir, log, runDevice }) {
 
   function forApp() {
     const sun = sunTimes(new Date());
-    return { scenes: cfg.scenes, schedules: cfg.schedules, timers: cfg.timers.map((x) => ({ id: x.id, label: x.label, at: x.at })), away: cfg.away, effect: cfg.effect ? cfg.effect.name : null, sun: { sunrise: hm(sun.sunrise), sunset: hm(sun.sunset) },
+    return { scenes: cfg.scenes, schedules: cfg.schedules, timers: cfg.timers.map((x) => ({ id: x.id, label: x.label, at: x.at })), away: cfg.away, dusk: cfg.dusk || null, effect: cfg.effect ? cfg.effect.name : null, sun: { sunrise: hm(sun.sunrise), sunset: hm(sun.sunset) },
       next: cfg.schedules.map((s) => ({ id: s.id, at: when(s, sun) })) };
   }
   function put(body) {
     if (!body || !Array.isArray(body.scenes) || !Array.isArray(body.schedules)) throw new Error('Bad scenes data');
     cfg = Object.assign(cfg, { scenes: body.scenes.slice(0, 50), schedules: body.schedules.slice(0, 50), allDevices: Array.isArray(body.allDevices) ? body.allDevices.slice(0, 200) : cfg.allDevices });
+    if (body.dusk && typeof body.dusk === 'object') cfg.dusk = { on: !!body.dusk.on, from: body.dusk.from || '16:00', until: body.dusk.until || '23:00', lux: +body.dusk.lux || 50, scene: body.dusk.scene || null };
     if (body.away && typeof body.away === 'object') cfg.away = { on: !!body.away.on, devs: (body.away.devs || []).slice(0, 60), end: body.away.end };
     save(); return forApp();
   }

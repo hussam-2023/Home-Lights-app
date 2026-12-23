@@ -188,7 +188,11 @@ async function runDevice(a) {
   const r = await fetch(env.WORKER_URL.replace(/\/$/, '') + '/devices/' + encodeURIComponent(a.dev), { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-app-key': env.APP_KEY }, body: JSON.stringify(want) });
   if (!r.ok) throw new Error('Tuya ' + r.status + ' ' + (await r.text()).slice(0, 120));
 }
-const scenes = makeScenes({ dir: DIR, log, runDevice });
+async function listTuya() {
+  const r = await fetch(env.WORKER_URL.replace(/\/$/, '') + '/devices', { headers: { 'x-app-key': env.APP_KEY } });
+  const j = await r.json(); return Array.isArray(j) ? j : j.devices || j.result || [];
+}
+const scenes = makeScenes({ dir: DIR, log, runDevice, listTuya });
 
 // ---- Energy: every minute, note which real lights are on and how bright (saved on this server) ----
 const usage = (() => {
