@@ -95,26 +95,44 @@ module.exports = function makeScenes({ dir, log, runDevice, listTuya }) {
     awayTick(sun);
     duskTick().catch((e) => log('dusk check failed', e.message));
   }
-  // Dusk rule: from 16:00, when the Tuya light sensor says it is dark, run the evening scene once per day.
+  // Dusk rules: from 16:00, when a room's Tuya light sensor says it is dark, light that room once per day.
+  // living room -> the Evening scene; bedroom -> the lights of the "Bedroom off" scene, switched on warm at 50%.
+  const DUSK = [
+    { id: 'living', sensor: /living|wohn/i, scene: /^evening$/i },
+    { id: 'bedroom', sensor: /bed|schlaf/i, fromOff: /bedroom off/i, bri: 50, color: '#FFB45C' },
+  ];
   let duskLast = 0;
   async function duskTick() {
-    const D = Object.assign({ on: true, from: '16:00', until: '23:00', lux: 50, scene: null }, cfg.dusk || {});
+    const D = Object.assign({ on: true, from: '16:00', until: '23:00', lux: 50 }, cfg.dusk || {});
     const now = hm(new Date()), day = today();
-    if (!D.on || !listTuya || now < D.from || now >= D.until || ran.__dusk === day) return;
+    if (!D.on || !listTuya || now < D.from || now >= D.until) return;
+    if (DUSK.every((r) => ran['__dusk_' + r.id] === day)) return;
     if (Date.now() - duskLast < 3 * 60 * 1000) return;
     duskLast = Date.now();
-    const devs = await listTuya();
-    const sen = devs.find((d) => d.category === 'ldcg') || devs.find((d) => (d.status || []).some((x) => /bright_value|illuminance/.test(x.code)));
-    if (!sen) { if (!duskTick.warned) { duskTick.warned = true; log('dusk: no light sensor visible yet (is Smart Life linked?)'); } return; }
-    const st = {}; (sen.status || []).forEach((x) => { st[x.code] = x.value; });
-    const lux = st.bright_value != null ? +st.bright_value : st.illuminance_value != null ? +st.illuminance_value : null;
-    const dark = lux != null ? lux < D.lux : st.bright_state === 'low';
-    log('dusk:', sen.name, 'lux', lux, st.bright_state || '', dark ? '-> dark' : '');
-    if (!dark) return;
-    const sc = D.scene ? cfg.scenes.find((x) => x.id === D.scene) : cfg.scenes.find((x) => /^evening$/i.test(x.name)) || cfg.scenes.find((x) => /evening/i.test(x.name));
-    if (!sc) { log('dusk: no Evening scene found'); return; }
-    ran.__dusk = day;
-    await run(sc.id, 'because it got dark (' + (lux != null ? lux + ' lux' : st.bright_state) + ')');
+    const sens = (await listTuya()).filter((d) => d.category === 'ldcg' || (d.status || []).some((x) => /bright_value|illuminance/.test(x.code)));
+    if (!sens.length) { if (!duskTick.warned) { duskTick.warned = true; log('dusk: no light sensor visible yet (is Smart Life linked?)'); } return; }
+    for (const r of DUSK) {
+      if (ran['__dusk_' + r.id] === day) continue;
+      const sen = sens.find((d) => r.sensor.test(d.name || '')) || (r.id === 'living' && sens.length === 1 ? sens[0] : null);
+      if (!sen) continue;
+      const st = {}; (sen.status || []).forEach((x) => { st[x.code] = x.value; });
+      const lux = st.bright_value != null ? +st.bright_value : st.illuminance_value != null ? +st.illuminance_value : null;
+      const dark = lux != null ? lux < D.lux : st.bright_state === 'low';
+      log('dusk:', r.id, '-', sen.name, 'lux', lux, st.bright_state || '', dark ? '-> dark' : '');
+      if (!dark) continue;
+      const why = 'because it got dark (' + (lux != null ? lux + ' lux' : st.bright_state) + ')';
+      if (r.scene) {
+        const sc = cfg.scenes.find((x) => r.scene.test(x.name)) || cfg.scenes.find((x) => /evening/i.test(x.name));
+        if (!sc) { log('dusk:', r.id, 'no Evening scene found'); continue; }
+        ran['__dusk_' + r.id] = day; await run(sc.id, why);
+      } else {
+        const off = cfg.scenes.find((x) => r.fromOff.test(x.name));
+        if (!off) { log('dusk:', r.id, 'no "Bedroom off" scene to take the lights from'); continue; }
+        ran['__dusk_' + r.id] = day; let ok = 0;
+        for (const a of off.actions || []) { try { await runDevice({ dev: a.dev, on: true, bri: r.bri, color: r.color }); ok++; } catch (e) { log('dusk', r.id, a.dev, e.message); } }
+        log('dusk:', r.id, 'lights on', why, '-', ok, 'ok');
+      }
+    }
   }
   // Away mode: between sunset and 23:30, lights in the chosen list go on and off at random, like someone is home.
   const awayNext = {};
