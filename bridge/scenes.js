@@ -103,7 +103,7 @@ module.exports = function makeScenes({ dir, log, runDevice, listTuya }) {
   ];
   let duskLast = 0;
   async function duskTick() {
-    const D = Object.assign({ on: true, from: '16:00', until: '23:00', lux: 50 }, cfg.dusk || {});
+    const D = Object.assign({ on: true, from: '16:00', until: '18:00', lux: 50 }, cfg.dusk || {});
     const now = hm(new Date()), day = today();
     if (!D.on || !listTuya || now < D.from || now >= D.until) return;
     if (DUSK.every((r) => ran['__dusk_' + r.id] === day)) return;
@@ -164,7 +164,7 @@ module.exports = function makeScenes({ dir, log, runDevice, listTuya }) {
   function put(body) {
     if (!body || !Array.isArray(body.scenes) || !Array.isArray(body.schedules)) throw new Error('Bad scenes data');
     cfg = Object.assign(cfg, { scenes: body.scenes.slice(0, 50), schedules: body.schedules.slice(0, 50), allDevices: Array.isArray(body.allDevices) ? body.allDevices.slice(0, 200) : cfg.allDevices });
-    if (body.dusk && typeof body.dusk === 'object') cfg.dusk = { on: !!body.dusk.on, from: body.dusk.from || '16:00', until: body.dusk.until || '23:00', lux: +body.dusk.lux || 50, scene: body.dusk.scene || null };
+    if (body.dusk && typeof body.dusk === 'object') cfg.dusk = { on: !!body.dusk.on, from: body.dusk.from || '16:00', until: body.dusk.until || '18:00', lux: +body.dusk.lux || 50, scene: body.dusk.scene || null };
     if (body.away && typeof body.away === 'object') cfg.away = { on: !!body.away.on, devs: (body.away.devs || []).slice(0, 60), end: body.away.end };
     save(); return forApp();
   }
