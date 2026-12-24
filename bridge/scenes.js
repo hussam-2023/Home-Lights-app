@@ -101,18 +101,18 @@ module.exports = function makeScenes({ dir, log, runDevice, listTuya }) {
     { id: 'living', sensor: /living|wohn/i, scene: /^evening$/i },
     { id: 'bedroom', sensor: /bed|schlaf/i, fromOff: /bedroom off/i, bri: 50, color: '#FFB45C' },
   ];
-  let duskLast = 0;
+  let duskLast = 0; const duskRan = cfg.duskRan || { bedroom: today() }; // (first start after this update: the bedroom already ran today) // saved, so a server restart can't make it fire twice in one evening
   async function duskTick() {
     const D = Object.assign({ on: true, from: '16:00', until: '18:00', lux: 50 }, cfg.dusk || {});
     const now = hm(new Date()), day = today();
     if (!D.on || !listTuya || now < D.from || now >= D.until) return;
-    if (DUSK.every((r) => ran['__dusk_' + r.id] === day)) return;
+    if (DUSK.every((r) => duskRan[r.id] === day)) return;
     if (Date.now() - duskLast < 3 * 60 * 1000) return;
     duskLast = Date.now();
     const sens = (await listTuya()).filter((d) => d.category === 'ldcg' || (d.status || []).some((x) => /bright_value|illuminance/.test(x.code)));
     if (!sens.length) { if (!duskTick.warned) { duskTick.warned = true; log('dusk: no light sensor visible yet (is Smart Life linked?)'); } return; }
     for (const r of DUSK) {
-      if (ran['__dusk_' + r.id] === day) continue;
+      if (duskRan[r.id] === day) continue;
       const sen = sens.find((d) => r.sensor.test(d.name || '')) || (r.id === 'living' && sens.length === 1 ? sens[0] : null);
       if (!sen) continue;
       const st = {}; (sen.status || []).forEach((x) => { st[x.code] = x.value; });
@@ -128,13 +128,13 @@ module.exports = function makeScenes({ dir, log, runDevice, listTuya }) {
       if (r.scene) {
         const sc = cfg.scenes.find((x) => r.scene.test(x.name)) || cfg.scenes.find((x) => /evening/i.test(x.name));
         if (!sc) { log('dusk:', r.id, 'no Evening scene found'); continue; }
-        ran['__dusk_' + r.id] = day; await run(sc.id, why);
+        { duskRan[r.id] = day; cfg.duskRan = duskRan; save(); } await run(sc.id, why);
       } else {
         const off = cfg.scenes.find((x) => r.fromOff.test(x.name));
         if (!off) { log('dusk:', r.id, 'no "Bedroom off" scene to take the lights from'); continue; }
         let ok = 0;
         for (const a of off.actions || []) { try { await runDevice({ dev: a.dev, on: true, bri: r.bri, color: r.color }); ok++; } catch (e) { log('dusk', r.id, a.dev, e.message); } }
-        if (ok) ran['__dusk_' + r.id] = day; // if no light answered, try again at the next check
+        if (ok) { duskRan[r.id] = day; cfg.duskRan = duskRan; save(); } // if no light answered, try again at the next check
         log('dusk:', r.id, 'lights on', why, '-', ok, 'ok');
       }
     }
