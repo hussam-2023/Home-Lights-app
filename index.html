@@ -43,6 +43,7 @@ button:focus:not(:focus-visible){outline:none}
 .kpi small{display:block;color:var(--muted);font-size:12px}
 .kpi b{display:block;font:600 22px/1.15 'Space Grotesk',Inter,sans-serif;letter-spacing:-.02em;margin-top:2px}
 .kpi span{color:var(--muted);font-size:12px}
+.spend{display:flex;flex-direction:column;gap:2px}.spend small{color:var(--muted);font-size:13px}.spend b{font:600 34px/1.1 'Space Grotesk',Inter,sans-serif;letter-spacing:-.02em;color:var(--accent,#FFB45C)}.spend span{color:var(--muted);font-size:13px}.spendrow{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}.spend b.k{color:var(--ink);font-size:26px}
 .kpi.hero b{color:#ffb45c}
 .chart svg{width:100%;height:150px;display:block}
 #e-hours svg{height:110px}
@@ -418,6 +419,7 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--accent)}
       <div class="kpi"><small>Today</small><b id="e-today">–</b><span id="e-today2"></span></div>
       <div class="kpi"><small>This month</small><b id="e-month">–</b><span id="e-month2"></span></div>
     </div>
+    <section class="card spend"><small id="e-spendL">Spent this month</small><div class="spendrow"><b id="e-spend">CHF –</b><b id="e-spendk" class="k">– kWh</b></div><span id="e-spend2"></span></section>
     <section class="card chart"><div class="row"><h3>Last 14 days</h3><span class="sub" id="e-avg"></span></div><div id="e-chart"></div></section>
     <section class="card chart"><div class="row"><h3>When your lights are on</h3><span class="sub">today, by hour</span></div><div id="e-hours"></div></section>
     <section class="card"><div class="row"><h3>By room</h3><div class="seg" id="e-range"><button data-r="today" aria-pressed="false">Today</button><button data-r="month" aria-pressed="true">Month</button></div></div><div class="brk" id="e-rooms"></div></section>
@@ -1088,7 +1090,7 @@ $('#keyform').addEventListener('submit', async (e) => {
 tLoad();
 
 /* ---------- Sections (bottom bar) ---------- */
-const APP_VER = 'v29';
+const APP_VER = 'v30';
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 $('#m-ver').textContent = 'Version ' + APP_VER;
 let view = 'home';
@@ -1136,6 +1138,10 @@ function eRender() {
   let mk = 0, mper = {}, nd = 0;
   Object.keys(days).filter((d) => d.slice(0, 7) === month).forEach((d) => { const x = dayKwh(days[d]); mk += x.kwh; nd++; Object.entries(x.per).forEach(([k, v]) => { mper[k] = (mper[k] || 0) + v; }); });
   $('#e-month').textContent = fmtE(mk); $('#e-month2').textContent = chf(mk);
+  { const nowD = new Date(), mName = nowD.toLocaleDateString('en-GB', { month: 'long', timeZone: 'Europe/Zurich' }), dim = new Date(nowD.getFullYear(), nowD.getMonth() + 1, 0).getDate();
+    $('#e-spendL').textContent = 'Used on lights in ' + mName + ' so far';
+    $('#e-spend').textContent = chf(mk); $('#e-spendk').textContent = fmtE(mk);
+    $('#e-spend2').textContent = nd ? 'Over ' + nd + (nd === 1 ? ' day' : ' days') + ' · on track for about ' + chf(mk / nd * dim) + ' for the whole month' : 'No usage recorded yet this month'; }
   // 14-day bars
   const list = []; for (let i = 13; i >= 0; i--) { const d = new Date(Date.now() - i * 864e5), k = zday(d); list.push([k, dayKwh(days[k]).kwh, d]); }
   const max = Math.max(0.001, ...list.map((x) => x[1])), W = 320, H = 150, bw = W / 14;
