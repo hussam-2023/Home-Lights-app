@@ -118,13 +118,19 @@ async function startLepro() {
         subPending = d.id;
         await new Promise((res) => me.subscribe('le/' + d.id + '/prp/#', () => res()));
         await new Promise((res) => setTimeout(res, 150));
+        if (me === client && me.connected) badHits.delete(d.id);
       }
       subPending = null;
     })();
   });
   client.on('error', (e) => log('MQTT error', e.message));
   client.on('close', () => {
-    if (subPending) { mqttBad.add(subPending); const d = devices.find((x) => x.id === subPending); log('MQTT: broker hung up after subscribing to', d ? d.name : subPending, '- skipping that bulb'); subPending = null; }
+    if (subPending) {
+      // one hang-up can be a network blip: only skip a bulb after the broker drops us on it 3 times in a row
+      const id = subPending, d = devices.find((x) => x.id === id), n = (badHits.get(id) || 0) + 1; badHits.set(id, n); subPending = null;
+      if (n >= 3) { mqttBad.add(id); log('MQTT: broker hung up after subscribing to', d ? d.name : id, n, 'times - skipping that bulb'); }
+      else log('MQTT: connection dropped while subscribing to', d ? d.name : id, '(' + n + '), will try it again');
+    }
     else if (flaps < 3) log('MQTT closed');
   });
   client.on('disconnect', (p) => log('MQTT disconnected by broker', p && p.reasonCode));
@@ -174,7 +180,8 @@ function listForApp() {
 }
 
 let ws = null, wait = 1, tapo = null;
-const mqttBad = new Set(); let subPending = null;
+const mqttBad = new Set(), badHits = new Map(); let subPending = null;
+setInterval(() => { if (mqttBad.size) { log('MQTT: trying', mqttBad.size, 'skipped bulb(s) again'); mqttBad.clear(); badHits.clear(); startLepro().catch((e) => log('restart failed', e.message)); } }, 6 * 3600 * 1000);
 
 // ---- Scenes and schedules ----
 async function runDevice(a) {
