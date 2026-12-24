@@ -109,20 +109,26 @@ module.exports = function makeScenes({ dir, log, runDevice, listTuya }) {
     if (DUSK.every((r) => duskRan[r.id] === day)) return;
     if (Date.now() - duskLast < 3 * 60 * 1000) return;
     duskLast = Date.now();
-    const sens = (await listTuya()).filter((d) => d.category === 'ldcg' || (d.status || []).some((x) => /bright_value|illuminance/.test(x.code)));
+    // light sensors only: a Tuya lamp also has bright_value_v2 (its brightness), so anything with an on/off switch is left out
+    const sens = (await listTuya()).filter((d) => {
+      const codes = (d.status || []).map((x) => x.code);
+      if (codes.some((c) => /^switch/.test(c))) return false;
+      return d.category === 'ldcg' || codes.some((c) => /^bright_value$|illuminance/.test(c));
+    });
     if (!sens.length) { if (!duskTick.warned) { duskTick.warned = true; log('dusk: no light sensor visible yet (is Smart Life linked?)'); } return; }
     for (const r of DUSK) {
       if (duskRan[r.id] === day) continue;
-      const sen = sens.find((d) => r.sensor.test(d.name || '')) || (r.id === 'living' && sens.length === 1 ? sens[0] : null);
+      // by name; the living room also takes any sensor that no other room claims by name
+      const sen = sens.find((d) => r.sensor.test(d.name || '')) || (r.id === 'living' ? sens.find((d) => !DUSK.some((o) => o.id !== 'living' && o.sensor.test(d.name || ''))) : null);
       if (!sen) continue;
       const st = {}; (sen.status || []).forEach((x) => { st[x.code] = x.value; });
       // the light level can come under different names depending on the sensor model
       let lux = null, luxKey = '';
-      for (const k of ['bright_value', 'illuminance_value', 'illuminance', 'lux', 'bright_value_1']) if (st[k] != null && !isNaN(+st[k])) { lux = +st[k]; luxKey = k; break; }
+      for (const k of ['bright_value', 'illuminance_value', 'illuminance', 'lux']) if (st[k] != null && !isNaN(+st[k])) { lux = +st[k]; luxKey = k; break; }
       if (lux == null) { const k = Object.keys(st).find((c) => /bright|lux|illum/i.test(c) && !/state|sensitiv|interval|report|min|max/i.test(c) && !isNaN(+st[c])); if (k) { lux = +st[k]; luxKey = k; } }
       const bs = st.bright_state || st.illuminance_state;
       const dark = lux != null ? lux < D.lux : bs === 'low';
-      log('dusk:', r.id, '-', sen.name, 'lux', lux, bs || '', dark ? '-> dark' : '', '(' + (luxKey || 'none') + ', updated ' + (sen.updated ? new Date(sen.updated * (sen.updated < 1e12 ? 1000 : 1)).toLocaleTimeString('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit' }) : '?') + ')', r.id === 'living' || lux == null ? '| reports: ' + JSON.stringify(st).slice(0, 160) : '');
+      log('dusk:', r.id, '-', sen.name, 'lux', lux, bs || '', dark ? '-> dark' : '', '(' + (luxKey || 'none') + ', updated ' + (sen.updated ? new Date(sen.updated * (sen.updated < 1e12 ? 1000 : 1)).toLocaleTimeString('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit' }) : '?') + ')', lux == null ? '| reports: ' + JSON.stringify(st).slice(0, 160) : '');
       if (!dark) continue;
       const why = 'because it got dark (' + (lux != null ? lux + ' lux' : st.bright_state) + ')';
       if (r.scene) {
