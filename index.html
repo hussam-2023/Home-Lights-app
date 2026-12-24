@@ -607,11 +607,12 @@ $('#lamps').addEventListener('click', (e) => {
 });
 function renderQS() {
   const list = (typeof sc !== 'undefined' && sc.scenes) ? sc.scenes.filter((x) => !x.routine).slice(0, 8) : [];
-  const any = ids.some((k) => LIGHTS[k].on);
-  $('#qsall').dataset.any = any; $('#qsall span').textContent = any ? 'All off' : 'All on';
+  // this button is for the room you are looking at; the one in the header is for the whole flat
+  const inRoom = ids.filter((k) => LIGHTS[k].room === room), any = inRoom.some((k) => LIGHTS[k].on), rn = (ROOMS[room] && ROOMS[room].name) || 'Room';
+  $('#qsall').dataset.any = any; $('#qsall span').textContent = rn + (any ? ' off' : ' on');
   $('#qs').innerHTML = list.map((x) => '<button data-run="' + esc(x.id) + '"><i>✦</i>' + esc(x.name) + '</button>').join('');
 }
-$('#qsall').addEventListener('click', () => $('#alloff').click());
+$('#qsall').addEventListener('click', () => { const inRoom = ids.filter((k) => LIGHTS[k].room === room), any = inRoom.some((k) => LIGHTS[k].on); inRoom.forEach((k) => { LIGHTS[k].on = !any; applyLight(k); sendReal(k, 'power'); }); renderUI(); });
 $('#qs').addEventListener('click', (e) => { const b = e.target.closest('[data-run]'); if (!b) return; document.querySelectorAll('#qs button').forEach((y) => y.classList.toggle('run', y === b)); runScene(b.dataset.run); });
 $('#alloff').addEventListener('click', () => { const any = ids.some((k) => LIGHTS[k].on); if (any && typeof sc !== 'undefined' && sc.effect) fxSet('off'); ids.forEach((k) => { LIGHTS[k].on = !any; applyLight(k); sendReal(k, 'power'); }); renderUI(); });
 
@@ -1090,7 +1091,7 @@ $('#keyform').addEventListener('submit', async (e) => {
 tLoad();
 
 /* ---------- Sections (bottom bar) ---------- */
-const APP_VER = 'v30';
+const APP_VER = 'v31';
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 $('#m-ver').textContent = 'Version ' + APP_VER;
 let view = 'home';
