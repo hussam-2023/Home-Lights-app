@@ -456,7 +456,7 @@ html.lay-b2 .side .chips{display:flex;flex-wrap:wrap;gap:6px}
 html.lay-b2 .side .chip{width:40px!important;height:40px!important;flex:none}
 html.lay-b2 .side .chip.w{flex:1 0 calc(33.33% - 4px)!important;height:48px!important;font-size:15px;border-radius:14px}
 html.lay-b2 .side .chip.more{display:grid;place-items:center;width:40px!important;padding:0;border-radius:50%;letter-spacing:1px;background:#232a35;color:var(--ink);font-size:14px;font-weight:600}
-html.lay-b2 .side .panel:not(.adv) .chip.cx{display:none}
+html.lay-b2 .side:not(.adv) .chip.cx{display:none}
 html.lay-b2 .side .panel .sub{font-size:14px}
 html.lay-b2 .home .jcol .qsw{padding:16px;border-radius:24px;background:#151920;display:grid;gap:10px}
 html.lay-b2 .home .jcol .qsw::before{content:'Scenes';font:600 20px 'Space Grotesk',Inter,sans-serif}
@@ -513,14 +513,14 @@ html.lay-b2 .lc small{font-size:15px;justify-self:end}
 html.lay-b2 .lc .t{align-self:center!important}
 html.lay-b2 .lc:active,html.lay-b2 .tab:active,html.lay-b2 .qs button:active,html.lay-b2 .qall:active,html.lay-b2 .jsug button:active,html.lay-b2 .chip:active,html.lay-b2 .pwr:active{transform:scale(.96)}
 html.lay-b2 .tab,html.lay-b2 .qs button,html.lay-b2 .chip,html.lay-b2 .pwr{transition:background .25s,border-color .25s,box-shadow .25s,transform .15s}
-html.lay-b2 .side .panel:not(.adv) .chip:not(.w):not(.more){display:none!important}
+html.lay-b2 .side:not(.adv) .chip:not(.w):not(.more){display:none!important}
 html.lay-b2 .side .chip.w{flex:0 0 calc((100% - 74px) / 3)!important;order:0}
 html.lay-b2 .side .chip:not(.w):not(.more){order:2}
 html.lay-b2 .side .chip.more{order:1}
 html.lay-b2 .side .chip.more{width:56px!important;height:48px!important;border-radius:14px!important;background:#232a35;font-size:0;display:grid!important;place-items:center}
 html.lay-b2 .side .chip.more::before{content:'';width:24px;height:24px;border-radius:50%;background:conic-gradient(#ff5a5a,#ffb45c,#3ddc84,#4c8dff,#9b6bff,#ff6fb5,#ff5a5a)}
-html.lay-b2 .side .panel.adv .chip.more{box-shadow:0 0 0 2px #ffb45c inset}
-html.lay-b2 .side .panel.adv .chip:not(.w):not(.more){animation:jin .25s ease-out both}
+html.lay-b2 .side.adv .chip.more{box-shadow:0 0 0 2px #ffb45c inset}
+html.lay-b2 .side.adv .chip:not(.w):not(.more){animation:jin .25s ease-out both}
 @keyframes jin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 html.lay-b2 .home .jcol>*,html.lay-b2 .home .side,html.lay-b2 .home .stage{animation:jin .45s ease-out both}
 html.lay-b2 .home .stage{animation-delay:.06s}html.lay-b2 .home .side{animation-delay:.12s}
@@ -562,6 +562,172 @@ html.lay-b2 #jface.panel .say{font-size:21px}
 html.lay-b2 .home .jcol .qsw{padding:12px}
 html.lay-b2 .home .jcol .qs button,html.lay-b2 .home .jcol .qall{height:48px!important}
 html.lay-b2 .home .jcol .qsw::before{font-size:17px}
+}
+/* v47: Midnight & Cyan tablet design with the 3D JARVIS robot */
+.jbot,.ctl,.stitle{display:none}
+.qs button i svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
+.tab .rn{font-style:normal}
+@media(min-width:900px){
+html.lay-b2{--bg:#081B30;--panel:#142F49;--line:#305574;--ink:#F5F8FC;--muted:#ABC2D8;--cy:#20E9F2;--cy2:#00C7DC;--elev:#1C3C58;--off:#45647F;--ok:#00E6A8;--bg2:#102A43}
+html.lay-b2 body{background:radial-gradient(140% 90% at 50% -10%,#0f2c4b,#081B30 55%);font-family:Inter,system-ui,sans-serif}
+html.lay-b2 *{scrollbar-color:#305574 transparent}
+html.lay-b2 .card,html.lay-b2 .scene{background:#142F49;border-color:#305574}
+/* header: 20:13 | Good evening, Hussam  ● 11 lights on ............ All off */
+html.lay-b2 .top{padding:10px 20px 8px!important;gap:0!important;align-items:center}
+html.lay-b2 .hclock{border-right:1.5px solid #305574;padding:0 26px 0 0!important;margin-right:26px}
+html.lay-b2 .hclock span{display:none}
+html.lay-b2 .hclock b{font:700 32px/1 Inter,sans-serif!important;letter-spacing:-.01em}
+html.lay-b2 .top>div:not(.hclock):not(.topbtns){flex-direction:row!important;align-items:center;gap:26px}
+html.lay-b2 .top h1{font:700 29px/1.1 Inter,sans-serif!important;letter-spacing:-.01em;order:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.lay-b2 .top small{font-size:19px!important;color:#F5F8FC!important;margin:0!important;gap:10px!important;white-space:nowrap}
+html.lay-b2 .top small .conn::before{width:11px!important;height:11px!important;background:#e0a545}
+html.lay-b2 .top small .conn[data-s=ok]::before{background:#00E6A8!important;box-shadow:0 0 8px rgba(0,230,168,.7)!important}
+html.lay-b2 .allbtn{height:48px!important;padding:0 20px 0 14px!important;border-radius:24px!important;border:1.5px solid #20E9F2!important;background:rgba(32,233,242,.04)!important;color:#F5F8FC;font-size:18px!important;font-weight:600!important;transition:background .2s}
+html.lay-b2 .allbtn:active{background:rgba(32,233,242,.16)!important}
+html.lay-b2 .allbtn i{background:none!important;box-shadow:none!important;width:24px;height:24px}
+html.lay-b2 .allbtn i svg{stroke:#F5F8FC!important;width:20px!important;height:20px!important;stroke-width:2.2}
+/* rooms: six across */
+html.lay-b2 .home{grid-template-columns:minmax(0,25fr) minmax(0,44fr) minmax(0,31fr)!important;gap:0 14px!important;padding:0 16px 12px!important}
+html.lay-b2 .home .tabs{gap:8px!important;padding:0 0 12px!important;overflow-x:auto}
+html.lay-b2 .home .tab{flex:1 1 0!important;min-width:150px;height:54px!important;min-height:54px!important;padding:0 7px 0 12px!important;gap:8px!important;border-radius:18px!important;border:1px solid #305574!important;background:#142F49!important;color:#F5F8FC!important;font-size:16px!important;font-weight:600;box-shadow:none!important}
+html.lay-b2 .home .tab[aria-pressed=true]{border:1.5px solid #20E9F2!important;background:rgba(32,233,242,.09)!important;box-shadow:0 0 16px rgba(32,233,242,.18)!important}
+html.lay-b2 .home .tab .ri{width:auto!important;height:auto!important;background:none!important;color:#F5F8FC!important}
+html.lay-b2 .home .tab .ri svg{width:24px!important;height:24px!important}
+html.lay-b2 .home .tab .rn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+html.lay-b2 .home .tab span{margin-left:auto!important;font-size:15px!important;color:#ABC2D8!important;font-weight:500;white-space:nowrap}
+html.lay-b2 .home .tab .rpow{position:relative;width:38px!important;height:38px!important;margin-left:4px!important;border-radius:50%;background:#1C3C58!important;color:#ABC2D8!important;box-shadow:none!important;font-size:16px!important;flex:none}
+html.lay-b2 .home .tab .rpow::after{content:'';position:absolute;inset:-6px}
+html.lay-b2 .home .tab[data-lit=true] .rpow{background:#20E9F2!important;color:#06202b!important;box-shadow:0 0 10px rgba(32,233,242,.35)!important}
+/* Jarvis column */
+html.lay-b2 .home .jcol{display:grid!important;grid-template-rows:minmax(0,1fr) auto;gap:12px!important;overflow:hidden!important}
+html.lay-b2 .jcard{display:flex;flex-direction:column;min-height:0;padding:12px 14px 14px;border-radius:20px;background:linear-gradient(180deg,#16334f,#132c45);border:1px solid #305574;animation:jin .45s ease-out both}
+html.lay-b2 #jface.panel{display:flex!important;flex-direction:column;align-items:stretch;flex:1;min-height:0;padding:0!important;margin:0!important;gap:4px!important;background:none!important;border:0!important;text-align:center;animation:none}
+html.lay-b2 #jface.panel.sleep{display:flex!important;padding:0!important}
+html.lay-b2 #jface.jb-on .orb,html.lay-b2 #jface.jb-on .hand{display:none!important}
+html.lay-b2 #jface.jb-on .jbot{display:block;flex:1;min-height:96px;position:relative;margin:0 -6px}
+html.lay-b2 #jface .jbot canvas{position:absolute;inset:0;width:100%!important;height:100%!important}
+html.lay-b2 #jface .jind{order:-1}
+html.lay-b2 #jface .jind b{font:700 20px Inter,sans-serif!important;letter-spacing:.02em!important;color:#F5F8FC!important}
+html.lay-b2 #jface .jind i{height:30px!important;padding:0 10px!important;border-radius:15px!important;background:#102A43!important;border:1px solid #305574;color:#F5F8FC!important;font-size:13px!important;gap:5px!important}
+html.lay-b2 #jface .jind i svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;order:-1}
+html.lay-b2 #jface .jind i::before{order:0;background:#45647F!important;box-shadow:none!important}
+html.lay-b2 #jface .jind i[data-on=true]::before{background:#00E6A8!important;box-shadow:0 0 6px #00E6A8!important}
+html.lay-b2 #jface .jind .jst{color:#20E9F2!important;background:rgba(32,233,242,.1)!important;border-color:rgba(32,233,242,.4)!important}
+html.lay-b2 #jface .jind .jst::before{background:#20E9F2!important}
+html.lay-b2 #jface .txt{display:grid;gap:2px;justify-items:center}
+html.lay-b2 #jface .info,html.lay-b2 #jface .acts{display:none!important}
+html.lay-b2 #jface .say{font:700 21px/1.2 Inter,sans-serif!important;color:#F5F8FC!important}
+html.lay-b2 #jface.sleep .say{font-size:17px!important;color:#ABC2D8!important;font-weight:600!important}
+html.lay-b2 .jcard:has(.jsug:not([hidden])) #jface .say{display:none}
+html.lay-b2 #jface .jwave span{background:#20E9F2!important}
+html.lay-b2 #jface .jsub{color:#ABC2D8;font-size:15px}
+html.lay-b2 .jsug{padding:4px 0 0!important;background:none!important;border:0!important;gap:10px!important;text-align:center}
+html.lay-b2 .jsug p{font:700 26px/1.2 Inter,sans-serif!important;color:#F5F8FC}
+html.lay-b2 .jsug [data-sg=adj]{display:none}
+html.lay-b2 .jsug div{gap:12px!important}
+html.lay-b2 .jsug button{min-height:50px!important;border-radius:25px!important;font-size:19px!important;font-weight:700!important;border:1px solid #305574!important;background:#1C3C58!important;color:#F5F8FC!important;transition:transform .15s,filter .2s}
+html.lay-b2 .jsug button[data-sg=go]{background:#20E9F2!important;border-color:#20E9F2!important;color:#04212c!important}
+html.lay-b2 .home .jcol .qsw{padding:12px 14px!important;border-radius:20px!important;background:#142F49!important;border:1px solid #305574;gap:10px!important}
+html.lay-b2 .home .jcol .qsw::before{font:700 20px Inter,sans-serif!important;color:#F5F8FC}
+html.lay-b2 .home .jcol .qall{display:none!important}
+html.lay-b2 .home .jcol .qs button:nth-child(n+5){display:none!important}
+html.lay-b2 .home .jcol .qs button{height:50px!important;justify-content:flex-start!important;gap:10px!important;padding:0 12px!important;border-radius:14px!important;background:#102A43!important;border:1px solid #305574!important;color:#F5F8FC!important;font-size:16px!important;font-weight:600!important;text-align:left!important}
+html.lay-b2 .home .jcol .qs button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.lay-b2 .home .jcol .qs button i svg{width:24px;height:24px}
+html.lay-b2 .home .jcol .qs button.run{border-color:#20E9F2!important;background:rgba(32,233,242,.1)!important;color:#20E9F2!important}
+/* 3D room */
+html.lay-b2 .home .stage{border-radius:20px!important;border:1px solid #305574!important;background:radial-gradient(110% 90% at 50% 40%,#173a5c,#0c2540 75%)!important}
+html.lay-b2 .stitle{display:block;position:absolute;left:18px;top:12px;z-index:3;margin:0;font:700 24px Inter,sans-serif;color:#F5F8FC;pointer-events:none}
+html.lay-b2 .stage .fullbtn,html.lay-b2 .stage .reset{top:12px!important;bottom:auto!important;left:auto!important;width:46px!important;height:46px!important;border-radius:14px!important;border:1px solid #305574!important;background:rgba(16,42,67,.85)!important}
+html.lay-b2 .stage .reset{right:12px!important}html.lay-b2 .stage .fullbtn{right:66px!important}
+html.lay-b2 .stage .fullbtn svg,html.lay-b2 .stage .reset svg{stroke:#F5F8FC}
+html.lay-b2 .stage .gest{top:52px!important;left:18px!important;background:rgba(16,42,67,.85)!important;border-color:#305574!important}
+html.lay-b2 .stage .fab{width:56px!important;height:56px!important;border:1.5px solid #20E9F2!important;background:rgba(16,42,67,.85)!important}
+html.lay-b2 .stage .fab svg{stroke:#20E9F2}
+html.lay-b2 .tag i{border-color:rgba(255,255,255,.75)!important;background:rgba(8,27,48,.55)}
+html.lay-b2 .tag[data-on=false] i{border-color:rgba(171,194,216,.45)!important;background:rgba(8,27,48,.3)}
+html.lay-b2 .tag[aria-pressed=true] i{border-color:#20E9F2!important;box-shadow:0 0 0 3px rgba(32,233,242,.25),0 0 14px rgba(32,233,242,.5)!important}
+html.lay-b2 .tag b{font:600 15px Inter,sans-serif!important;padding:6px 12px!important;border-radius:12px!important;background:rgba(8,27,48,.88)!important;border:1.5px solid #20E9F2!important;color:#F5F8FC}
+/* lights list */
+html.lay-b2 .home .side{gap:12px;overflow:hidden}
+html.lay-b2 .home .side .panel{flex:1 1 auto!important;min-height:120px!important;padding:6px!important;gap:0!important;border-radius:20px!important;background:#142F49!important;border:1px solid #305574!important}
+html.lay-b2 .home .side .panel .lamps{gap:0!important;padding:0!important;min-height:0!important}
+html.lay-b2 .lc{min-height:50px!important;padding:4px 10px 4px 12px!important;border-radius:14px!important;background:transparent!important;border:1.5px solid transparent!important;box-shadow:none!important;position:relative}
+html.lay-b2 .lc+.lc::before{content:'';position:absolute;left:12px;right:12px;top:-1px;border-top:1px solid rgba(48,85,116,.7)}
+html.lay-b2 .lc[aria-pressed=true]{border-color:#20E9F2!important;background:rgba(32,233,242,.07)!important;box-shadow:0 0 12px rgba(32,233,242,.15)!important}
+html.lay-b2 .lc[aria-pressed=true]::before,html.lay-b2 .lc[aria-pressed=true]+.lc::before{display:none}
+html.lay-b2 .lc .ic{width:28px!important;height:28px!important;background:none!important;display:grid!important;place-items:center}
+html.lay-b2 .lc .ic::after{display:none!important}
+html.lay-b2 .lc .ic svg{width:24px;height:24px;fill:none;stroke:#F5F8FC;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+html.lay-b2 .lc[data-on=false] .ic svg{stroke:#ABC2D8}
+html.lay-b2 .lc span{font-size:17px!important;font-weight:600!important;color:#F5F8FC!important;-webkit-line-clamp:1!important}
+html.lay-b2 .lc small{font-size:17px!important;font-weight:600!important;color:#F5F8FC!important}
+html.lay-b2 .lc[data-on=true] small{color:#20E9F2!important}
+html.lay-b2 .lc[data-na=true] small{color:#ff9a8a!important}
+html.lay-b2 .lc[data-na=true] .t{pointer-events:none;opacity:.5}
+html.lay-b2 .lc .t{width:54px!important;height:30px!important;background:#45647F!important}
+html.lay-b2 .lc .t::before{background:#dfe7ef!important}
+html.lay-b2 .lc[data-on=true] .t{background:#20E9F2!important;box-shadow:0 0 10px rgba(32,233,242,.35)}
+html.lay-b2 .lc[data-on=true] .t::before{left:27px!important;background:#fff!important}
+html.lay-b2 .lc.room{border:1px solid #305574!important;margin:6px 4px 0}
+/* selected light controls */
+html.lay-b2 .ctl{display:grid;gap:12px;flex:none;padding:14px 16px 16px;border-radius:20px;background:#142F49;border:1px solid #305574;animation:jin .45s .12s ease-out both}
+html.lay-b2 .ctlh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+html.lay-b2 .ctlh b{font:700 21px Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.lay-b2 .ctlh strong{font:700 28px Inter,sans-serif;font-variant-numeric:tabular-nums}
+html.lay-b2 .ctls{display:flex;align-items:center;gap:10px}
+html.lay-b2 .ctls .sun{flex:none;fill:none;stroke:#F5F8FC;stroke-width:1.6;stroke-linecap:round}
+html.lay-b2 .ctls .sun.s{width:22px;height:22px;opacity:.8}html.lay-b2 .ctls .sun.l{width:30px;height:30px}
+html.lay-b2 .ctl .lrow{flex:1;min-width:0}
+html.lay-b2 .ctl .pwr,html.lay-b2 .ctl .slabel{display:none!important}
+html.lay-b2 .ctl .slide,html.lay-b2 .ctl .slide input{height:44px!important;border-radius:0!important}
+html.lay-b2 .ctl .slide input{background:linear-gradient(#20E9F2,#20E9F2) left center/var(--p,50%) 12px no-repeat,linear-gradient(#2a4a66,#2a4a66) center/100% 12px no-repeat!important;border-radius:6px!important}
+html.lay-b2 .ctl .slide input::-webkit-slider-thumb{width:30px;height:30px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.45)}
+html.lay-b2 .ctl .slide input::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:#fff}
+html.lay-b2 .ctl.plug .ctls,html.lay-b2 .ctl.plug .chips{display:none!important}
+html.lay-b2 .ctl .chip.w{height:48px!important;border-radius:16px!important;background:#1C3C58!important;border:1px solid #305574!important;color:#F5F8FC!important;font-size:17px!important;font-weight:600!important;box-shadow:none!important}
+html.lay-b2 .ctl .chip.w[aria-pressed=true]{background:#20E9F2!important;border-color:#20E9F2!important;color:#04212c!important}
+html.lay-b2 .ctl .chip.more{width:50px!important;height:48px!important;border-radius:50%!important;background:transparent!important}
+html.lay-b2 .ctl .chip.more::before{width:40px!important;height:40px!important;box-shadow:0 0 10px rgba(255,255,255,.15)}
+html.lay-b2 .side.adv .ctl .chip.more{box-shadow:0 0 0 2px #20E9F2 inset!important}
+html.lay-b2 .ctl .chip:not(.w):not(.more)[aria-pressed=true]{box-shadow:0 0 0 3px #20E9F2!important}
+/* bottom navigation */
+html.lay-b2 .dock{background:#0b2036!important;border-top:1px solid #305574!important}
+html.lay-b2 .dock button{color:#F5F8FC!important;font-size:15px!important;min-width:150px;border-radius:18px!important;transition:background .2s,color .2s}
+html.lay-b2 .dock svg{stroke:#F5F8FC!important;filter:none!important}
+html.lay-b2 .dock button[aria-current=page]{background:rgba(32,233,242,.14)!important;color:#20E9F2!important;box-shadow:inset 0 0 0 1px rgba(32,233,242,.25)}
+html.lay-b2 .dock button[aria-current=page] svg{stroke:#20E9F2!important}
+}
+@media(min-width:900px) and (max-height:700px){
+html.lay-b2 .top{padding:6px 18px 6px!important}
+html.lay-b2 .hclock b{font-size:28px!important}html.lay-b2 .top h1{font-size:25px!important}html.lay-b2 .top small{font-size:17px!important}
+html.lay-b2 .allbtn{height:44px!important;font-size:17px!important}
+html.lay-b2 .home .tab{height:50px!important;min-height:50px!important;font-size:15px!important}
+html.lay-b2 .home .tab .rpow{width:34px!important;height:34px!important}
+html.lay-b2 .jcard{padding:10px 12px 12px}
+html.lay-b2 .jsug p{font-size:22px!important}html.lay-b2 .jsug button{min-height:46px!important;font-size:17px!important}
+html.lay-b2 .home .jcol .qsw{padding:10px 12px!important;gap:8px!important}html.lay-b2 .home .jcol .qsw::before{font-size:18px!important}
+html.lay-b2 .home .jcol .qs button{height:46px!important;font-size:15px!important}
+html.lay-b2 .lc{min-height:46px!important}
+html.lay-b2 .ctl{padding:10px 14px 12px;gap:8px}html.lay-b2 .ctlh strong{font-size:25px}html.lay-b2 .ctlh b{font-size:19px}
+html.lay-b2 .ctl .chip.w{height:44px!important}
+html.lay-b2 .dock button{min-height:50px!important}
+}
+
+@media(min-width:900px){
+html.lay-b2 .home .jcol .qsw,html.lay-b2 .home .jcol .jcard{grid-column:auto!important;grid-row:auto!important}
+html.lay-b2 .top small{order:1!important}
+html.lay-b2 .lc[data-on=true]{background:transparent!important}
+html.lay-b2 .lc[aria-pressed=true]{background:rgba(32,233,242,.07)!important}
+html.lay-b2 .ctl .slide,html.lay-b2 .ctl .lrow{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+html.lay-b2 .ctl .slide input{border:0!important;box-shadow:none!important;outline:0;width:100%!important}
+html.lay-b2 .ctl .lrow{flex:1 1 auto!important;display:flex!important;min-width:0}
+html.lay-b2 .ctl .slide{flex:1 1 auto!important;width:100%!important;max-width:none!important}
+html.lay-b2 .home .tabs{gap:6px!important}
+html.lay-b2 .home .tab{padding:0 5px 0 10px!important;gap:6px!important;font-size:15px!important;min-width:140px}
+html.lay-b2 .home .tab .ri svg{width:22px!important;height:22px!important}
+html.lay-b2 .home .tab span{font-size:14px!important}
+html.lay-b2 .home .tab .rpow{width:36px!important;height:36px!important;margin-left:2px!important}
 }
 /* v44: Jarvis has hands and answers with gestures */
 #jface .hand{position:absolute;width:44%;aspect-ratio:1;bottom:-10%;z-index:2;transition:transform .45s cubic-bezier(.2,.9,.3,1.3),opacity .4s,bottom .45s,left .45s,right .45s;filter:drop-shadow(0 0 10px rgba(255,180,100,.6)) drop-shadow(0 4px 6px rgba(0,0,0,.35));animation:jbob 3.2s ease-in-out infinite}
@@ -608,6 +774,7 @@ html.lay-b2 .home .jcol .qsw::before{font-size:17px}
   <nav class="tabs" id="tabs" aria-label="Rooms"></nav>
   <div class="qsw"><button class="qall" id="qsall" data-any="false"><i>⏻</i><span>All off</span></button><div class="qs" id="qs" aria-label="Quick scenes"></div></div>
   <section class="stage" id="stage" aria-label="3D room view">
+    <h2 class="stitle" id="stitle"></h2>
     <div class="msg" id="msg">Loading the 3D view…</div>
     <div class="tags" id="tags"></div>
     <div class="gest" id="gest" aria-live="polite"><i></i><span id="gestt">Gestures on</span></div>
@@ -814,6 +981,17 @@ function roomIcon(r) {
   const k = /living|wohn|lounge/.test(n) ? 'sofa' : /dining|ess/.test(n) ? 'dine' : /kitchen|küche|kuche/.test(n) ? 'pot' : /bed|schlaf/.test(n) ? 'bed' : /office|büro|buro|work|desk/.test(n) ? 'desk' : /kid|child|guest|gast/.test(n) ? 'star' : 'bulb';
   return '<i class="ri" aria-hidden="true"><svg viewBox="0 0 24 24">' + RICONS[k] + '</svg></i>';
 }
+const LICONS = { vase: '<path d="M9 3h6M10 3v4.5L6.5 13a6 6 0 1 0 11 0L14 7.5V3"/>', lamp: '<path d="M8 3h8l3 7H5zM12 10v10M8 21h8"/>', tree: '<path d="M12 3l4 5h-2.5l3.5 5h-3l4 5H6l4-5H7l3.5-5H8zM12 18v3"/>', tv: '<path d="M3 5h18v12H3zM8 21h8"/>', pend: '<path d="M12 3v5M5 16a7 7 0 0 1 14 0zM10 19h4"/>', strip: '<path d="M3 12h18M6 9v6M10 9v6M14 9v6M18 9v6"/>', plug: '<path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/>' };
+function lampIcon(k) {
+  const L = LIGHTS[k], n = (L.name + ' ' + (L.kind || '')).toLowerCase();
+  const p = /tree|christmas/.test(n) ? LICONS.tree : L.plug ? LICONS.plug : /vase/.test(n) ? LICONS.vase : /tv|screen|monitor/.test(n) ? LICONS.tv : /ceiling|chandelier|pendant|spot/.test(n) ? LICONS.pend : /strip|led/.test(n) ? LICONS.strip : /lamp|standing|floor|reading|light/.test(n) ? LICONS.lamp : RICONS.bulb;
+  return '<svg viewBox="0 0 24 24">' + p + '</svg>';
+}
+function sceneIcon(name) {
+  const n = name.toLowerCase();
+  const p = /morning|wake|sunrise/.test(n) ? '<path d="M3 18h18M6 18a6 6 0 0 1 12 0M12 5v3M4.9 10.9l1.4 1.4M19.1 10.9l-1.4 1.4"/>' : /movie|film|cinema|tv/.test(n) ? '<path d="M4 9h16v11H4zM4 9l3-5M10 9l3-5M16 9l3-5"/>' : /dinner|dining|eat/.test(n) ? RICONS.dine : /night|sleep|bed/.test(n) ? RICONS.bed : /evening|dusk|relax|cosy|cozy/.test(n) ? '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>' : RICONS.star;
+  return '<svg viewBox="0 0 24 24">' + p + '</svg>';
+}
 function lampNA(k) { // every real bulb linked to this light reports offline
   if (!tkey || !tdevs.length) return false;
   const l = tlist(k); return !!l.length && l.every((id) => { const d = tdevs.find((x) => x.id === id); return d && d.online === false; });
@@ -827,7 +1005,7 @@ function renderUI() {
   $('#alltxt').textContent = on ? 'All off' : 'All on'; $('#alloff').dataset.any = !!on;
   $('#tabs').innerHTML = Object.keys(ROOMS).map((r) => {
     const inR = ids.filter((k) => LIGHTS[k].room === r);
-    return '<button class="tab" data-room="' + r + '" data-lit="' + inR.some((k) => LIGHTS[k].on) + '" aria-pressed="' + (r === room) + '">' + roomIcon(r) + esc(ROOMS[r].name) + '<span>' + inR.filter((k) => LIGHTS[k].on).length + '/' + inR.length + '</span><b class="rpow" data-rpow="' + r + '" role="button" aria-label="' + esc(ROOMS[r].name) + (inR.some((k) => LIGHTS[k].on) ? ' off' : ' on') + '">⏻</b></button>';
+    return '<button class="tab" data-room="' + r + '" data-lit="' + inR.some((k) => LIGHTS[k].on) + '" aria-pressed="' + (r === room) + '">' + roomIcon(r) + '<em class="rn">' + esc(ROOMS[r].name) + '</em><span>' + inR.filter((k) => LIGHTS[k].on).length + '/' + inR.length + '</span><b class="rpow" data-rpow="' + r + '" role="button" aria-label="' + esc(ROOMS[r].name) + (inR.some((k) => LIGHTS[k].on) ? ' off' : ' on') + '">⏻</b></button>';
   }).join('');
   const l = LIGHTS[sel];
   $('#lname').textContent = l.name;
@@ -838,17 +1016,20 @@ function renderUI() {
   document.documentElement.style.setProperty('--accent', l.color);
   $('#chips').innerHTML = WHITES.map((c) => '<button class="chip w" data-c="' + c[0] + '" aria-label="' + c[1] + '" aria-pressed="' + (l.color === c[0]) + '" style="background:' + c[0] + '">' + c[1].split(' ')[0] + '</button>').join('') +
     COLOURS.concat((store.get('favs') || []).map((c) => [c, 'Your colour'])).map((c, i) => '<button class="chip' + (i >= COLOURS.length ? ' cx' : '') + '" data-c="' + c[0] + '" aria-label="' + c[1] + '" aria-pressed="' + (l.color === c[0]) + '" style="background:' + c[0] + '"></button>').join('') +
-    '<button class="chip more" id="cmore" aria-label="Colours" aria-expanded="' + !!document.querySelector('.side .panel.adv') + '">' + 'Colours' + '</button>' +
+    '<button class="chip more" id="cmore" aria-label="Colours" aria-expanded="' + !!document.querySelector('.home .side.adv') + '">' + 'Colours' + '</button>' +
     '<label class="chip add cx" aria-label="Pick your own colour">+<input type="color" id="cpick" value="' + l.color + '" style="position:absolute;opacity:0;width:1px;height:1px"></label>';
   document.querySelectorAll('.tag').forEach((t) => t.setAttribute('aria-pressed', t.dataset.id === sel));
   $('#bri').disabled = !!l.plug; $('#chips').hidden = false; $('#chips').style.visibility = l.plug ? 'hidden' : '';
   // lights in this room, as big tappable chips (easier than tapping the 3D lamp)
   const inRoom = ids.filter((k) => LIGHTS[k].room === room), roomOn = inRoom.some((k) => LIGHTS[k].on);
-  $('#lamps').innerHTML = inRoom.map((k) => '<button class="lc" data-id="' + k + '" aria-pressed="' + (k === sel) + '" data-on="' + LIGHTS[k].on + '" style="--c:' + (LIGHTS[k].plug ? '#3ddc84' : LIGHTS[k].color) + '" data-na="' + lampNA(k) + '"><i class="ic" aria-hidden="true"></i><span>' + esc(LIGHTS[k].name) + '</span><small>' + (lampNA(k) ? 'Offline' : LIGHTS[k].plug ? (LIGHTS[k].on ? 'On' : 'Off') : LIGHTS[k].on ? LIGHTS[k].bri + '%' : 'Off') + '</small><i class="t" data-tog="' + k + '" role="button" aria-label="Switch ' + esc(LIGHTS[k].name) + (LIGHTS[k].on ? ' off' : ' on') + '"></i></button>').join('') +
+  $('#lamps').innerHTML = inRoom.map((k) => '<button class="lc" data-id="' + k + '" aria-pressed="' + (k === sel) + '" data-on="' + LIGHTS[k].on + '" style="--c:' + (LIGHTS[k].plug ? '#3ddc84' : LIGHTS[k].color) + '" data-na="' + lampNA(k) + '"><i class="ic" aria-hidden="true">' + lampIcon(k) + '</i><span>' + esc(LIGHTS[k].name) + '</span><small>' + (lampNA(k) ? 'Offline' : LIGHTS[k].plug ? (LIGHTS[k].on ? 'On' : 'Off') : LIGHTS[k].on ? LIGHTS[k].bri + '%' : 'Off') + '</small><i class="t" data-tog="' + k + '" role="button" aria-label="Switch ' + esc(LIGHTS[k].name) + (LIGHTS[k].on ? ' off' : ' on') + '"></i></button>').join('') +
     (tkey ? '<button class="lc room" id="timerbtn" aria-label="Sleep timer">⏱ Timer</button>' : '') +
     (tkey && tdevs.length && tlist(sel).length ? '<button class="lc room" id="tedit2" aria-label="Change which real bulb this light controls">⚙ Bulb</button>' : '');
   renderQS();
   renderLink();
+  document.querySelectorAll('.tag').forEach((t) => { const L = LIGHTS[t.dataset.id], b = t.querySelector('b'); if (L && b) b.textContent = L.name + (L.plug ? (L.on ? ' · On' : ' · Off') : L.on ? ' · ' + L.bri + '%' : ' · Off'); t.dataset.on = !!(L && L.on); });
+  const stt = $('#stitle'); if (stt) stt.textContent = ROOMS[room].name;
+  if (window.ctlSync) ctlSync();
   if (window.hdr) hdr();
   if (window.sugUpdate) sugUpdate();
 }
@@ -861,8 +1042,9 @@ $('#tabs').addEventListener('click', (e) => {
 $('#power').addEventListener('click', () => { LIGHTS[sel].on = !LIGHTS[sel].on; applyLight(sel); sendReal(sel, 'power'); renderUI(); });
 $('#bri').addEventListener('input', (e) => { const l = LIGHTS[sel]; l.bri = +e.target.value; l.on = true; $('#briv').textContent = l.bri + '%'; e.target.style.setProperty('--p', l.bri + '%'); applyLight(sel); sendReal(sel, 'bri'); $('#power').setAttribute('aria-pressed', true); });
 $('#bri').addEventListener('change', renderUI);
+$('#bri').addEventListener('input', () => { if (window.ctlSync) ctlSync(); });
 $('#chips').addEventListener('click', (e) => { const b = e.target.closest('.chip');
-  if (b && b.id === 'cmore') { document.querySelector('.side .panel').classList.toggle('adv'); renderUI(); return; }
+  if (b && b.id === 'cmore') { document.querySelector('.home .side').classList.toggle('adv'); renderUI(); return; }
   if (!b || !b.dataset.c) return; LIGHTS[sel].color = b.dataset.c; LIGHTS[sel].on = true; applyLight(sel); sendReal(sel, 'color'); renderUI(); });
 $('#chips').addEventListener('change', (e) => {
   if (e.target.id !== 'cpick') return;
@@ -882,7 +1064,9 @@ function renderQS() {
   // this button is for the room you are looking at; the one in the header is for the whole flat
   const inRoom = ids.filter((k) => LIGHTS[k].room === room), any = inRoom.some((k) => LIGHTS[k].on), rn = (ROOMS[room] && ROOMS[room].name) || 'Room';
   $('#qsall').dataset.any = any; $('#qsall span').textContent = rn + (any ? ' off' : ' on');
-  $('#qs').innerHTML = list.map((x) => '<button data-run="' + esc(x.id) + '"><i>✦</i>' + esc(x.name) + '</button>').join('');
+  const pref = [/morning|wake/i, /evening/i, /movie|film|cinema/i, /dinner|dining/i], rank = (x) => { const i = pref.findIndex((re) => re.test(x.name)); return i < 0 ? 9 : i; };
+  list.sort((a, b) => rank(a) - rank(b));
+  $('#qs').innerHTML = list.map((x) => '<button data-run="' + esc(x.id) + '"><i>' + sceneIcon(x.name) + '</i><span>' + esc(x.name) + '</span></button>').join('');
 }
 $('#qsall').addEventListener('click', () => { const inRoom = ids.filter((k) => LIGHTS[k].room === room), any = inRoom.some((k) => LIGHTS[k].on); inRoom.forEach((k) => { LIGHTS[k].on = !any; applyLight(k); sendReal(k, 'power'); }); renderUI(); });
 $('#qs').addEventListener('click', (e) => { const b = e.target.closest('[data-run]'); if (!b) return; document.querySelectorAll('#qs button').forEach((y) => y.classList.toggle('run', y === b)); runScene(b.dataset.run); });
@@ -1393,7 +1577,7 @@ $('#keyform').addEventListener('submit', async (e) => {
 tLoad();
 
 /* ---------- Sections (bottom bar) ---------- */
-const APP_VER = 'v46';
+const APP_VER = 'v47';
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 $('#m-ver').textContent = 'Version ' + APP_VER;
 let view = 'home';
@@ -1703,11 +1887,13 @@ jf.addEventListener('click', (e) => {
 });
 // Jarvis answers with its hands: wave (hello), up (thumbs up, done), stop (open palms, all off), point (towards the room)
 let jHT = 0;
-jf.insertAdjacentHTML('afterbegin', '<div class="jind"><b>JARVIS</b><span style="display:flex;gap:6px"><i class="jst" id="jst" hidden></i><i id="jcam" data-on="false">Camera</i><i id="jmic" data-on="false">Mic</i></span></div>');
+jf.insertAdjacentHTML('afterbegin', '<div class="jind"><b>JARVIS</b><span style="display:flex;gap:6px"><i class="jst" id="jst" hidden></i><i id="jcam" data-on="false"><svg viewBox="0 0 24 24"><path d="M3 7h12v10H3zM15 11l6-3v8l-6-3"/></svg>Camera</i><i id="jmic" data-on="false"><svg viewBox="0 0 24 24"><path d="M9 4a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 10a7 7 0 0 0 14 0M12 17v4"/></svg>Mic</i></span></div>');
+jf.querySelector('.orb').insertAdjacentHTML('afterend', '<div class="jbot" aria-hidden="true"></div>');
 jf.querySelector('.txt').insertAdjacentHTML('beforeend', '<div class="jwave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div><div class="jsub" id="jsub" aria-live="polite"></div>');
 // assistant states: idle, detecting, recognizing, listening, processing, speaking, suggesting. jState(name, subtitle)
 const JST = { detecting: 'Someone there', recognizing: 'Recognising…', listening: 'Listening', processing: 'Thinking…', speaking: 'Speaking', suggesting: 'Suggestion' };
 function jState(st, sub) {
+  if (window.JB) JB.state(st);
   if (jf.dataset.st !== st) { jf.dataset.st = st; const e = jf.querySelector('#jst'); e.hidden = !JST[st]; e.textContent = JST[st] || ''; }
   if (sub !== undefined) jf.querySelector('#jsub').textContent = sub;
 }
@@ -1715,9 +1901,159 @@ window.jState = jState; window.jMic = (on) => jf.querySelector('#jmic').dataset.
 setInterval(() => { jf.querySelector('#jcam').dataset.on = !!(typeof CAM !== 'undefined' && CAM.stream); }, 1500);
 function jHand(kind, ms) {
   jf.classList.remove('h-wave', 'h-up', 'h-stop', 'h-point'); void jf.offsetWidth;
+  if (window.JB) JB.gesture(kind, ms);
   jf.classList.add('h-' + kind); clearTimeout(jHT); jHT = setTimeout(() => jf.classList.remove('h-' + kind), ms || 2200);
 }
 window.jHand = jHand;
+// ---------- JARVIS: procedural 3D robot with articulated hands, driven by the assistant state ----------
+const JB = (() => {
+  let R = null, raf = 0, last = 0, t0 = performance.now();
+  const S = { st: 'idle', gest: null, gestUntil: 0, look: [0, 0], lookT: [0, 0], lookAt: 0, blinkAt: 0, blinkT: -1, flash: 0 };
+  const RM = matchMedia('(prefers-reduced-motion: reduce)');
+  const P = (p, r, c, t, tu) => ({ p, r, c, t, tu: tu || 0 });
+  const mir = (o) => P([-o.p[0], o.p[1], o.p[2]], [o.r[0], -o.r[1], -o.r[2]], o.c, o.t, o.tu);
+  const IDLE = P([-1.85, -0.95, 0.3], [0.1, 0.3, -0.25], [0.35, 0.3, 0.35, 0.4], 0.3);
+  const POSES = {
+    idle: { L: IDLE, R: mir(IDLE), head: [0, 0, 0, 0], eye: 'open' },
+    sleep: { L: P([-1.7, -1.4, 0.2], [0.3, 0.2, -0.4], [0.55, 0.55, 0.6, 0.6], 0.5), head: [0.28, 0, 0, -0.15], eye: 'closed' },
+    detecting: { L: P([-1.9, -0.7, 0.4], [0, 0.3, -0.15], [0.2, 0.2, 0.25, 0.3], 0.2), head: [-0.08, 0, 0, 0.05], eye: 'open' },
+    recognizing: { L: P([-1.9, -0.7, 0.4], [0, 0.3, -0.15], [0.2, 0.2, 0.25, 0.3], 0.2), head: [-0.05, 0, 0, 0.05], eye: 'scan' },
+    listening: { L: P([-1.55, -0.25, 0.7], [-0.2, 0.6, -0.5], [0.25, 0.25, 0.3, 0.35], 0.2), head: [0.12, 0, 0.06, 0], eye: 'open' },
+    processing: { L: IDLE, R: P([0.7, -1.1, 1.15], [-0.6, -0.3, 0.5], [0.15, 0.75, 0.85, 0.9], 0.7), head: [-0.16, 0, -0.05, 0], eye: 'up' },
+    speaking: { L: P([-1.75, -0.7, 0.6], [-0.2, 0.4, -0.2], [0.15, 0.15, 0.2, 0.25], 0.2), head: [0, 0, 0, 0], eye: 'open', talk: 1 },
+    suggesting: { L: P([-1.85, -0.6, 0.45], [0, 0.3, -0.2], [0.08, 0.08, 0.1, 0.15], 0.1), R: P([1.7, -0.75, 0.6], [0.1, -0.2, -2.15], [0, 1, 1, 1], 0.8), head: [0.05, -0.08, 0, 0], eye: 'happy' },
+    error: { L: P([-1.7, -0.85, 0.7], [-1.3, 0.2, -0.3], [0.15, 0.15, 0.2, 0.2], 0.15), head: [0.05, 0, 0.18, 0], eye: 'worried' },
+    success: { L: IDLE, R: P([1.7, -0.55, 0.6], [0, -1.3, 0], [1, 1, 1, 1], 0, 1), head: [-0.05, 0, 0, 0.05], eye: 'happy', flash: 1 },
+    wave: { L: P([-1.8, 0.1, 0.5], [0, 0.2, -0.3], [0, 0, 0, 0.05], 0), R: mir(IDLE), head: [-0.05, 0, 0.05, 0.05], eye: 'happy', wave: 1 },
+    stop: { L: P([-1.75, -0.15, 0.7], [0, 0, -0.15], [0, 0, 0, 0], 0), head: [0, 0, 0, 0], eye: 'open' },
+  };
+  POSES.point = POSES.suggesting;
+  const GEST = { wave: 'wave', up: 'success', stop: 'stop', point: 'point' };
+  function pose() {
+    const g = S.gest && performance.now() < S.gestUntil ? S.gest : null;
+    const sleeping = jf.classList.contains('sleep');
+    const key = g || (sleeping ? 'sleep' : S.st in POSES ? S.st : 'idle');
+    const o = POSES[key]; return { key, L: o.L, R: o.R || mir(o.L), head: o.head, eye: jf.classList.contains('happy') && !g && !sleeping && o.eye === 'open' ? 'happy' : o.eye, talk: o.talk, wave: o.wave, flash: o.flash };
+  }
+  function build() {
+    const host = jf.querySelector('.jbot'); if (!host || !window.THREE) return null;
+    let rd; try { rd = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { return null; }
+    rd.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5)); rd.outputEncoding = THREE.sRGBEncoding; rd.toneMapping = THREE.ACESFilmicToneMapping; rd.toneMappingExposure = 1.05;
+    host.appendChild(rd.domElement);
+    const sc = new THREE.Scene(), cm = new THREE.PerspectiveCamera(30, 2, 0.1, 60);
+    sc.add(new THREE.HemisphereLight(0xe4f2ff, 0x0b2035, 0.95));
+    const key = new THREE.DirectionalLight(0xffffff, 1.15); key.position.set(-3, 4, 6); sc.add(key);
+    const rim = new THREE.PointLight(0x20e9f2, 1.3, 12); rim.position.set(0, 1.6, -3); sc.add(rim);
+    const glow = new THREE.PointLight(0x20e9f2, 0.7, 4.5); glow.position.set(0, 0, 2.3); sc.add(glow);
+    const white = new THREE.MeshPhysicalMaterial({ color: 0xf3f6f9, roughness: 0.3, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.18 });
+    const dark = new THREE.MeshStandardMaterial({ color: 0x1b2633, roughness: 0.45, metalness: 0.45 });
+    const visorM = new THREE.MeshPhysicalMaterial({ color: 0x06101b, roughness: 0.1, metalness: 0.25, clearcoat: 1, clearcoatRoughness: 0.04 });
+    const metal = new THREE.MeshStandardMaterial({ color: 0xc8d1db, roughness: 0.24, metalness: 0.9 });
+    const cyan = new THREE.MeshBasicMaterial({ color: 0x20e9f2 });
+    const root = new THREE.Group(); sc.add(root);
+    const head = new THREE.Group(); root.add(head);
+    const shell = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), white); shell.scale.set(1.18, 1, 1.02); head.add(shell);
+    const visor = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24, Math.PI / 2 - 0.95, 1.9, Math.PI / 2 - 0.6, 1.2), visorM); visor.scale.set(1.2, 1.03, 1.05); head.add(visor);
+    const eyes = [], arcs = [];
+    [-1, 1].forEach((s) => {
+      const e = new THREE.Mesh(new THREE.SphereGeometry(0.15, 24, 16), cyan); e.position.set(s * 0.36, 0.06, 1.0); e.rotation.y = s * 0.33; head.add(e); eyes.push(e);
+      const a = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.045, 8, 28, Math.PI), cyan); a.position.set(s * 0.36, -0.02, 1.0); a.rotation.y = s * 0.33; a.visible = false; head.add(a); arcs.push(a);
+      const ear = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.2, 36), metal); ear.rotation.z = Math.PI / 2; ear.position.set(s * 1.15, 0, 0); head.add(ear);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.035, 10, 40), cyan); ring.rotation.y = Math.PI / 2; ring.position.set(s * 1.26, 0, 0); head.add(ring);
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.04, 28), dark); cap.rotation.z = Math.PI / 2; cap.position.set(s * 1.265, 0, 0); head.add(cap);
+    });
+    const sph = (r, m) => new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), m);
+    const cyl = (a, b, h, m) => new THREE.Mesh(new THREE.CylinderGeometry(a, b, h, 16), m);
+    function hand(s) {
+      const g = new THREE.Group(); root.add(g);
+      const cuff = cyl(0.2, 0.22, 0.22, white); cuff.position.y = -0.05; g.add(cuff);
+      const wr = new THREE.Mesh(new THREE.TorusGeometry(0.205, 0.04, 10, 36), cyan); wr.rotation.x = Math.PI / 2; wr.position.y = 0.07; g.add(wr);
+      const palm = new THREE.Mesh(new THREE.SphereGeometry(0.34, 28, 20), white); palm.scale.set(1, 1.05, 0.55); palm.position.y = 0.42; g.add(palm);
+      const fingers = [-0.21, -0.07, 0.07, 0.2].map((x, i) => {
+        const len = [0.2, 0.24, 0.23, 0.18][i], b = new THREE.Group(); b.position.set(x * s, 0.72, 0); b.rotation.z = -x * s * 0.35; g.add(b);
+        b.add(sph(0.062, dark)); const s1 = cyl(0.06, 0.062, len, white); s1.position.y = len / 2 + 0.03; b.add(s1);
+        const j = new THREE.Group(); j.position.y = len + 0.05; b.add(j); j.add(sph(0.055, dark));
+        const s2 = cyl(0.052, 0.056, len * 0.8, white); s2.position.y = len * 0.4 + 0.03; j.add(s2); const tip = sph(0.052, white); tip.position.y = len * 0.8 + 0.03; j.add(tip);
+        return [b, j];
+      });
+      const tb = new THREE.Group(); tb.position.set(-s * 0.3, 0.36, 0.05); g.add(tb); tb.add(sph(0.07, dark));
+      const t1 = cyl(0.065, 0.07, 0.22, white); t1.position.y = 0.14; tb.add(t1);
+      const tj = new THREE.Group(); tj.position.y = 0.27; tb.add(tj); tj.add(sph(0.058, dark));
+      const t2 = cyl(0.056, 0.062, 0.16, white); t2.position.y = 0.1; tj.add(t2); const tt = sph(0.056, white); tt.position.y = 0.18; tj.add(tt);
+      g.scale.setScalar(0.95);
+      const c = { p: new THREE.Vector3(s * 1.85, -0.95, 0.3), r: [0, 0, 0], c: [0.4, 0.4, 0.4, 0.4], t: 0.3, tu: 0 };
+      return { g, fingers, tb, tj, s, c };
+    }
+    const hands = [hand(-1), hand(1)];
+    const cur = { head: [0, 0, 0, 0], open: 1, happy: 0, worry: 0, up: 0, scan: 0 };
+    const ro = new ResizeObserver(() => size()); ro.observe(host);
+    function size() {
+      const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
+      rd.setSize(w, h, false); cm.aspect = w / h;
+      const d = Math.max(5.5 / (0.536 * cm.aspect), 3.3 / 0.536); cm.position.set(0, 0.05, d); cm.lookAt(0, -0.3, 0); cm.updateProjectionMatrix(); R && (R.dirty = true);
+    }
+    return { rd, sc, cm, root, head, eyes, arcs, hands, glow, rim, cyan, cur, size, dirty: true };
+  }
+  const lerp = (a, b, k) => a + (b - a) * k;
+  function frame(now) {
+    raf = 0; if (!R) return;
+    const host = jf.querySelector('.jbot'), vis = host && host.offsetParent !== null && !document.hidden;
+    const sleeping = jf.classList.contains('sleep'), fps = sleeping ? 8 : 30;
+    if (vis && now - last >= 1000 / fps) {
+      const dt = Math.min(0.1, (now - last) / 1000 || 0.016); last = now;
+      const t = (now - t0) / 1000, k = 1 - Math.exp(-dt * (RM.matches ? 14 : 7)), po = pose(), c = R.cur, calm = RM.matches ? 0 : 1;
+      // head and look
+      if (now - S.lookAt > 4000) S.lookT = [0, 0];
+      S.look[0] = lerp(S.look[0], S.lookT[0], k * 0.5); S.look[1] = lerp(S.look[1], S.lookT[1], k * 0.5);
+      for (let i = 0; i < 4; i++) c.head[i] = lerp(c.head[i], po.head[i], k);
+      const talk = po.talk ? Math.sin(t * 5.3) * 0.05 * calm : 0, awake = !sleeping;
+      R.head.rotation.set(c.head[0] - (awake ? S.look[1] * 0.18 : 0) + talk, c.head[1] + (awake ? S.look[0] * 0.35 : 0), c.head[2]);
+      R.root.position.y = c.head[3] + Math.sin(t * 1.3) * 0.06 * calm;
+      // eyes: blink at irregular moments, expressions blend
+      if (now > S.blinkAt) { S.blinkT = now; S.blinkAt = now + 2200 + Math.random() * 4200; }
+      const blink = now - S.blinkT < 150 ? 0.12 : 1;
+      c.open = lerp(c.open, po.eye === 'closed' ? 0.08 : blink, po.eye === 'closed' ? k * 0.6 : 0.6);
+      c.happy = lerp(c.happy, po.eye === 'happy' ? 1 : 0, k); c.worry = lerp(c.worry, po.eye === 'worried' ? 1 : 0, k); c.up = lerp(c.up, po.eye === 'up' ? 1 : 0, k);
+      const scan = po.eye === 'scan' ? Math.sin(t * 3) * 0.06 : 0;
+      R.eyes.forEach((e, i) => { const s = i ? 1 : -1; e.visible = c.happy < 0.5; e.scale.set(1, 1.3 * c.open * (1 - c.worry * 0.25), 0.35); e.position.set(s * 0.36 + scan + S.look[0] * 0.05, 0.06 + c.up * 0.08 - S.look[1] * 0.03, 1.0); e.rotation.z = c.worry * 0.35 * s; });
+      R.arcs.forEach((a, i) => { a.visible = c.happy >= 0.5; a.scale.set(1, Math.max(0.2, c.open), 1); });
+      // glow: breathing, dimmer asleep, short green flash on success
+      S.flash = po.flash ? Math.min(1, S.flash + dt * 4) : Math.max(0, S.flash - dt * 1.5);
+      R.cyan.color.setRGB(lerp(0.125, 0, S.flash), lerp(0.914, 0.902, S.flash), lerp(0.949, 0.659, S.flash));
+      R.glow.intensity = (sleeping ? 0.2 : 0.55 + Math.sin(t * 1.6) * 0.15 * calm) + S.flash * 0.6; R.rim.intensity = sleeping ? 0.5 : 1.3;
+      // hands
+      [po.L, po.R].forEach((tg, i) => {
+        const h = R.hands[i], hc = h.c;
+        let rz = tg.r[2], px = tg.p[0], py = tg.p[1];
+        if (po.wave && i === 0) rz += Math.sin(t * 9) * 0.38 * calm;
+        if (po.talk) { py += Math.sin(t * 2.6 + i * 1.7) * 0.12 * calm; rz += Math.sin(t * 2.1 + i) * 0.12 * calm; }
+        if (!po.talk && !po.wave) py += Math.sin(t * 1.3 + 0.6 + i) * 0.04 * calm;
+        hc.p.x = lerp(hc.p.x, px, k); hc.p.y = lerp(hc.p.y, py, k); hc.p.z = lerp(hc.p.z, tg.p[2], k);
+        hc.r[0] = lerp(hc.r[0], tg.r[0], k); hc.r[1] = lerp(hc.r[1], tg.r[1], k); hc.r[2] = lerp(hc.r[2], rz, k);
+        for (let f = 0; f < 4; f++) hc.c[f] = lerp(hc.c[f], tg.c[f], k);
+        hc.t = lerp(hc.t, tg.t, k); hc.tu = lerp(hc.tu, tg.tu, k);
+        h.g.position.copy(hc.p); h.g.rotation.set(hc.r[0], hc.r[1], hc.r[2]);
+        h.fingers.forEach(([b, j], f) => { b.rotation.x = hc.c[f] * 1.5; j.rotation.x = hc.c[f] * 1.6; });
+        h.tb.rotation.set(hc.t * 0.9 * (1 - hc.tu), 0, h.s * 0.9 * (1 - hc.tu)); h.tj.rotation.x = hc.t * 0.8 * (1 - hc.tu);
+      });
+      R.rd.render(R.sc, R.cm);
+    }
+    if (R && !document.hidden) raf = requestAnimationFrame(frame);
+  }
+  function start() {
+    if (!R) { R = build(); if (!R) return false; R.size(); jf.classList.add('jb-on'); }
+    if (!raf) raf = requestAnimationFrame(frame); return true;
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && R && !raf) raf = requestAnimationFrame(frame); });
+  return {
+    start,
+    state(st) { S.st = st === 'processing' ? 'processing' : st; },
+    gesture(kind, ms) { S.gest = GEST[kind] || kind; S.gestUntil = performance.now() + (ms || 2200); },
+    look(x, y) { if (Math.abs(x - S.lookT[0]) > 0.08 || Math.abs(y - S.lookT[1]) > 0.08) S.lookT = [x, y]; S.lookAt = performance.now(); },
+  };
+})();
+window.JB = JB;
+
 function fInfo() {
   const h = new Date().getHours(), part = h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
   const on = ids.filter((k) => LIGHTS[k].on).length;
@@ -1792,7 +2128,8 @@ setInterval(fSync, 60000);
 function fShow(say, happy) {
   if (F.snooze && Date.now() < F.snooze) return;
   const i = fInfo();
-  jf.querySelector('.say').textContent = say === 'greet' ? i.part + (F.who ? ', ' + F.who : '') : say || '';
+  jf.querySelector('.say').textContent = say === 'greet' ? (document.documentElement.classList.contains('lay-b2') ? 'How can I help' + (F.who ? ', ' + F.who : '') + '?' : i.part + (F.who ? ', ' + F.who : '')) : say || '';
+  if (say === 'greet' && F.who && window.JB) JB.gesture('wave', 2600);
   jf.querySelector('.info').textContent = i.line; jf.classList.toggle('happy', !!happy);
   // big and centred only on the idle clock screen; while the app is in use it docks at the top and stays out of the way
   if (say === 'greet' && !F.shown) setTimeout(() => jHand('wave', 2300), 250);
@@ -1807,7 +2144,7 @@ function fSleep() {
   jf.classList.add('sleep'); jf.classList.remove('happy'); const i = fInfo(); jf.querySelector('.say').textContent = F.on ? 'Look at me to start' : 'Face & look is off'; jf.querySelector('.info').textContent = i.line; }
 function fLayout() {
   // the companion always sits in the control panel (never on top of anything); smaller on narrow screens
-  const b2 = document.documentElement.classList.contains('lay-b2'), side = document.querySelector(b2 ? '.home .jcol' : '.home .side');
+  const b2 = document.documentElement.classList.contains('lay-b2'), side = document.querySelector(b2 ? '.home .jcol .jcard' : '.home .side');
   jf.classList.toggle('compact', !matchMedia('(min-width:900px)').matches);
   if ((F.on || b2) && side) { if (jf.parentNode !== side) side.prepend(jf); jf.classList.add('panel'); jf.classList.remove('dock', 'show'); if (!F.shown) fSleep(); }
   else { if (jf.parentNode !== document.body) document.body.appendChild(jf); jf.classList.remove('panel', 'sleep'); if (!F.shown) jf.classList.remove('show'); }
@@ -1821,12 +2158,19 @@ function applyLayout() {
   const b2 = store.get('layout') !== 'classic' && matchMedia('(min-width:900px)').matches;
   document.documentElement.classList.toggle('lay-b2', b2);
   let jcol = home.querySelector('.jcol');
-  if (!jcol) { jcol = document.createElement('aside'); jcol.className = 'jcol'; jcol.setAttribute('aria-label', 'Jarvis'); jcol.innerHTML = '<section class="jsug" id="jsug" hidden aria-label="Suggestion"><p></p><div><button data-sg="go">Apply</button><button data-sg="adj">Adjust</button><button data-sg="no">Dismiss</button></div></section>'; home.prepend(jcol); }
+  if (!jcol) { jcol = document.createElement('aside'); jcol.className = 'jcol'; jcol.setAttribute('aria-label', 'Jarvis'); jcol.innerHTML = '<section class="jcard"><section class="jsug" id="jsug" hidden aria-label="Suggestion"><p></p><div><button data-sg="go">Apply</button><button data-sg="adj">Adjust</button><button data-sg="no">Dismiss</button></div></section></section>'; home.prepend(jcol); }
+  // lights: list card on top, a separate control card below it (moved back for the classic layout)
+  const side = home.querySelector('.side'), panel = side.querySelector('.panel');
+  let ctl = $('#ctl');
+  if (!ctl) { ctl = document.createElement('section'); ctl.id = 'ctl'; ctl.className = 'ctl'; ctl.setAttribute('aria-label', 'Selected light'); ctl.innerHTML = '<div class="ctlh"><b id="ctln"></b><strong id="ctlv"></strong></div><div class="ctls"><svg class="sun s" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="sun l" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg></div>'; }
+  const moving = ['.lrow', '#chips', '#lsub', '#realrow', '#tstat'].map((q) => (q[0] === '#' ? $(q) : side.querySelector(q))).filter(Boolean);
+  if (b2) { if (ctl.parentNode !== side) side.appendChild(ctl); const ss = ctl.querySelector('.ctls'); ss.insertBefore(moving[0], ss.querySelector('.sun.l')); moving.slice(1).forEach((e) => ctl.appendChild(e)); }
+  else { moving.forEach((e) => panel.appendChild(e)); if (ctl.parentNode) ctl.remove(); }
   if (!$('#hclock')) document.querySelector('.top').insertAdjacentHTML('afterbegin', '<div class="hclock" id="hclock" aria-live="off"><b></b><span></span></div>');
   jcol.hidden = !b2;
   if (b2) { if (qsw.parentNode !== jcol) jcol.appendChild(qsw); }
   else if (qsw.parentNode !== home) home.insertBefore(qsw, stage);
-  fLayout(); hdr(); if (!b2) { $('#ptitle-h').textContent = 'My Home'; renderUI(); } else sugUpdate();
+  fLayout(); if (b2 && window.JB) JB.start(); if (window.ctlSync) ctlSync(); hdr(); if (!b2) { $('#ptitle-h').textContent = 'My Home'; renderUI(); } else sugUpdate();
   if (typeof needsDraw !== 'undefined') needsDraw = true; window.dispatchEvent(new Event('resize'));
   const lt = $('#laytog'); if (lt) lt.setAttribute('aria-pressed', store.get('layout') !== 'classic');
 }
@@ -1841,8 +2185,13 @@ function hdr0() {
   const i = fInfo(), on = ids.filter((k) => LIGHTS[k].on).length;
   $('#ptitle-h').textContent = i.part + (F.who ? ', ' + F.who : '');
   const cs = !navigator.onLine ? ['bad', 'Offline'] : !tkey ? ['', 'Helper not linked'] : tdevs.length ? ['ok', 'Connected'] : ['', 'Connecting…'];
-  $('#summary').innerHTML = esc(on ? on + (on === 1 ? ' light on' : ' lights on') : 'All lights off') + ' · <span class="conn" data-s="' + cs[0] + '">' + esc(cs[1]) + '</span>';
+  $('#summary').innerHTML = '<span class="conn" data-s="' + cs[0] + '" title="' + esc(cs[1]) + '"></span>' + esc(on ? on + (on === 1 ? ' light on' : ' lights on') : 'All lights off') + (cs[0] === 'ok' ? '' : ' · ' + esc(cs[1]));
 }
+function ctlSync() {
+  const c = $('#ctl'); if (!c) return; const l = LIGHTS[sel]; if (!l) return;
+  $('#ctln').textContent = l.name; $('#ctlv').textContent = $('#briv').textContent; c.classList.toggle('plug', !!l.plug);
+}
+window.ctlSync = ctlSync;
 window.hdr = hdr; setInterval(hdr, 20000); addEventListener('online', hdr); addEventListener('offline', hdr);
 // contextual suggestions from the real state of the lights
 let SUG = null;
@@ -1851,9 +2200,10 @@ function sugPick() {
   const inR = ids.filter((k) => LIGHTS[k].room === room), lit = inR.filter((k) => LIGHTS[k].on && !LIGHTS[k].plug), rn = R.name.toLowerCase();
   const dis = store.get('sugdis') || {}, ok = (id) => !(dis[id] && Date.now() - dis[id] < 3 * 3600e3);
   const scene = (re) => ((typeof sc !== 'undefined' && sc.scenes) || []).find((x) => !x.routine && re.test(x.name));
-  if ((h >= 23 || h < 5) && ids.some((k) => LIGHTS[k].on) && ok('night')) { const g = scene(/good ?night|night/i); return { id: 'night', text: "It's late. Shall I switch everything off for the night?", go: () => (g ? runScene(g.id) : $('#alloff').click()) }; }
-  if (h >= 21 && lit.some((k) => LIGHTS[k].bri > 45) && ok('dim-' + room)) return { id: 'dim-' + room, text: 'Would you like me to dim the ' + rn + ' lights to 40%?', go: () => { lit.forEach((k) => { LIGHTS[k].bri = 40; applyLight(k); sendReal(k, 'bri'); }); renderUI(); } };
-  if (h >= 16 && h < 23 && !inR.some((k) => LIGHTS[k].on) && ok('eve-' + room)) { const e = scene(/evening/i); if (e) return { id: 'eve-' + room, text: "It's getting dark. Start the " + e.name + ' scene?', go: () => runScene(e.id) }; }
+  if ((h >= 23 || h < 5) && ids.some((k) => LIGHTS[k].on) && ok('night')) { const g = scene(/good ?night|night/i); return { id: 'night', text: 'Lights off for the night?', go: () => (g ? runScene(g.id) : $('#alloff').click()) }; }
+  if (h >= 19 && h < 23 && ok('movie')) { const m = scene(/movie|film|cinema/i), tv = ids.some((k) => /tv/i.test(LIGHTS[k].name) && LIGHTS[k].room === room); if (m && tv) return { id: 'movie', text: 'Movie night?', go: () => runScene(m.id) }; }
+  if (h >= 21 && lit.some((k) => LIGHTS[k].bri > 45) && ok('dim-' + room)) return { id: 'dim-' + room, text: 'Softer lighting in the ' + rn + '?', go: () => { lit.forEach((k) => { LIGHTS[k].bri = 40; applyLight(k); sendReal(k, 'bri'); }); renderUI(); } };
+  if (h >= 16 && h < 23 && !inR.some((k) => LIGHTS[k].on) && ok('eve-' + room)) { const e = scene(/evening/i); if (e) return { id: 'eve-' + room, text: 'Shall I start your ' + e.name.toLowerCase() + ' scene?', go: () => runScene(e.id) }; }
   return null;
 }
 let sugT = 0;
@@ -1891,6 +2241,7 @@ function fTick() {
   // pupils follow the face (the camera image is mirrored, so left and right swap)
   const fx = Math.max(-1, Math.min(1, (0.5 - midX) * 3)), fy = Math.max(-1, Math.min(1, (N.y - 0.45) * 3));
   jf.querySelectorAll('.eye').forEach((i) => { i.style.transform = 'translate(' + (fx * 12).toFixed(1) + 'px,' + (fy * 9).toFixed(1) + 'px)'; });
+  if (window.JB) JB.look(fx, fy);
   if (!looking) { F.lookSince = 0; return; }
   if (!F.lookSince) F.lookSince = now;
   const held = now - F.lookSince;
