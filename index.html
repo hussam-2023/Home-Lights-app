@@ -346,14 +346,23 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--accent)}
 .gtoast{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%);z-index:45;background:rgba(15,18,23,.92);border:1px solid var(--line);border-radius:24px;padding:22px 30px;font:600 22px 'Space Grotesk',Inter,sans-serif;text-align:center;pointer-events:none}
 .gtoast small{display:block;font:500 13px Inter,sans-serif;color:var(--muted);margin-top:6px}
 .gring{position:fixed;inset:0;z-index:44;pointer-events:none;box-shadow:inset 0 0 0 0 #ffb45c;transition:box-shadow .15s}
-#jface{position:fixed;left:50%;top:18%;transform:translate(-50%,-10px) scale(.9);z-index:46;pointer-events:none;opacity:0;transition:opacity .35s,transform .35s;text-align:center}
-#jface.show{opacity:1;transform:translate(-50%,0) scale(1)}
-#jface .eyes{display:flex;gap:26px;justify-content:center;padding:18px 26px;border-radius:40px;background:rgba(14,18,26,.78);backdrop-filter:blur(8px);box-shadow:0 10px 40px rgba(0,0,0,.35)}
-#jface .eye{width:46px;height:46px;border-radius:50%;background:#fff;position:relative;overflow:hidden;transition:height .12s}
-#jface .eye i{position:absolute;width:20px;height:20px;border-radius:50%;background:#1b2230;left:13px;top:13px;transition:transform .25s}
-#jface.blink .eye{height:6px;margin-top:20px}
-#jface.happy .eye{border-radius:46px 46px 10px 10px}
-#jface .say{margin-top:10px;font:600 15px/1.3 Inter,sans-serif;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+#jface{position:fixed;inset:0;z-index:46;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center;opacity:0;pointer-events:none;transition:opacity .5s;background:radial-gradient(90% 70% at 50% 40%,rgba(30,22,40,.55),rgba(6,8,12,.86));backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2)}
+#jface.show{opacity:1;pointer-events:auto}
+#jface .orb{position:relative;width:min(46vmin,240px);aspect-ratio:1;transform:scale(.85);transition:transform .6s cubic-bezier(.2,.9,.3,1.2)}
+#jface.show .orb{transform:scale(1)}
+#jface .halo{position:absolute;inset:-14%;border-radius:50%;background:conic-gradient(from 0deg,#ffb45c,#ff6fa5,#8b7bff,#4fd1ff,#ffb45c);filter:blur(26px);opacity:.55;animation:jspin 9s linear infinite}
+#jface .ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 90deg,#ffb45c,#ff6fa5,#8b7bff,#4fd1ff,#ffb45c);animation:jspin 6s linear infinite reverse;-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px))}
+#jface .core{position:absolute;inset:7%;border-radius:50%;background:radial-gradient(70% 70% at 50% 30%,#242c3b,#0b0e14 75%);box-shadow:inset 0 2px 0 rgba(255,255,255,.07),inset 0 -20px 40px rgba(0,0,0,.5);display:flex;gap:15%;align-items:center;justify-content:center}
+#jface .eye{width:16%;height:30%;border-radius:999px;background:linear-gradient(180deg,#fff3e0,#ffc27a);box-shadow:0 0 16px rgba(255,194,122,.9),0 0 36px rgba(255,140,120,.45);transition:transform .3s cubic-bezier(.2,.8,.3,1),height .14s,border-radius .2s}
+#jface.blink .eye{height:3%}
+#jface.happy .eye{height:16%;border-radius:999px 999px 30% 30%}
+#jface.happy.blink .eye{height:3%}
+#jface .say{font:700 clamp(30px,6vmin,52px)/1.1 'Space Grotesk',Inter,sans-serif;color:#fff;letter-spacing:-.02em;text-shadow:0 2px 24px rgba(0,0,0,.5);margin-top:6px}
+#jface .info{font:500 clamp(15px,2.4vmin,19px)/1.4 Inter,sans-serif;color:rgba(255,255,255,.72)}
+#jface .acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+#jface .acts button{font:600 15px Inter,sans-serif;color:#fff;padding:11px 20px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);backdrop-filter:blur(6px)}
+#jface .acts button:first-child{background:linear-gradient(135deg,#ffb45c,#ff7f8a);border:0;color:#1a1208}
+@keyframes jspin{to{transform:rotate(360deg)}}
 .gring.hold{box-shadow:inset 0 0 0 6px #ffb45c}
 </style>
 </head>
@@ -1134,7 +1143,7 @@ $('#keyform').addEventListener('submit', async (e) => {
 tLoad();
 
 /* ---------- Sections (bottom bar) ---------- */
-const APP_VER = 'v36';
+const APP_VER = 'v38';
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 $('#m-ver').textContent = 'Version ' + APP_VER;
 let view = 'home';
@@ -1421,7 +1430,21 @@ function gTick() {
 gSync();
 /* ---------- Face & look: notices someone looking at the screen and greets known people. Runs only on this device. ---------- */
 const F = { on: !!store.get('faceon'), lm: null, timer: 0, video: null, lookSince: 0, lastSeen: 0, shown: false, stare: false, who: null, whoAt: 0, api: null, apiLoading: null, people: (() => { try { return JSON.parse(localStorage.getItem('faces') || '[]'); } catch (e) { return []; } })() };
-const jf = document.createElement('div'); jf.id = 'jface'; jf.innerHTML = '<div class="eyes"><div class="eye"><i></i></div><div class="eye"><i></i></div></div><div class="say"></div>'; document.body.appendChild(jf);
+const jf = document.createElement('div'); jf.id = 'jface'; jf.innerHTML = '<div class="orb"><div class="halo"></div><div class="ring"></div><div class="core"><div class="eye"></div><div class="eye"></div></div></div><div class="say"></div><div class="info"></div><div class="acts"><button data-ja="evening">Evening scene</button><button data-ja="off">All off</button><button data-ja="close">Not now</button></div>';
+jf.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-ja]');
+  if (b) {
+    const a = b.dataset.ja;
+    if (a === 'evening') { const x = (sc.scenes || []).find((y) => /evening/i.test(y.name)); if (x) runScene(x.id); }
+    if (a === 'off' && ids.some((k) => LIGHTS[k].on)) $('#alloff').click();
+  }
+  F.snooze = Date.now() + 30000; fHide(); // tap anywhere closes it for a while
+});
+function fInfo() {
+  const h = new Date().getHours(), part = h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+  const on = ids.filter((k) => LIGHTS[k].on).length;
+  return { part, line: new Date().toTimeString().slice(0, 5) + ' · ' + (on ? on + (on === 1 ? ' light' : ' lights') + ' on' : 'all lights off') };
+} document.body.appendChild(jf);
 function fSavePeople() { try { localStorage.setItem('faces', JSON.stringify(F.people)); } catch (e) {} fPeopleUI(); }
 function fPeopleUI() {
   $('#fpeople').innerHTML = F.people.length ? F.people.map((p, i) => esc(p.name) + ' <button class="pill" style="padding:2px 8px;font-size:11px" data-fdel="' + i + '">remove</button>').join(' · ') : 'Nobody added yet';
@@ -1487,7 +1510,10 @@ async function fSync() { if (F.on && !document.hidden && gNowOk()) await fStart(
 document.addEventListener('visibilitychange', fSync);
 setInterval(fSync, 60000);
 function fShow(say, happy) {
-  jf.querySelector('.say').textContent = say || ''; jf.classList.toggle('happy', !!happy);
+  if (F.snooze && Date.now() < F.snooze) return;
+  const i = fInfo();
+  jf.querySelector('.say').textContent = say === 'greet' ? i.part + (F.who ? ', ' + F.who : '') : say || '';
+  jf.querySelector('.info').textContent = i.line; jf.classList.toggle('happy', !!happy);
   if (!F.shown) { F.shown = true; jf.classList.add('show'); poke(); if (!$('#wall').hidden) $('#wall').hidden = true; }
 }
 function fHide() { F.shown = false; F.stare = false; jf.classList.remove('show', 'happy'); }
@@ -1505,15 +1531,15 @@ function fTick() {
   const looking = close && Math.abs(turn) < 0.18;
   // pupils follow the face (the camera image is mirrored, so left and right swap)
   const fx = Math.max(-1, Math.min(1, (0.5 - midX) * 3)), fy = Math.max(-1, Math.min(1, (N.y - 0.45) * 3));
-  jf.querySelectorAll('.eye i').forEach((i) => { i.style.transform = 'translate(' + (fx * 10).toFixed(1) + 'px,' + (fy * 8).toFixed(1) + 'px)'; });
+  jf.querySelectorAll('.eye').forEach((i) => { i.style.transform = 'translate(' + (fx * 12).toFixed(1) + 'px,' + (fy * 9).toFixed(1) + 'px)'; });
   if (!looking) { F.lookSince = 0; if (F.shown && now - F.lastSeen > 3000) fHide(); return; }
   if (!F.lookSince) F.lookSince = now;
   const held = now - F.lookSince;
   if (held >= 1000 && !F.shown) {
-    fShow(F.who && now - F.whoAt < 60000 ? 'Hi ' + F.who + '!' : 'Hi!', true);
-    if (F.people.length && (!F.who || now - F.whoAt > 60000)) fDescriptor().then((d) => { const n = d && fMatch(d); if (n) { F.who = n; F.whoAt = Date.now(); window.currentPerson = n; if (F.shown) fShow('Hi ' + n + '!', true); } }).catch(() => {});
+    fShow('greet', true);
+    if (F.people.length && (!F.who || now - F.whoAt > 60000)) fDescriptor().then((d) => { const n = d && fMatch(d); if (n) { F.who = n; F.whoAt = Date.now(); window.currentPerson = n; if (F.shown) fShow('greet', true); } }).catch(() => {});
   }
-  if (held >= 4000 && F.shown && !F.stare) { F.stare = true; fShow((F.who ? F.who + ', n' : 'N') + 'eed something? 🙂', true); }
+  if (held >= 4000 && F.shown && !F.stare) { F.stare = true; fShow('Need something' + (F.who ? ', ' + F.who : '') + '?', false); }
 }
 fSync();
 $('#logbtn').addEventListener('click', async () => {
