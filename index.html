@@ -799,6 +799,30 @@ html.lay-b2 .side.adv .ctlcard .chip:not(.w):not(.more){width:44px!important;hei
 html.lay-b2 #jface.jb-on .jbot{flex:1 1 auto;min-height:120px;max-height:210px;margin:2px 0 0}
 html.lay-b2 .jcard{justify-content:space-between}
 }
+
+/* v50: power icon as a drawing (some tablets have no ⏻ glyph); Jarvis card never lets the robot overlap the text */
+svg.pw{width:55%;height:55%;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;display:block}
+.qall i svg.pw{width:14px;height:14px}
+.tab .rpow{display:inline-grid;place-items:center}
+@media(min-width:900px){
+html.lay-b2 .jcard{overflow:hidden;gap:6px}
+html.lay-b2 #jface.panel{display:contents!important}
+html.lay-b2 #jface .jind{order:0;flex:none}
+html.lay-b2 #jface.jb-on .jbot{order:1;flex:1 1 0!important;min-height:70px!important;max-height:220px!important;margin:0!important}
+html.lay-b2 #jface .txt{order:2;flex:none}
+html.lay-b2 .jsug{order:3;flex:none}
+}
+@media(min-width:900px) and (max-height:660px){
+html.lay-b2 .jsug p{font-size:20px!important}
+html.lay-b2 .jsug button{min-height:44px!important;font-size:16px!important}
+html.lay-b2 .jsug{gap:8px!important}
+html.lay-b2 .home .jcol .qsw{padding:8px 10px!important;gap:6px!important}
+html.lay-b2 .home .jcol .qsw::before{font-size:16px!important}
+html.lay-b2 .home .jcol .qs button{height:42px!important;font-size:14px!important;gap:8px!important}
+html.lay-b2 .home .jcol .qs button i svg{width:20px;height:20px}
+html.lay-b2 #jface .jind i{height:26px!important;font-size:12px!important}
+html.lay-b2 #jface .jind b{font-size:17px!important}
+}
 /* v44: Jarvis has hands and answers with gestures */
 #jface .hand{position:absolute;width:44%;aspect-ratio:1;bottom:-10%;z-index:2;transition:transform .45s cubic-bezier(.2,.9,.3,1.3),opacity .4s,bottom .45s,left .45s,right .45s;filter:drop-shadow(0 0 10px rgba(255,180,100,.6)) drop-shadow(0 4px 6px rgba(0,0,0,.35));animation:jbob 3.2s ease-in-out infinite}
 #jface .hand.l{left:-30%;transform-origin:70% 90%}
@@ -842,7 +866,7 @@ html.lay-b2 .jcard{justify-content:space-between}
   <main class="views">
   <div class="view home" id="v-home">
   <nav class="tabs" id="tabs" aria-label="Rooms"></nav>
-  <div class="qsw"><button class="qall" id="qsall" data-any="false"><i>⏻</i><span>All off</span></button><div class="qs" id="qs" aria-label="Quick scenes"></div></div>
+  <div class="qsw"><button class="qall" id="qsall" data-any="false"><i><svg class="pw" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v8M7 6.8a7 7 0 1 0 10 0"/></svg></i><span>All off</span></button><div class="qs" id="qs" aria-label="Quick scenes"></div></div>
   <section class="stage" id="stage" aria-label="3D room view">
     <h2 class="stitle" id="stitle"></h2>
     <div class="msg" id="msg">Loading the 3D view…</div>
@@ -1075,7 +1099,7 @@ function renderUI() {
   $('#alltxt').textContent = on ? 'All off' : 'All on'; $('#alloff').dataset.any = !!on;
   $('#tabs').innerHTML = Object.keys(ROOMS).map((r) => {
     const inR = ids.filter((k) => LIGHTS[k].room === r);
-    return '<button class="tab" data-room="' + r + '" data-lit="' + inR.some((k) => LIGHTS[k].on) + '" aria-pressed="' + (r === room) + '">' + roomIcon(r) + '<em class="rn">' + esc(ROOMS[r].name) + '</em><span>' + inR.filter((k) => LIGHTS[k].on).length + '/' + inR.length + '</span><b class="rpow" data-rpow="' + r + '" role="button" aria-label="' + esc(ROOMS[r].name) + (inR.some((k) => LIGHTS[k].on) ? ' off' : ' on') + '">⏻</b></button>';
+    return '<button class="tab" data-room="' + r + '" data-lit="' + inR.some((k) => LIGHTS[k].on) + '" aria-pressed="' + (r === room) + '">' + roomIcon(r) + '<em class="rn">' + esc(ROOMS[r].name) + '</em><span>' + inR.filter((k) => LIGHTS[k].on).length + '/' + inR.length + '</span><b class="rpow" data-rpow="' + r + '" role="button" aria-label="' + esc(ROOMS[r].name) + (inR.some((k) => LIGHTS[k].on) ? ' off' : ' on') + '"><svg class="pw" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v8M7 6.8a7 7 0 1 0 10 0"/></svg></b></button>';
   }).join('');
   const l = LIGHTS[sel];
   $('#lname').textContent = l.name;
@@ -1684,7 +1708,7 @@ $('#keyform').addEventListener('submit', async (e) => {
 tLoad();
 
 /* ---------- Sections (bottom bar) ---------- */
-const APP_VER = 'v49';
+const APP_VER = 'v50';
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 $('#m-ver').textContent = 'Version ' + APP_VER + ' · screen ' + innerWidth + '×' + innerHeight;
 let view = 'home';
