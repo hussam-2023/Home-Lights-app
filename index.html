@@ -376,6 +376,20 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--accent)}
 #jface.dock .acts button{padding:7px 12px;font-size:13px}
 #jface.dock .acts [data-ja="close"]{padding:7px 10px}
 @media(max-width:560px){#jface.dock .acts [data-ja="evening"]{display:none}}
+/* tablet: the companion has its own permanent place at the top of the right column, next to the plan and controls */
+#jface.panel{position:static;inset:auto;transform:none;opacity:1;pointer-events:auto;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px 16px;padding:14px 16px;margin-bottom:12px;border-radius:22px;background:var(--panel);border:1px solid var(--line);backdrop-filter:none;-webkit-backdrop-filter:none;text-align:left;place-content:normal;justify-items:stretch}
+#jface.panel .orb{width:104px;transform:none;grid-row:1/3}
+#jface.panel .halo{filter:blur(14px);transition:opacity .6s}
+#jface.panel .txt{display:grid;gap:2px;min-width:0}
+#jface.panel .say{font-size:22px;margin:0;text-shadow:none}
+#jface.panel .info{font-size:13px}
+#jface.panel .acts{justify-content:flex-start;margin:0;gap:6px}
+#jface.panel .acts button{padding:7px 14px;font-size:13px}
+#jface.panel.sleep .eye{height:4%}
+#jface.panel.sleep .halo{opacity:.15;animation-duration:20s}
+#jface.panel.sleep .ring{opacity:.35}
+#jface.panel.sleep .say{color:var(--muted);font-size:18px}
+#jface.panel.sleep .acts{display:none}
 .gring.hold{box-shadow:inset 0 0 0 6px #ffb45c}
 </style>
 </head>
@@ -1157,7 +1171,7 @@ $('#keyform').addEventListener('submit', async (e) => {
 tLoad();
 
 /* ---------- Sections (bottom bar) ---------- */
-const APP_VER = 'v40';
+const APP_VER = 'v41';
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 $('#m-ver').textContent = 'Version ' + APP_VER;
 let view = 'home';
@@ -1457,7 +1471,7 @@ jf.addEventListener('click', (e) => {
     if (a === 'evening') { const x = (sc.scenes || []).find((y) => /evening/i.test(y.name)); if (x) runScene(x.id); }
     if (a === 'off' && ids.some((k) => LIGHTS[k].on)) $('#alloff').click();
   }
-  if (!b && jf.classList.contains('dock')) return; // a tap on the island itself does nothing; only its buttons act
+  if (!b && (jf.classList.contains('dock') || jf.classList.contains('panel'))) return; // a tap on the card itself does nothing; only its buttons act
   if (!b || b.dataset.ja === 'close') F.snooze = Date.now() + 30000;
   fHide(); if (!$('#wall').hidden) { $('#wall').hidden = true; poke(); } // back to the app, right where you were
 });
@@ -1472,7 +1486,7 @@ function fPeopleUI() {
 }
 $('#fpeople').addEventListener('click', (e) => { const b = e.target.closest('[data-fdel]'); if (!b) return; F.people.splice(+b.dataset.fdel, 1); fSavePeople(); });
 $('#ftog').setAttribute('aria-pressed', F.on); fPeopleUI();
-$('#ftog').addEventListener('click', () => { F.on = !F.on; store.set('faceon', F.on); $('#ftog').setAttribute('aria-pressed', F.on); fSync(); });
+$('#ftog').addEventListener('click', () => { F.on = !F.on; store.set('faceon', F.on); $('#ftog').setAttribute('aria-pressed', F.on); fLayout(); fSync(); });
 // face recognition (who is it) uses face-api; loaded only when someone is added or the screen knows people
 function fApi() {
   if (F.api) return Promise.resolve(F.api);
@@ -1536,10 +1550,20 @@ function fShow(say, happy) {
   jf.querySelector('.say').textContent = say === 'greet' ? i.part + (F.who ? ', ' + F.who : '') : say || '';
   jf.querySelector('.info').textContent = i.line; jf.classList.toggle('happy', !!happy);
   // big and centred only on the idle clock screen; while the app is in use it docks at the top and stays out of the way
+  if (jf.classList.contains('panel')) { jf.classList.remove('sleep'); if (!$('#wall').hidden) { $('#wall').hidden = true; poke(); } F.shown = true; return; }
   jf.classList.toggle('dock', $('#wall').hidden);
   if (!F.shown) { F.shown = true; jf.classList.add('show'); }
 }
-function fHide() { F.shown = false; F.stare = false; jf.classList.remove('show', 'happy'); }
+function fHide() { F.shown = false; F.stare = false; jf.classList.remove('show', 'happy'); if (jf.classList.contains('panel')) fSleep(); }
+// resting state of the tablet panel: eyes closed, a hint, time and lights
+function fSleep() { jf.classList.add('sleep'); jf.classList.remove('happy'); const i = fInfo(); jf.querySelector('.say').textContent = F.on ? 'Look at me to start' : 'Face & look is off'; jf.querySelector('.info').textContent = i.line; }
+function fLayout() {
+  const wide = matchMedia('(min-width:900px)').matches && F.on, side = document.querySelector('.home .side');
+  if (wide && side) { if (jf.parentNode !== side) side.prepend(jf); jf.classList.add('panel'); jf.classList.remove('dock', 'show'); if (!F.shown) fSleep(); }
+  else { if (jf.parentNode !== document.body) document.body.appendChild(jf); jf.classList.remove('panel', 'sleep'); if (!F.shown) jf.classList.remove('show'); }
+}
+matchMedia('(min-width:900px)').addEventListener('change', fLayout);
+setInterval(() => { if (jf.classList.contains('sleep')) fSleep(); }, 30000);
 setInterval(() => { if (F.shown) { jf.classList.add('blink'); setTimeout(() => jf.classList.remove('blink'), 140); } }, 4200);
 let fTs = 0;
 function fTick() {
@@ -1564,7 +1588,7 @@ function fTick() {
   }
   if (held >= 4000 && F.shown && !F.stare) { F.stare = true; fShow('Need something' + (F.who ? ', ' + F.who : '') + '?', false); }
 }
-fSync();
+fLayout(); fSync();
 $('#logbtn').addEventListener('click', async () => {
   const box = $('#logbox');
   if (!box.hidden) { box.hidden = true; $('#logbtn').textContent = 'Show log'; return; } // second tap closes it
