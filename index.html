@@ -563,6 +563,47 @@ html.lay-b2 .home .jcol .qsw{padding:12px}
 html.lay-b2 .home .jcol .qs button,html.lay-b2 .home .jcol .qall{height:48px!important}
 html.lay-b2 .home .jcol .qsw::before{font-size:17px}
 }
+/* v49: Midnight & Cyan everywhere (phone and portrait too); the tablet landscape rules above still win there */
+html.theme-mc{--bg:#081B30;--panel:#142F49;--line:#2c5070;--ink:#F5F8FC;--muted:#ABC2D8}
+html.theme-mc body{background:radial-gradient(120% 80% at 50% 30%,#12345a 0%,#0b2440 50%,#071a2e 100%)}
+html.theme-mc .card,html.theme-mc .scene{background:linear-gradient(160deg,rgba(33,70,104,.72),rgba(18,44,70,.72));border-color:rgba(120,175,215,.16)}
+html.theme-mc .allbtn{border:1.5px solid #20E9F2;background:rgba(32,233,242,.05);color:#F5F8FC}
+html.theme-mc .allbtn i,html.theme-mc .allbtn[data-any=true] i{background:none;box-shadow:none}
+html.theme-mc .allbtn i svg{stroke:#F5F8FC}
+html.theme-mc .tab{background:rgba(20,47,73,.85);border-color:rgba(120,175,215,.18);color:#F5F8FC}
+html.theme-mc .tab[aria-pressed=true]{background:rgba(32,233,242,.12);border-color:#20E9F2;box-shadow:0 0 12px rgba(32,233,242,.18)}
+html.theme-mc .tab::before{background:#45647F}
+html.theme-mc .tab[data-lit=true]::before{background:#20E9F2;box-shadow:0 0 8px rgba(32,233,242,.7)}
+html.theme-mc .tab .rpow{background:#1C3C58;color:#ABC2D8}
+html.theme-mc .tab[data-lit=true] .rpow{background:linear-gradient(180deg,#4ff2f8,#14cfe0);color:#04212c;box-shadow:0 0 10px rgba(32,233,242,.35)}
+html.theme-mc .qall,html.theme-mc .qs button{background:rgba(20,47,73,.85);border-color:rgba(120,175,215,.2);color:#F5F8FC}
+html.theme-mc .qall[data-any=true] i{color:#20E9F2}
+html.theme-mc .qs button.run{border-color:#20E9F2;color:#20E9F2}
+html.theme-mc .stage{background:radial-gradient(55% 45% at 50% 55%,rgba(255,176,96,.12),transparent 70%),radial-gradient(120% 90% at 50% 35%,#1a4068,#0b2440 75%)}
+html.theme-mc .fullbtn,html.theme-mc .reset,html.theme-mc .fab{background:rgba(16,42,67,.85);border-color:rgba(120,175,215,.25)}
+html.theme-mc .fab svg{stroke:#20E9F2}
+html.theme-mc .tag b{background:rgba(8,27,48,.88);border-color:#20E9F2}
+html.theme-mc .tag[aria-pressed=true] i{border-color:#20E9F2;box-shadow:0 0 0 3px rgba(32,233,242,.25)}
+html.theme-mc .panel{background:linear-gradient(160deg,rgba(30,64,97,.92),rgba(16,40,64,.94));border-color:rgba(120,175,215,.18)}
+html.theme-mc .lc{background:rgba(8,27,48,.4);border-color:rgba(120,175,215,.18);color:#ABC2D8}
+html.theme-mc .lc[aria-pressed=true]{background:rgba(32,233,242,.1);border-color:#20E9F2;color:#F5F8FC}
+html.theme-mc .lc[data-on=true] .t{background:rgba(32,233,242,.25)}
+html.theme-mc .lc[data-on=true] .t::before{background:#20E9F2;box-shadow:0 0 8px #20E9F2}
+html.theme-mc .pwr{background:#1C3C58}
+html.theme-mc .pwr[aria-pressed=true]{background:linear-gradient(180deg,#4ff2f8,#14cfe0);box-shadow:0 0 16px rgba(32,233,242,.4)}
+html.theme-mc .pwr[aria-pressed=true] svg{stroke:#04212c}
+html.theme-mc .slide input{background:linear-gradient(90deg,#14cfe0 0,#4ff2f8 var(--p,50%),#1C3C58 var(--p,50%))}
+html.theme-mc .chip.w{background-color:rgba(8,27,48,.45)!important;color:#F5F8FC!important;outline-color:rgba(120,175,215,.25)}
+html.theme-mc .chip.w[aria-pressed=true]{background:linear-gradient(180deg,#4ff2f8,#14cfe0)!important;color:#04212c!important;border-color:transparent}
+html.theme-mc .dock{background:linear-gradient(180deg,rgba(10,30,52,.92),rgba(7,24,43,.96));border-top-color:rgba(120,175,215,.14)}
+html.theme-mc .dock button{color:#ABC2D8}
+html.theme-mc .dock button[aria-current=page]{color:#20E9F2;background:rgba(32,233,242,.12)}
+html.theme-mc .dock button[aria-current=page] svg{stroke:#20E9F2;filter:none}
+html.theme-mc .sw[aria-pressed=true]{background:#14cfe0}
+html.theme-mc #jface .halo{background:conic-gradient(from 0deg,#20E9F2,#00C7DC,#4f8dff,#20E9F2)}
+html.theme-mc #jface .ring{background:conic-gradient(from 90deg,#20E9F2,#4f8dff,#00C7DC,#20E9F2)}
+html.theme-mc #jface .eye{background:linear-gradient(180deg,#e6feff,#20E9F2);box-shadow:0 0 14px rgba(32,233,242,.8)}
+html.theme-mc #jface.panel.compact{background:linear-gradient(160deg,rgba(33,70,104,.8),rgba(18,44,70,.8));border-color:rgba(120,175,215,.18)}
 /* v47: Midnight & Cyan tablet design with the 3D JARVIS robot */
 .jbot,.ctlcard,.stitle{display:none}
 .qs button i svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
@@ -571,7 +612,7 @@ html.lay-b2 .home .jcol .qsw::before{font-size:17px}
 html.lay-b2{--bg:#081B30;--panel:#142F49;--line:#305574;--ink:#F5F8FC;--muted:#ABC2D8;--cy:#20E9F2;--cy2:#00C7DC;--elev:#1C3C58;--off:#45647F;--ok:#00E6A8;--bg2:#102A43}
 html.lay-b2 body{background:radial-gradient(140% 90% at 50% -10%,#0f2c4b,#081B30 55%);font-family:Inter,system-ui,sans-serif}
 html.lay-b2 *{scrollbar-color:#305574 transparent}
-html.lay-b2 .card,html.lay-b2 .scene{background:#142F49;border-color:#305574}
+html.lay-b2 .card,html.lay-b2 .scene{background:linear-gradient(160deg,rgba(33,70,104,.72),rgba(18,44,70,.72));border-color:rgba(120,175,215,.16)}
 /* header: 20:13 | Good evening, Hussam  ● 11 lights on ............ All off */
 html.lay-b2 .top{padding:10px 20px 8px!important;gap:0!important;align-items:center}
 html.lay-b2 .hclock{border-right:1.5px solid #305574;padding:0 26px 0 0!important;margin-right:26px}
@@ -1643,7 +1684,7 @@ $('#keyform').addEventListener('submit', async (e) => {
 tLoad();
 
 /* ---------- Sections (bottom bar) ---------- */
-const APP_VER = 'v48';
+const APP_VER = 'v49';
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 $('#m-ver').textContent = 'Version ' + APP_VER + ' · screen ' + innerWidth + '×' + innerHeight;
 let view = 'home';
@@ -2223,6 +2264,7 @@ function applyLayout() {
   if (!home || !qsw) return;
   const b2 = store.get('layout') !== 'classic' && matchMedia('(min-width:900px)').matches;
   document.documentElement.classList.toggle('lay-b2', b2);
+  document.documentElement.classList.toggle('theme-mc', store.get('layout') !== 'classic');
   let jcol = home.querySelector('.jcol');
   if (!jcol) { jcol = document.createElement('aside'); jcol.className = 'jcol'; jcol.setAttribute('aria-label', 'Jarvis'); jcol.innerHTML = '<section class="jcard"><section class="jsug" id="jsug" hidden aria-label="Suggestion"><p></p><div><button data-sg="go">Apply</button><button data-sg="adj">Adjust</button><button data-sg="no">Dismiss</button></div></section></section>'; home.prepend(jcol); }
   // lights: list card on top, a separate control card below it (moved back for the classic layout)
