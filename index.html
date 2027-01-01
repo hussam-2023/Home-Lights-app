@@ -733,6 +733,31 @@ html.lay-b2 .home .tab .ri svg{width:22px!important;height:22px!important}
 html.lay-b2 .home .tab span{font-size:14px!important}
 html.lay-b2 .home .tab .rpow{width:36px!important;height:36px!important;margin-left:2px!important}
 }
+/* v48: friendlier surfaces, colours open over the list, robot always centred */
+@media(min-width:900px){
+html.lay-b2 body{background:radial-gradient(90% 70% at 50% 45%,#12345a 0%,#0b2440 45%,#071a2e 100%)!important}
+html.lay-b2 .jcard,html.lay-b2 .home .jcol .qsw,html.lay-b2 .home .side .panel,html.lay-b2 .ctlcard,html.lay-b2 .home .tab{background:linear-gradient(160deg,rgba(33,70,104,.72),rgba(18,44,70,.72))!important;border:1px solid rgba(120,175,215,.16)!important;box-shadow:0 10px 28px rgba(2,10,22,.28),inset 0 1px 0 rgba(255,255,255,.05)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+html.lay-b2 .jcard,html.lay-b2 .home .jcol .qsw,html.lay-b2 .home .side .panel,html.lay-b2 .ctlcard{border-radius:22px!important}
+html.lay-b2 .home .tab[aria-pressed=true]{background:linear-gradient(160deg,rgba(32,233,242,.18),rgba(32,233,242,.06))!important;border:1.5px solid rgba(32,233,242,.85)!important;box-shadow:0 0 18px rgba(32,233,242,.2),inset 0 1px 0 rgba(255,255,255,.08)!important}
+html.lay-b2 .home .stage{border:1px solid rgba(120,175,215,.16)!important;border-radius:22px!important;background:radial-gradient(55% 50% at 50% 62%,rgba(255,176,96,.13),transparent 70%),radial-gradient(110% 90% at 50% 35%,#1a4068,#0c2540 78%)!important;box-shadow:0 12px 32px rgba(2,10,22,.32)!important}
+html.lay-b2 .top h1,html.lay-b2 .jsug p,html.lay-b2 .ctlh b,html.lay-b2 .stitle,html.lay-b2 .home .jcol .qsw::before,html.lay-b2 #jface .jind b{font-weight:650!important}
+html.lay-b2 .lc[data-on=true] .t,html.lay-b2 .jsug button[data-sg=go],html.lay-b2 .ctlcard .chip.w[aria-pressed=true],html.lay-b2 .home .tab[data-lit=true] .rpow{background-image:linear-gradient(180deg,#4ff2f8,#14cfe0)!important}
+html.lay-b2 .jsug button[data-sg=go]{box-shadow:0 6px 18px rgba(32,233,242,.25)}
+html.lay-b2 .home .jcol .qs button{background:rgba(8,27,48,.35)!important;border:1px solid rgba(120,175,215,.18)!important;border-radius:16px!important}
+html.lay-b2 .lc+.lc::before{border-top-color:rgba(120,175,215,.14)!important}
+html.lay-b2 .ctlcard .chip.w{background-color:rgba(8,27,48,.35)!important;border:1px solid rgba(120,175,215,.2)!important}
+html.lay-b2 .ctlcard .chip.w[aria-pressed=true]{border-color:transparent!important}
+html.lay-b2 .dock{background:linear-gradient(180deg,rgba(10,30,52,.92),rgba(7,24,43,.96))!important;border-top:1px solid rgba(120,175,215,.14)!important}
+html.lay-b2 .home .side{position:relative;overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:none}
+html.lay-b2 .home .side .panel .lamps{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 22px),transparent);padding-bottom:16px!important}
+@media(max-height:620px){html.lay-b2 .ctlcard{padding:8px 12px 10px!important;gap:6px!important}html.lay-b2 .ctlh strong{font-size:22px!important}html.lay-b2 .ctlcard .chip.w{height:40px!important}html.lay-b2 .lc{min-height:42px!important}html.lay-b2 .home .tab{height:46px!important;min-height:46px!important}html.lay-b2 .dock button{min-height:46px!important}}
+html.lay-b2 .home .side .panel .lamps{overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
+html.lay-b2 .side.adv .ctlcard{position:absolute;left:0;right:0;bottom:0;z-index:6;max-height:100%;overflow-y:auto;background:linear-gradient(160deg,rgba(30,66,100,.98),rgba(16,40,64,.99))!important;box-shadow:0 -10px 30px rgba(2,10,22,.45)!important;animation:jin .25s ease-out}
+html.lay-b2 .side.adv .ctlcard .chips{row-gap:10px}
+html.lay-b2 .side.adv .ctlcard .chip:not(.w):not(.more){width:44px!important;height:44px!important}
+html.lay-b2 #jface.jb-on .jbot{flex:1 1 auto;min-height:120px;max-height:210px;margin:2px 0 0}
+html.lay-b2 .jcard{justify-content:space-between}
+}
 /* v44: Jarvis has hands and answers with gestures */
 #jface .hand{position:absolute;width:44%;aspect-ratio:1;bottom:-10%;z-index:2;transition:transform .45s cubic-bezier(.2,.9,.3,1.3),opacity .4s,bottom .45s,left .45s,right .45s;filter:drop-shadow(0 0 10px rgba(255,180,100,.6)) drop-shadow(0 4px 6px rgba(0,0,0,.35));animation:jbob 3.2s ease-in-out infinite}
 #jface .hand.l{left:-30%;transform-origin:70% 90%}
@@ -1199,6 +1224,32 @@ function lightFixture(id) {
   built[id] = { glow, pls, tagAt: new THREE.Vector3(bulbAt[0], bulbAt[2] + 0.45, bulbAt[1]) };
   applyLight(id);
 }
+let HALO_TEX = null;
+function haloTex() {
+  if (HALO_TEX) return HALO_TEX;
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(255,255,255,.55)'); gr.addColorStop(0.6, 'rgba(255,255,255,.12)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128); HALO_TEX = new THREE.CanvasTexture(c); return HALO_TEX;
+}
+// a soft glow around each lit bulb and a warm pool of light on the floor under it
+function lampGlow(b, l) {
+  if (!b.halos) {
+    b.halos = b.pls.map((p) => {
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex(), color: 0xffffff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
+      sp.position.copy(p.position); sp.renderOrder = 5; (p.parent || world).add(sp);
+      const pool = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: haloTex(), color: 0xffffff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
+      pool.rotation.x = -Math.PI / 2; pool.position.set(p.position.x, 0.035, p.position.z); pool.renderOrder = 4; (p.parent || world).add(pool);
+      return [sp, pool];
+    });
+  }
+  const k = l.bri / 100, c = col(l.color);
+  b.halos.forEach(([sp, pool]) => {
+    sp.material.color.copy(c); pool.material.color.copy(c);
+    const sz = l.kind === 'strip' ? 0.9 : l.kind === 'spots' ? 0.8 : 1.1 + k * 0.9;
+    sp.scale.set(sz, sz, 1); sp.material.opacity = l.on ? 0.35 + k * 0.45 : 0;
+    const ps = 2.2 + k * 3.2; pool.scale.set(ps, ps, 1); pool.material.opacity = l.on && !l.plug ? 0.12 + k * 0.22 : 0;
+  });
+}
 function applyLight(id) {
   { const te = document.querySelector('.tag[data-id="' + id + '"]'), L = LIGHTS[id], b = te && te.querySelector('b'); if (b && L) { b.textContent = L.name + (L.plug ? (L.on ? ' · On' : ' · Off') : L.on ? ' · ' + L.bri + '%' : ' · Off'); te.dataset.on = !!L.on; } }
   needsDraw = true;
@@ -1206,10 +1257,19 @@ function applyLight(id) {
   const k = l.bri / 100;
   b.pls.forEach((p) => { p.color.copy(col(l.color)); p.intensity = l.on ? (l.kind === 'spots' ? 0.5 + k * 1.5 : (0.5 + k * 1.9) * Math.sqrt(l.bulbs)) : 0; p.distance = 7 + k * 5; });
   b.glow.emissive.copy(col(l.color));
-  b.glow.emissiveIntensity = l.on ? 0.25 + k * 1.1 : 0;
+  b.glow.emissiveIntensity = l.on ? 0.35 + k * 1.2 : 0;
+  try { lampGlow(b, l); } catch (e) {}
   const t = tagEls[id]; if (t) t.querySelector('i').style.background = l.on ? l.color + '55' : 'transparent';
 }
 
+// daylight during the day, a soft blue evening outside the windows at night so the lamps carry the room
+function mood() {
+  const L = window.__moodLights; if (!L) return; const h = new Date().getHours() + new Date().getMinutes() / 60, night = h < 7 || h >= 17.5;
+  L[0].color.copy(col(night ? '#7f97bd' : '#c3d2e6')); L[0].groundColor.copy(col(night ? '#4a3524' : '#6a5038')); L[0].intensity = night ? 0.5 : 0.55;
+  L[1].color.copy(col(night ? '#9fb6e0' : '#fff1de')); L[1].intensity = night ? 0.22 : 0.6;
+  if (renderer) { renderer.toneMappingExposure = night ? 1.2 : 1.1; renderer.shadowMap.needsUpdate = true; }
+  window.__night = night; needsDraw = true;
+}
 function build() {
   if (!renderer) return;
   needsDraw = true; renderer.shadowMap.needsUpdate = true;
@@ -1225,7 +1285,7 @@ function build() {
   const skirt = mat('#D7CEC0');
   const sx = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.18, D), skirt); sx.position.set(0.02, 0.09, D / 2); world.add(sx);
   const sy = new THREE.Mesh(new THREE.BoxGeometry(W, 0.18, 0.04), skirt); sy.position.set(W / 2, 0.09, 0.02); world.add(sy);
-  const glass = mat('#2E3E55', { roughness: 0.15, metalness: 0.2, emissive: col('#1a2740'), emissiveIntensity: 0.6 });
+  const glass = window.__night ? mat('#1d3766', { roughness: 0.12, metalness: 0.2, emissive: col('#2c4f8f'), emissiveIntensity: 0.9 }) : mat('#8fb4d9', { roughness: 0.12, metalness: 0.2, emissive: col('#a9c8ea'), emissiveIntensity: 0.55 });
   const frame = mat('#F6F4F0');
   const ct = curtainTex();
   (R.win || []).forEach((w) => {
@@ -1294,11 +1354,11 @@ function start() {
   controls.minZoom = 0.8; controls.maxZoom = 5;
   controls.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
   controls.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_PAN };
-  scene.add(new THREE.HemisphereLight(col('#b7c6db'), col('#6a5038'), 0.42));
-  const sun = new THREE.DirectionalLight(col('#fff1de'), 0.42);
+  const hemi = new THREE.HemisphereLight(col('#b7c6db'), col('#6a5038'), 0.42); scene.add(hemi);
+  const sun = new THREE.DirectionalLight(col('#fff1de'), 0.42); window.__moodLights = [hemi, sun];
   sun.position.set(16, 22, 9); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 60 });
-  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02; sun.shadow.radius = 5;
+  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02; sun.shadow.radius = 8;
   sun.target.position.set(5, 0, 6); scene.add(sun, sun.target);
   const ro = new ResizeObserver(() => {
     const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
@@ -1306,6 +1366,7 @@ function start() {
   });
   ro.observe(stage);
   renderer.setSize(stage.clientWidth, stage.clientHeight, false);
+  mood(); setInterval(mood, 10 * 60000);
   build();
   const ray = new THREE.Raycaster(), v = new THREE.Vector2(); let down = null;
   renderer.domElement.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
@@ -1582,9 +1643,9 @@ $('#keyform').addEventListener('submit', async (e) => {
 tLoad();
 
 /* ---------- Sections (bottom bar) ---------- */
-const APP_VER = 'v47';
+const APP_VER = 'v48';
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
-$('#m-ver').textContent = 'Version ' + APP_VER;
+$('#m-ver').textContent = 'Version ' + APP_VER + ' · screen ' + innerWidth + '×' + innerHeight;
 let view = 'home';
 function showView(v) {
   view = v;
@@ -1917,7 +1978,7 @@ const JB = (() => {
   const RM = matchMedia('(prefers-reduced-motion: reduce)');
   const P = (p, r, c, t, tu) => ({ p, r, c, t, tu: tu || 0 });
   const mir = (o) => P([-o.p[0], o.p[1], o.p[2]], [o.r[0], -o.r[1], -o.r[2]], o.c, o.t, o.tu);
-  const IDLE = P([-1.85, -0.95, 0.3], [0.1, 0.3, -0.25], [0.35, 0.3, 0.35, 0.4], 0.3);
+  const IDLE = P([-1.75, -0.9, 0.3], [0.1, 0.3, -0.25], [0.35, 0.3, 0.35, 0.4], 0.3);
   const POSES = {
     idle: { L: IDLE, R: mir(IDLE), head: [0, 0, 0, 0], eye: 'open' },
     sleep: { L: P([-1.7, -1.4, 0.2], [0.3, 0.2, -0.4], [0.55, 0.55, 0.6, 0.6], 0.5), head: [0.28, 0, 0, -0.15], eye: 'closed' },
@@ -1926,7 +1987,7 @@ const JB = (() => {
     listening: { L: P([-1.55, -0.25, 0.7], [-0.2, 0.6, -0.5], [0.25, 0.25, 0.3, 0.35], 0.2), head: [0.12, 0, 0.06, 0], eye: 'open' },
     processing: { L: IDLE, R: P([0.7, -1.1, 1.15], [-0.6, -0.3, 0.5], [0.15, 0.75, 0.85, 0.9], 0.7), head: [-0.16, 0, -0.05, 0], eye: 'up' },
     speaking: { L: P([-1.75, -0.7, 0.6], [-0.2, 0.4, -0.2], [0.15, 0.15, 0.2, 0.25], 0.2), head: [0, 0, 0, 0], eye: 'open', talk: 1 },
-    suggesting: { L: P([-1.85, -0.6, 0.45], [0, 0.3, -0.2], [0.08, 0.08, 0.1, 0.15], 0.1), R: P([1.35, -0.95, 0.75], [0.1, -0.2, -2.3], [0, 1, 1, 1], 0.8), head: [0.05, -0.08, 0, 0], eye: 'happy' },
+    suggesting: { L: P([-1.85, -0.6, 0.45], [0, 0.3, -0.2], [0.08, 0.08, 0.1, 0.15], 0.1), R: P([1.3, -0.9, 0.75], [0.1, -0.2, -2.3], [0, 1, 1, 1], 0.8), head: [0.05, -0.08, 0, 0], eye: 'happy' },
     error: { L: P([-1.7, -0.85, 0.7], [-1.3, 0.2, -0.3], [0.15, 0.15, 0.2, 0.2], 0.15), head: [0.05, 0, 0.18, 0], eye: 'worried' },
     success: { L: IDLE, R: P([1.65, -0.6, 0.6], [0, 1.15, 0.1], [1, 1, 1, 1], 0, 1), head: [-0.05, 0, 0, 0.05], eye: 'happy', flash: 1 },
     wave: { L: P([-1.8, 0.1, 0.5], [0, 0.2, -0.3], [0, 0, 0, 0.05], 0), R: mir(IDLE), head: [-0.05, 0, 0.05, 0.05], eye: 'happy', wave: 1 },
@@ -1995,7 +2056,7 @@ const JB = (() => {
     function size() {
       const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
       rd.setSize(w, h, false); cm.aspect = w / h;
-      const d = Math.max(4.9 / (0.536 * cm.aspect), 3.0 / 0.536); cm.position.set(0, 0.05, d); cm.lookAt(0, -0.3, 0); cm.updateProjectionMatrix(); R && (R.dirty = true);
+      const d = Math.max(5.2 / (0.536 * cm.aspect), 3.0 / 0.536); cm.position.set(0, -0.2, d); cm.lookAt(0, -0.25, 0); cm.updateProjectionMatrix(); R && (R.dirty = true);
     }
     return { rd, sc, cm, root, head, eyes, arcs, hands, glow, rim, cyan, cur, size, dirty: true };
   }
