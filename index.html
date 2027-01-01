@@ -866,8 +866,10 @@ const SP_REDIRECT = location.origin + location.pathname.replace(/index\.html$/, 
 const SP_SCOPES = 'user-read-playback-state user-modify-playback-state user-read-currently-playing';
 const store = {
   get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
-  set(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  set(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} if (SYNC_KEYS.includes(k) && window.pushPrefs) pushPrefs(); }
 };
+// settings every screen should share (bulb links, wattages, price, plant names, favourite colours) are kept on the server too
+const SYNC_KEYS = ['tuya_map', 'watts', 'price', 'plnames', 'favs'];
 let tok = store.get('sp_tok'), msgT = 0;
 const sp = { playing: false, pos: 0, dur: 1, at: 0, item: null, device: null, devices: [] };
 const b64url = (buf) => btoa(String.fromCharCode.apply(null, new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -1023,9 +1025,29 @@ function tApplyStatus() {
     applyLight(id);
   });
 }
+// shared settings: a new tablet picks up the links made on the phone, and changes on any screen reach the others
+let prefsTimer = null, prefsReady = false;
+window.pushPrefs = function () {
+  if (!tkey || !prefsReady) return;
+  clearTimeout(prefsTimer);
+  prefsTimer = setTimeout(() => { const body = {}; SYNC_KEYS.forEach((k) => { body[k] = store.get(k); }); tReq('/lepro/prefs', body).catch(() => {}); }, 800);
+};
+async function pullPrefs() {
+  try {
+    const j = await tReq('/lepro/prefs');
+    const srv = (j && j.prefs) || {};
+    if (srv.tuya_map && Object.keys(srv.tuya_map).length) {
+      let changed = false;
+      SYNC_KEYS.forEach((k) => { if (srv[k] != null && JSON.stringify(srv[k]) !== JSON.stringify(store.get(k))) { try { localStorage.setItem(k, JSON.stringify(srv[k])); } catch (e) {} changed = true; } });
+      tmap = store.get('tuya_map') || {};
+      prefsReady = true;
+      if (changed && !sessionStorage.getItem('prefs_reloaded')) { sessionStorage.setItem('prefs_reloaded', '1'); location.reload(); }
+    } else { prefsReady = true; if (Object.keys(tmap).length) pushPrefs(); }
+  } catch (e) { prefsReady = true; }
+}
 async function tLoad() {
   if (!tkey) return;
-  try { tdevs = await tFetchAll(); $('#linkbtn').textContent = 'Change'; $('#m-lights').textContent = 'Connected · ' + tdevs.length + ' real lights'; tApplyStatus(); renderUI(); }
+  try { await pullPrefs(); tdevs = await tFetchAll(); $('#linkbtn').textContent = 'Change'; $('#m-lights').textContent = 'Connected · ' + tdevs.length + ' real lights'; tApplyStatus(); renderUI(); }
   catch (e) { $('#linkbtn').textContent = 'Connect lights'; tNote(/key/i.test(e.message) ? 'Wrong helper password' : e.message); if (/key/i.test(e.message)) { tkey = null; store.set('tuya_key', null); } }
 }
 const tWhat = {};
@@ -1091,7 +1113,7 @@ $('#keyform').addEventListener('submit', async (e) => {
 tLoad();
 
 /* ---------- Sections (bottom bar) ---------- */
-const APP_VER = 'v31';
+const APP_VER = 'v32';
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 $('#m-ver').textContent = 'Version ' + APP_VER;
 let view = 'home';

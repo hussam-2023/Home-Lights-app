@@ -199,6 +199,17 @@ async function listTuya() {
   const r = await fetch(env.WORKER_URL.replace(/\/$/, '') + '/devices', { headers: { 'x-app-key': env.APP_KEY } });
   const j = await r.json(); return Array.isArray(j) ? j : j.devices || j.result || [];
 }
+// settings the app shares between screens (bulb links, wattages...), kept in prefs.json
+function prefs(m) {
+  const f = DIR + '/prefs.json';
+  let cur = {}; try { cur = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) {}
+  if (m.method === 'POST' && m.body && typeof m.body === 'object') {
+    for (const [k, v] of Object.entries(m.body)) if (['tuya_map', 'watts', 'price', 'plnames', 'favs'].includes(k) && v != null) cur[k] = v;
+    fs.writeFileSync(f + '.tmp', JSON.stringify(cur)); fs.renameSync(f + '.tmp', f);
+    return { ok: true };
+  }
+  return { prefs: cur };
+}
 const scenes = makeScenes({ dir: DIR, log, runDevice, listTuya });
 
 // ---- Energy: every minute, note which real lights are on and how bright (saved on this server) ----
@@ -244,7 +255,7 @@ function connectRelay() {
         out = m.op === 'devices' ? { list: listForApp().concat(tapo ? tapo.list() : []) }
           : m.op === 'set' ? (tapo && tapo.has(m.id) ? await tapo.set(m) : setLight(m)) : m.op === 'usage' ? usage.forApp()
           : m.op === 'scenes' ? (m.method === 'POST' ? scenes.put(m.body) : scenes.forApp())
-          : m.op === 'run' ? await scenes.run(m.arg) : m.op === 'timer' ? scenes.timer(m) : m.op === 'effect' ? scenes.effect(m) : m.op === 'log' ? { lines: LOGS.slice(-60), tapo: tapo ? tapo.list().map((d) => d.name) : null } : { error: 'unknown op' };
+          : m.op === 'run' ? await scenes.run(m.arg) : m.op === 'timer' ? scenes.timer(m) : m.op === 'effect' ? scenes.effect(m) : m.op === 'prefs' ? prefs(m) : m.op === 'log' ? { lines: LOGS.slice(-60), tapo: tapo ? tapo.list().map((d) => d.name) : null } : { error: 'unknown op' };
       } catch (e) { out = { error: e.message }; }
       out.rid = m.rid; if (ws.readyState === 1) ws.send(JSON.stringify(out));
     })();
