@@ -345,6 +345,14 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--accent)}
 .gtoast{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%);z-index:45;background:rgba(15,18,23,.92);border:1px solid var(--line);border-radius:24px;padding:22px 30px;font:600 22px 'Space Grotesk',Inter,sans-serif;text-align:center;pointer-events:none}
 .gtoast small{display:block;font:500 13px Inter,sans-serif;color:var(--muted);margin-top:6px}
 .gring{position:fixed;inset:0;z-index:44;pointer-events:none;box-shadow:inset 0 0 0 0 #ffb45c;transition:box-shadow .15s}
+#jface{position:fixed;left:50%;top:18%;transform:translate(-50%,-10px) scale(.9);z-index:46;pointer-events:none;opacity:0;transition:opacity .35s,transform .35s;text-align:center}
+#jface.show{opacity:1;transform:translate(-50%,0) scale(1)}
+#jface .eyes{display:flex;gap:26px;justify-content:center;padding:18px 26px;border-radius:40px;background:rgba(14,18,26,.78);backdrop-filter:blur(8px);box-shadow:0 10px 40px rgba(0,0,0,.35)}
+#jface .eye{width:46px;height:46px;border-radius:50%;background:#fff;position:relative;overflow:hidden;transition:height .12s}
+#jface .eye i{position:absolute;width:20px;height:20px;border-radius:50%;background:#1b2230;left:13px;top:13px;transition:transform .25s}
+#jface.blink .eye{height:6px;margin-top:20px}
+#jface.happy .eye{border-radius:46px 46px 10px 10px}
+#jface .say{margin-top:10px;font:600 15px/1.3 Inter,sans-serif;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.6)}
 .gring.hold{box-shadow:inset 0 0 0 6px #ffb45c}
 </style>
 </head>
@@ -438,6 +446,9 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--accent)}
       <div class="note" style="line-height:1.8">✋ <b>Open hand</b>, hold 1 second: all lights off<br>👍 <b>Thumbs up</b>: all lights on<br>✌️ <b>Victory</b>: next scene<br>👎 <b>Thumbs down</b>: dim this room<br>☝️ <b>Point up</b>: brighten this room</div>
       <label class="set"><span>Only between<span class="sub">quiet hours: no camera outside these times</span></span><span><input type="time" id="gfrom" value="06:00" style="width:96px"> – <input type="time" id="gto" value="23:30" style="width:96px"></span></label>
       <p class="sub" id="gmsg"></p></section>
+    <section class="card"><div class="row"><div><h3>Face &amp; look</h3><span class="sub">The screen notices when someone looks at it and reacts, and can greet the people you add by name. Everything runs on this device: no picture leaves it, and face data is stored only here.</span></div><button class="sw sm" id="ftog" aria-pressed="false" aria-label="Face and look"></button></div>
+      <div class="set"><div>People this screen knows<span class="sub" id="fpeople">Nobody added yet</span></div><button class="pill" id="faddbtn">Add person</button></div>
+      <p class="sub" id="fmsg"></p></section>
     <section class="card"><h3>Wall display</h3><div class="set"><div>Clock screen when idle<span class="sub">after 2 minutes without touching, show the time, weather and quick buttons. Ideal for the wall tablet.</span></div><button class="sw sm" id="walltog" aria-pressed="false" aria-label="Clock screen when idle"></button></div></section>
     <section class="card"><div class="row"><h3>Server</h3><button class="pill" id="logbtn">Show log</button></div><pre id="logbox" hidden style="white-space:pre-wrap;font-size:11px;line-height:1.45;max-height:50vh;overflow:auto;margin:0;color:var(--muted)"></pre></section>
     <section class="card"><h3>About</h3><div class="set"><div>Home Lights 3D<span class="sub" id="m-ver"></span></div></div></section>
@@ -1122,7 +1133,7 @@ $('#keyform').addEventListener('submit', async (e) => {
 tLoad();
 
 /* ---------- Sections (bottom bar) ---------- */
-const APP_VER = 'v34';
+const APP_VER = 'v35';
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 $('#m-ver').textContent = 'Version ' + APP_VER;
 let view = 'home';
@@ -1339,25 +1350,44 @@ $('#gfrom').addEventListener('change', (e) => { G.from = e.target.value; store.s
 $('#gto').addEventListener('change', (e) => { G.to = e.target.value; store.set('gto', G.to); gSync(); });
 $('#gtog').addEventListener('click', () => { G.on = !G.on; store.set('gest', G.on); $('#gtog').setAttribute('aria-pressed', G.on); gSync(); });
 const gNowOk = () => { const t = new Date().toTimeString().slice(0, 5); return G.from <= G.to ? t >= G.from && t < G.to : t >= G.from || t < G.to; };
+// one camera and one copy of the vision library, shared by hand gestures and face & look
+const CAM = { stream: null, video: null, users: new Set(), V: null, fs: null };
+async function visionLib() {
+  if (!CAM.V) {
+    CAM.V = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
+    CAM.fs = await CAM.V.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+  }
+  return CAM;
+}
+async function camGet(user) {
+  CAM.users.add(user);
+  if (!CAM.stream) {
+    CAM.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 640, height: 480 }, audio: false });
+    CAM.video = document.createElement('video'); CAM.video.playsInline = true; CAM.video.muted = true; CAM.video.srcObject = CAM.stream; await CAM.video.play();
+  }
+  return CAM.video;
+}
+function camRelease(user) {
+  CAM.users.delete(user);
+  if (!CAM.users.size && CAM.stream) { CAM.stream.getTracks().forEach((t) => t.stop()); CAM.stream = null; CAM.video = null; }
+}
 async function gStart() {
   if (G.stream) return;
   $('#gmsg').textContent = 'Starting camera…';
   try {
     if (!G.rec) {
-      const V = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
-      const fs = await V.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
-      G.rec = await V.GestureRecognizer.createFromOptions(fs, { baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task', delegate: 'GPU' }, runningMode: 'VIDEO', numHands: 1 });
+      const L = await visionLib();
+      G.rec = await L.V.GestureRecognizer.createFromOptions(L.fs, { baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task', delegate: 'GPU' }, runningMode: 'VIDEO', numHands: 1 });
     }
-    G.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 640, height: 480 }, audio: false });
-    G.video = document.createElement('video'); G.video.playsInline = true; G.video.muted = true; G.video.srcObject = G.stream; await G.video.play();
+    G.video = await camGet('gest'); G.stream = CAM.stream;
     G.timer = setInterval(gTick, 200); // 5 checks a second is plenty and keeps the tablet cool
     $('#gest').classList.add('on'); $('#gestt').textContent = 'Gestures on'; $('#gmsg').textContent = 'Camera on. Show a hand sign about 1–3 m from the screen.';
   } catch (e) { $('#gmsg').textContent = 'Could not start gestures: ' + e.message; gStop(); G.on = false; store.set('gest', false); $('#gtog').setAttribute('aria-pressed', false); }
 }
 function gStop() {
   clearInterval(G.timer); G.timer = 0;
-  if (G.stream) G.stream.getTracks().forEach((t) => t.stop());
-  G.stream = null; $('#gest').classList.remove('on'); $('.gring') && $('.gring').classList.remove('hold');
+  if (G.stream) camRelease('gest');
+  G.stream = null; G.video = null; $('#gest').classList.remove('on'); $('.gring') && $('.gring').classList.remove('hold');
 }
 function gSync() { if (G.on && !document.hidden && gNowOk()) gStart(); else { gStop(); if (G.on && !gNowOk()) $('#gmsg').textContent = 'Quiet hours: the camera is off until ' + G.from + '.'; } }
 document.addEventListener('visibilitychange', gSync);
@@ -1388,6 +1418,103 @@ function gTick() {
   if (name && now - G.since >= HOLD[name]) { ring.classList.remove('hold'); G.cool = now + 2500; G.cand = null; poke(); if (!$('#wall').hidden) $('#wall').hidden = true; gAct(name); }
 }
 gSync();
+/* ---------- Face & look: notices someone looking at the screen and greets known people. Runs only on this device. ---------- */
+const F = { on: !!store.get('faceon'), lm: null, timer: 0, video: null, lookSince: 0, lastSeen: 0, shown: false, stare: false, who: null, whoAt: 0, api: null, apiLoading: null, people: (() => { try { return JSON.parse(localStorage.getItem('faces') || '[]'); } catch (e) { return []; } })() };
+const jf = document.createElement('div'); jf.id = 'jface'; jf.innerHTML = '<div class="eyes"><div class="eye"><i></i></div><div class="eye"><i></i></div></div><div class="say"></div>'; document.body.appendChild(jf);
+function fSavePeople() { try { localStorage.setItem('faces', JSON.stringify(F.people)); } catch (e) {} fPeopleUI(); }
+function fPeopleUI() {
+  $('#fpeople').innerHTML = F.people.length ? F.people.map((p, i) => esc(p.name) + ' <button class="pill" style="padding:2px 8px;font-size:11px" data-fdel="' + i + '">remove</button>').join(' · ') : 'Nobody added yet';
+}
+$('#fpeople').addEventListener('click', (e) => { const b = e.target.closest('[data-fdel]'); if (!b) return; F.people.splice(+b.dataset.fdel, 1); fSavePeople(); });
+$('#ftog').setAttribute('aria-pressed', F.on); fPeopleUI();
+$('#ftog').addEventListener('click', () => { F.on = !F.on; store.set('faceon', F.on); $('#ftog').setAttribute('aria-pressed', F.on); fSync(); });
+// face recognition (who is it) uses face-api; loaded only when someone is added or the screen knows people
+function fApi() {
+  if (F.api) return Promise.resolve(F.api);
+  if (!F.apiLoading) F.apiLoading = (async () => {
+    const api = await import('https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1/dist/face-api.esm.js');
+    const M = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1/model/';
+    await api.nets.tinyFaceDetector.loadFromUri(M); await api.nets.faceLandmark68Net.loadFromUri(M); await api.nets.faceRecognitionNet.loadFromUri(M);
+    F.api = api; return api;
+  })().catch((e) => { F.apiLoading = null; throw e; });
+  return F.apiLoading;
+}
+async function fDescriptor() {
+  const api = await fApi(); if (!F.video) return null;
+  const r = await api.detectSingleFace(F.video, new api.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.5 })).withFaceLandmarks().withFaceDescriptor();
+  return r ? Array.from(r.descriptor) : null;
+}
+function fMatch(d) {
+  let best = null, bestD = 0.5; // below 0.5 counts as the same person
+  F.people.forEach((p) => p.d.forEach((x) => { let s = 0; for (let i = 0; i < x.length; i++) s += (x[i] - d[i]) ** 2; const dist = Math.sqrt(s); if (dist < bestD) { bestD = dist; best = p.name; } }));
+  return best;
+}
+$('#faddbtn').addEventListener('click', async () => {
+  const name = (prompt('Name of the person to add (they should agree to this):') || '').trim(); if (!name) return;
+  if (!F.on) { F.on = true; store.set('faceon', true); $('#ftog').setAttribute('aria-pressed', true); }
+  await fSync();
+  $('#fmsg').textContent = 'Loading face recognition… (first time only)';
+  try {
+    await fApi();
+    const got = [];
+    for (let i = 0; i < 12 && got.length < 5; i++) {
+      $('#fmsg').textContent = name + ', look at the screen from about arm’s length… ' + got.length + '/5';
+      const d = await fDescriptor(); if (d) got.push(d);
+      await new Promise((r) => setTimeout(r, 500));
+    }
+    if (got.length < 3) { $('#fmsg').textContent = 'Could not see a face clearly. Try again in good light, facing the screen.'; return; }
+    const ex = F.people.find((p) => p.name.toLowerCase() === name.toLowerCase());
+    if (ex) ex.d = ex.d.concat(got).slice(-10); else F.people.push({ name, d: got });
+    fSavePeople(); $('#fmsg').textContent = '✓ ' + name + ' added. Look at the screen and it will greet you.';
+  } catch (e) { $('#fmsg').textContent = 'Face recognition could not start: ' + e.message; }
+});
+async function fStart() {
+  if (F.timer) return;
+  $('#fmsg').textContent = 'Starting camera…';
+  try {
+    if (!F.lm) {
+      const L = await visionLib();
+      F.lm = await L.V.FaceLandmarker.createFromOptions(L.fs, { baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task', delegate: 'GPU' }, runningMode: 'VIDEO', numFaces: 1 });
+    }
+    F.video = await camGet('face');
+    F.timer = setInterval(fTick, 250); // 4 checks a second
+    $('#fmsg').textContent = 'On. Look at the screen from up to about 2 m.';
+  } catch (e) { $('#fmsg').textContent = 'Could not start: ' + e.message; fStop(); F.on = false; store.set('faceon', false); $('#ftog').setAttribute('aria-pressed', false); }
+}
+function fStop() { clearInterval(F.timer); F.timer = 0; if (F.video) camRelease('face'); F.video = null; fHide(); }
+async function fSync() { if (F.on && !document.hidden && gNowOk()) await fStart(); else fStop(); }
+document.addEventListener('visibilitychange', fSync);
+setInterval(fSync, 60000);
+function fShow(say, happy) {
+  jf.querySelector('.say').textContent = say || ''; jf.classList.toggle('happy', !!happy);
+  if (!F.shown) { F.shown = true; jf.classList.add('show'); poke(); if (!$('#wall').hidden) $('#wall').hidden = true; }
+}
+function fHide() { F.shown = false; F.stare = false; jf.classList.remove('show', 'happy'); }
+setInterval(() => { if (F.shown) { jf.classList.add('blink'); setTimeout(() => jf.classList.remove('blink'), 140); } }, 4200);
+let fTs = 0;
+function fTick() {
+  if (!F.lm || !F.video || F.video.readyState < 2) return;
+  let r; fTs = Math.max(fTs + 1, performance.now()); try { r = F.lm.detectForVideo(F.video, fTs); } catch (e) { return; }
+  const lm = r.faceLandmarks && r.faceLandmarks[0], now = Date.now();
+  if (!lm) { if (F.shown && now - F.lastSeen > 3000) fHide(); F.lookSince = 0; return; }
+  F.lastSeen = now;
+  // looking = face turned toward the screen and close enough: nose centred between the eyes
+  const L = lm[33], R = lm[263], N = lm[1], eyeDist = Math.hypot(R.x - L.x, R.y - L.y), midX = (L.x + R.x) / 2;
+  const turn = (N.x - midX) / (eyeDist || 1), close = eyeDist > 0.07;
+  const looking = close && Math.abs(turn) < 0.18;
+  // pupils follow the face (the camera image is mirrored, so left and right swap)
+  const fx = Math.max(-1, Math.min(1, (0.5 - midX) * 3)), fy = Math.max(-1, Math.min(1, (N.y - 0.45) * 3));
+  jf.querySelectorAll('.eye i').forEach((i) => { i.style.transform = 'translate(' + (fx * 10).toFixed(1) + 'px,' + (fy * 8).toFixed(1) + 'px)'; });
+  if (!looking) { F.lookSince = 0; if (F.shown && now - F.lastSeen > 3000) fHide(); return; }
+  if (!F.lookSince) F.lookSince = now;
+  const held = now - F.lookSince;
+  if (held >= 1000 && !F.shown) {
+    fShow(F.who && now - F.whoAt < 60000 ? 'Hi ' + F.who + '!' : 'Hi!', true);
+    if (F.people.length && (!F.who || now - F.whoAt > 60000)) fDescriptor().then((d) => { const n = d && fMatch(d); if (n) { F.who = n; F.whoAt = Date.now(); window.currentPerson = n; if (F.shown) fShow('Hi ' + n + '!', true); } }).catch(() => {});
+  }
+  if (held >= 4000 && F.shown && !F.stare) { F.stare = true; fShow((F.who ? F.who + ', n' : 'N') + 'eed something? 🙂', true); }
+}
+fSync();
 $('#logbtn').addEventListener('click', async () => {
   const box = $('#logbox'); box.hidden = false; box.textContent = 'Loading…';
   try { const r = await tReq('/lepro/log'); box.textContent = (r.tapo ? 'Tapo lights on server: ' + (r.tapo.join(', ') || 'none') + '\n\n' : 'Tapo: not set up\n\n') + (r.lines || []).slice().reverse().join('\n'); }
