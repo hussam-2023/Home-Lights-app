@@ -35,7 +35,8 @@ button:focus:not(:focus-visible){outline:none}
 .views{min-height:0;position:relative}
 .view{height:100%;min-height:0}
 .home{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto}
-.page{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px max(4vw,16px) 24px;display:grid;gap:12px;align-content:start}
+.page{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px max(4vw,16px) 24px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:start}
+.page>*{min-width:0}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px 16px;display:grid;gap:10px}
 .card h3{margin:0;font:600 15px/1.2 'Space Grotesk',Inter,sans-serif}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -450,7 +451,7 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--accent)}
       <div class="set"><div>People this screen knows<span class="sub" id="fpeople">Nobody added yet</span></div><button class="pill" id="faddbtn">Add person</button></div>
       <p class="sub" id="fmsg"></p></section>
     <section class="card"><h3>Wall display</h3><div class="set"><div>Clock screen when idle<span class="sub">after 2 minutes without touching, show the time, weather and quick buttons. Ideal for the wall tablet.</span></div><button class="sw sm" id="walltog" aria-pressed="false" aria-label="Clock screen when idle"></button></div></section>
-    <section class="card"><div class="row"><h3>Server</h3><button class="pill" id="logbtn">Show log</button></div><pre id="logbox" hidden style="white-space:pre-wrap;font-size:11px;line-height:1.45;max-height:50vh;overflow:auto;margin:0;color:var(--muted)"></pre></section>
+    <section class="card"><div class="row"><h3>Server</h3><button class="pill" id="logbtn">Show log</button></div><pre id="logbox" hidden style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;line-height:1.45;max-height:40vh;overflow:auto;margin:8px 0 0;color:var(--muted)"></pre></section>
     <section class="card"><h3>About</h3><div class="set"><div>Home Lights 3D<span class="sub" id="m-ver"></span></div></div></section>
   </div>
   </main>
@@ -1133,7 +1134,7 @@ $('#keyform').addEventListener('submit', async (e) => {
 tLoad();
 
 /* ---------- Sections (bottom bar) ---------- */
-const APP_VER = 'v35';
+const APP_VER = 'v36';
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 $('#m-ver').textContent = 'Version ' + APP_VER;
 let view = 'home';
@@ -1516,7 +1517,9 @@ function fTick() {
 }
 fSync();
 $('#logbtn').addEventListener('click', async () => {
-  const box = $('#logbox'); box.hidden = false; box.textContent = 'Loading…';
+  const box = $('#logbox');
+  if (!box.hidden) { box.hidden = true; $('#logbtn').textContent = 'Show log'; return; } // second tap closes it
+  box.hidden = false; $('#logbtn').textContent = 'Hide log'; box.textContent = 'Loading…';
   try { const r = await tReq('/lepro/log'); box.textContent = (r.tapo ? 'Tapo lights on server: ' + (r.tapo.join(', ') || 'none') + '\n\n' : 'Tapo: not set up\n\n') + (r.lines || []).slice().reverse().join('\n'); }
   catch (e) { box.textContent = 'Could not reach the server: ' + e.message; }
 });
