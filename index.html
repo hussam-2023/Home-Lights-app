@@ -1069,15 +1069,14 @@ function sendReal(id, what) {
   if (!tkey) return;
   if (!tlist(id).length) { if (sel === id && tdevs.length) $('#tstat').textContent = 'Not linked: choose its bulb under Real bulb first'; return; }
   clearTimeout(tTimers[id]);
-  $('#tstat').textContent = 'Sending to ' + LIGHTS[id].name + '\u2026';
+  // stay quiet when it works: only problems are shown under the controls
   tTimers[id] = setTimeout(async () => {
     const l = LIGHTS[id], w = tWhat[id]; delete tWhat[id];
     const body = !l.on ? { on: false } : w === 'color' ? { on: true, bri: l.bri, color: l.color } : w === 'bri' ? { on: true, bri: l.bri } : { on: true };
     const devs = tlist(id);
     const res = await Promise.allSettled(devs.map((dev) => tReq(dev.indexOf('L:') === 0 ? '/lepro/devices/' + encodeURIComponent(dev.slice(2)) : '/devices/' + encodeURIComponent(dev), body)));
     const bad = res.filter((r) => r.status === 'rejected');
-    $('#tstat').textContent = !bad.length ? '\u2713 ' + l.name + ': ' + (devs.length > 1 ? devs.length + ' bulbs' : 'real bulb') + ' updated'
-      : bad.length + ' of ' + devs.length + ' bulbs not reached: ' + bad[0].reason.message;
+    if (bad.length) $('#tstat').textContent = bad.length + ' of ' + devs.length + ' bulbs not reached: ' + bad[0].reason.message;
   }, 250);
 }
 function renderLink() {
@@ -1123,7 +1122,7 @@ $('#keyform').addEventListener('submit', async (e) => {
 tLoad();
 
 /* ---------- Sections (bottom bar) ---------- */
-const APP_VER = 'v33';
+const APP_VER = 'v34';
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 $('#m-ver').textContent = 'Version ' + APP_VER;
 let view = 'home';
