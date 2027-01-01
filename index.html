@@ -564,7 +564,7 @@ html.lay-b2 .home .jcol .qs button,html.lay-b2 .home .jcol .qall{height:48px!imp
 html.lay-b2 .home .jcol .qsw::before{font-size:17px}
 }
 /* v47: Midnight & Cyan tablet design with the 3D JARVIS robot */
-.jbot,.ctl,.stitle{display:none}
+.jbot,.ctlcard,.stitle{display:none}
 .qs button i svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
 .tab .rn{font-style:normal}
 @media(min-width:900px){
@@ -607,6 +607,10 @@ html.lay-b2 #jface.jb-on .orb,html.lay-b2 #jface.jb-on .hand{display:none!import
 html.lay-b2 #jface.jb-on .jbot{display:block;flex:1;min-height:96px;position:relative;margin:0 -6px}
 html.lay-b2 #jface .jbot canvas{position:absolute;inset:0;width:100%!important;height:100%!important}
 html.lay-b2 #jface .jind{order:-1}
+html.lay-b2 #jface .jind:has(.jst:not([hidden])) b{display:block!important}
+html.lay-b2 #jface.panel.sleep,html.lay-b2 #jface.panel{align-items:stretch!important;justify-items:stretch!important;text-align:center!important}
+html.lay-b2 #jface .jind:has(.jst:not([hidden])) #jcam,html.lay-b2 #jface .jind:has(.jst:not([hidden])) #jmic{font-size:0!important;gap:4px!important;padding:0 8px!important}
+html.lay-b2 #jface .jind>span{min-width:0}
 html.lay-b2 #jface .jind b{font:700 20px Inter,sans-serif!important;letter-spacing:.02em!important;color:#F5F8FC!important}
 html.lay-b2 #jface .jind i{height:30px!important;padding:0 10px!important;border-radius:15px!important;background:#102A43!important;border:1px solid #305574;color:#F5F8FC!important;font-size:13px!important;gap:5px!important}
 html.lay-b2 #jface .jind i svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;order:-1}
@@ -671,26 +675,26 @@ html.lay-b2 .lc[data-on=true] .t{background:#20E9F2!important;box-shadow:0 0 10p
 html.lay-b2 .lc[data-on=true] .t::before{left:27px!important;background:#fff!important}
 html.lay-b2 .lc.room{border:1px solid #305574!important;margin:6px 4px 0}
 /* selected light controls */
-html.lay-b2 .ctl{display:grid;gap:12px;flex:none;padding:14px 16px 16px;border-radius:20px;background:#142F49;border:1px solid #305574;animation:jin .45s .12s ease-out both}
+html.lay-b2 .ctlcard{display:grid;gap:12px;flex:none;padding:14px 16px 16px;border-radius:20px;background:#142F49;border:1px solid #305574;animation:jin .45s .12s ease-out both}
 html.lay-b2 .ctlh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 html.lay-b2 .ctlh b{font:700 21px Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.lay-b2 .ctlh strong{font:700 28px Inter,sans-serif;font-variant-numeric:tabular-nums}
 html.lay-b2 .ctls{display:flex;align-items:center;gap:10px}
 html.lay-b2 .ctls .sun{flex:none;fill:none;stroke:#F5F8FC;stroke-width:1.6;stroke-linecap:round}
 html.lay-b2 .ctls .sun.s{width:22px;height:22px;opacity:.8}html.lay-b2 .ctls .sun.l{width:30px;height:30px}
-html.lay-b2 .ctl .lrow{flex:1;min-width:0}
-html.lay-b2 .ctl .pwr,html.lay-b2 .ctl .slabel{display:none!important}
-html.lay-b2 .ctl .slide,html.lay-b2 .ctl .slide input{height:44px!important;border-radius:0!important}
-html.lay-b2 .ctl .slide input{background:linear-gradient(#20E9F2,#20E9F2) left center/var(--p,50%) 12px no-repeat,linear-gradient(#2a4a66,#2a4a66) center/100% 12px no-repeat!important;border-radius:6px!important}
-html.lay-b2 .ctl .slide input::-webkit-slider-thumb{width:30px;height:30px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.45)}
-html.lay-b2 .ctl .slide input::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:#fff}
-html.lay-b2 .ctl.plug .ctls,html.lay-b2 .ctl.plug .chips{display:none!important}
-html.lay-b2 .ctl .chip.w{height:48px!important;border-radius:16px!important;background:#1C3C58!important;border:1px solid #305574!important;color:#F5F8FC!important;font-size:17px!important;font-weight:600!important;box-shadow:none!important}
-html.lay-b2 .ctl .chip.w[aria-pressed=true]{background:#20E9F2!important;border-color:#20E9F2!important;color:#04212c!important}
-html.lay-b2 .ctl .chip.more{width:50px!important;height:48px!important;border-radius:50%!important;background:transparent!important}
-html.lay-b2 .ctl .chip.more::before{width:40px!important;height:40px!important;box-shadow:0 0 10px rgba(255,255,255,.15)}
-html.lay-b2 .side.adv .ctl .chip.more{box-shadow:0 0 0 2px #20E9F2 inset!important}
-html.lay-b2 .ctl .chip:not(.w):not(.more)[aria-pressed=true]{box-shadow:0 0 0 3px #20E9F2!important}
+html.lay-b2 .ctlcard .lrow{flex:1;min-width:0}
+html.lay-b2 .ctlcard .pwr,html.lay-b2 .ctlcard .slabel{display:none!important}
+html.lay-b2 .ctlcard .slide,html.lay-b2 .ctlcard .slide input{height:44px!important;border-radius:0!important}
+html.lay-b2 .ctlcard .slide input{background:linear-gradient(#20E9F2,#20E9F2) left center/var(--p,50%) 12px no-repeat,linear-gradient(#2a4a66,#2a4a66) center/100% 12px no-repeat!important;border-radius:6px!important}
+html.lay-b2 .ctlcard .slide input::-webkit-slider-thumb{width:30px;height:30px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.45)}
+html.lay-b2 .ctlcard .slide input::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:#fff}
+html.lay-b2 .ctlcard.plug .ctls,html.lay-b2 .ctlcard.plug .chips{display:none!important}
+html.lay-b2 .ctlcard .chip.w{height:48px!important;border-radius:16px!important;background:#1C3C58!important;border:1px solid #305574!important;color:#F5F8FC!important;font-size:17px!important;font-weight:600!important;box-shadow:none!important}
+html.lay-b2 .ctlcard .chip.w[aria-pressed=true]{background:#20E9F2!important;border-color:#20E9F2!important;color:#04212c!important}
+html.lay-b2 .ctlcard .chip.more{width:50px!important;height:48px!important;border-radius:50%!important;background:transparent!important}
+html.lay-b2 .ctlcard .chip.more::before{width:40px!important;height:40px!important;box-shadow:0 0 10px rgba(255,255,255,.15)}
+html.lay-b2 .side.adv .ctlcard .chip.more{box-shadow:0 0 0 2px #20E9F2 inset!important}
+html.lay-b2 .ctlcard .chip:not(.w):not(.more)[aria-pressed=true]{box-shadow:0 0 0 3px #20E9F2!important}
 /* bottom navigation */
 html.lay-b2 .dock{background:#0b2036!important;border-top:1px solid #305574!important}
 html.lay-b2 .dock button{color:#F5F8FC!important;font-size:15px!important;min-width:150px;border-radius:18px!important;transition:background .2s,color .2s}
@@ -709,8 +713,8 @@ html.lay-b2 .jsug p{font-size:22px!important}html.lay-b2 .jsug button{min-height
 html.lay-b2 .home .jcol .qsw{padding:10px 12px!important;gap:8px!important}html.lay-b2 .home .jcol .qsw::before{font-size:18px!important}
 html.lay-b2 .home .jcol .qs button{height:46px!important;font-size:15px!important}
 html.lay-b2 .lc{min-height:46px!important}
-html.lay-b2 .ctl{padding:10px 14px 12px;gap:8px}html.lay-b2 .ctlh strong{font-size:25px}html.lay-b2 .ctlh b{font-size:19px}
-html.lay-b2 .ctl .chip.w{height:44px!important}
+html.lay-b2 .ctlcard{padding:10px 14px 12px;gap:8px}html.lay-b2 .ctlh strong{font-size:25px}html.lay-b2 .ctlh b{font-size:19px}
+html.lay-b2 .ctlcard .chip.w{height:44px!important}
 html.lay-b2 .dock button{min-height:50px!important}
 }
 
@@ -719,10 +723,10 @@ html.lay-b2 .home .jcol .qsw,html.lay-b2 .home .jcol .jcard{grid-column:auto!imp
 html.lay-b2 .top small{order:1!important}
 html.lay-b2 .lc[data-on=true]{background:transparent!important}
 html.lay-b2 .lc[aria-pressed=true]{background:rgba(32,233,242,.07)!important}
-html.lay-b2 .ctl .slide,html.lay-b2 .ctl .lrow{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
-html.lay-b2 .ctl .slide input{border:0!important;box-shadow:none!important;outline:0;width:100%!important}
-html.lay-b2 .ctl .lrow{flex:1 1 auto!important;display:flex!important;min-width:0}
-html.lay-b2 .ctl .slide{flex:1 1 auto!important;width:100%!important;max-width:none!important}
+html.lay-b2 .ctlcard .slide,html.lay-b2 .ctlcard .lrow{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+html.lay-b2 .ctlcard .slide input{border:0!important;box-shadow:none!important;outline:0;width:100%!important}
+html.lay-b2 .ctlcard .lrow{flex:1 1 auto!important;display:flex!important;min-width:0}
+html.lay-b2 .ctlcard .slide{flex:1 1 auto!important;width:100%!important;max-width:none!important}
 html.lay-b2 .home .tabs{gap:6px!important}
 html.lay-b2 .home .tab{padding:0 5px 0 10px!important;gap:6px!important;font-size:15px!important;min-width:140px}
 html.lay-b2 .home .tab .ri svg{width:22px!important;height:22px!important}
@@ -1196,6 +1200,7 @@ function lightFixture(id) {
   applyLight(id);
 }
 function applyLight(id) {
+  { const te = document.querySelector('.tag[data-id="' + id + '"]'), L = LIGHTS[id], b = te && te.querySelector('b'); if (b && L) { b.textContent = L.name + (L.plug ? (L.on ? ' · On' : ' · Off') : L.on ? ' · ' + L.bri + '%' : ' · Off'); te.dataset.on = !!L.on; } }
   needsDraw = true;
   const b = built[id], l = LIGHTS[id]; if (!b) return;
   const k = l.bri / 100;
@@ -1891,7 +1896,7 @@ jf.insertAdjacentHTML('afterbegin', '<div class="jind"><b>JARVIS</b><span style=
 jf.querySelector('.orb').insertAdjacentHTML('afterend', '<div class="jbot" aria-hidden="true"></div>');
 jf.querySelector('.txt').insertAdjacentHTML('beforeend', '<div class="jwave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div><div class="jsub" id="jsub" aria-live="polite"></div>');
 // assistant states: idle, detecting, recognizing, listening, processing, speaking, suggesting. jState(name, subtitle)
-const JST = { detecting: 'Someone there', recognizing: 'Recognising…', listening: 'Listening', processing: 'Thinking…', speaking: 'Speaking', suggesting: 'Suggestion' };
+const JST = { recognizing: 'Recognising…', listening: 'Listening', processing: 'Thinking…', speaking: 'Speaking', error: 'Problem' };
 function jState(st, sub) {
   if (window.JB) JB.state(st);
   if (jf.dataset.st !== st) { jf.dataset.st = st; const e = jf.querySelector('#jst'); e.hidden = !JST[st]; e.textContent = JST[st] || ''; }
@@ -1921,9 +1926,9 @@ const JB = (() => {
     listening: { L: P([-1.55, -0.25, 0.7], [-0.2, 0.6, -0.5], [0.25, 0.25, 0.3, 0.35], 0.2), head: [0.12, 0, 0.06, 0], eye: 'open' },
     processing: { L: IDLE, R: P([0.7, -1.1, 1.15], [-0.6, -0.3, 0.5], [0.15, 0.75, 0.85, 0.9], 0.7), head: [-0.16, 0, -0.05, 0], eye: 'up' },
     speaking: { L: P([-1.75, -0.7, 0.6], [-0.2, 0.4, -0.2], [0.15, 0.15, 0.2, 0.25], 0.2), head: [0, 0, 0, 0], eye: 'open', talk: 1 },
-    suggesting: { L: P([-1.85, -0.6, 0.45], [0, 0.3, -0.2], [0.08, 0.08, 0.1, 0.15], 0.1), R: P([1.7, -0.75, 0.6], [0.1, -0.2, -2.15], [0, 1, 1, 1], 0.8), head: [0.05, -0.08, 0, 0], eye: 'happy' },
+    suggesting: { L: P([-1.85, -0.6, 0.45], [0, 0.3, -0.2], [0.08, 0.08, 0.1, 0.15], 0.1), R: P([1.35, -0.95, 0.75], [0.1, -0.2, -2.3], [0, 1, 1, 1], 0.8), head: [0.05, -0.08, 0, 0], eye: 'happy' },
     error: { L: P([-1.7, -0.85, 0.7], [-1.3, 0.2, -0.3], [0.15, 0.15, 0.2, 0.2], 0.15), head: [0.05, 0, 0.18, 0], eye: 'worried' },
-    success: { L: IDLE, R: P([1.7, -0.55, 0.6], [0, -1.3, 0], [1, 1, 1, 1], 0, 1), head: [-0.05, 0, 0, 0.05], eye: 'happy', flash: 1 },
+    success: { L: IDLE, R: P([1.65, -0.6, 0.6], [0, 1.15, 0.1], [1, 1, 1, 1], 0, 1), head: [-0.05, 0, 0, 0.05], eye: 'happy', flash: 1 },
     wave: { L: P([-1.8, 0.1, 0.5], [0, 0.2, -0.3], [0, 0, 0, 0.05], 0), R: mir(IDLE), head: [-0.05, 0, 0.05, 0.05], eye: 'happy', wave: 1 },
     stop: { L: P([-1.75, -0.15, 0.7], [0, 0, -0.15], [0, 0, 0, 0], 0), head: [0, 0, 0, 0], eye: 'open' },
   };
@@ -1990,7 +1995,7 @@ const JB = (() => {
     function size() {
       const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
       rd.setSize(w, h, false); cm.aspect = w / h;
-      const d = Math.max(5.5 / (0.536 * cm.aspect), 3.3 / 0.536); cm.position.set(0, 0.05, d); cm.lookAt(0, -0.3, 0); cm.updateProjectionMatrix(); R && (R.dirty = true);
+      const d = Math.max(4.9 / (0.536 * cm.aspect), 3.0 / 0.536); cm.position.set(0, 0.05, d); cm.lookAt(0, -0.3, 0); cm.updateProjectionMatrix(); R && (R.dirty = true);
     }
     return { rd, sc, cm, root, head, eyes, arcs, hands, glow, rim, cyan, cur, size, dirty: true };
   }
@@ -2034,7 +2039,7 @@ const JB = (() => {
         hc.t = lerp(hc.t, tg.t, k); hc.tu = lerp(hc.tu, tg.tu, k);
         h.g.position.copy(hc.p); h.g.rotation.set(hc.r[0], hc.r[1], hc.r[2]);
         h.fingers.forEach(([b, j], f) => { b.rotation.x = hc.c[f] * 1.5; j.rotation.x = hc.c[f] * 1.6; });
-        h.tb.rotation.set(hc.t * 0.9 * (1 - hc.tu), 0, h.s * 0.9 * (1 - hc.tu)); h.tj.rotation.x = hc.t * 0.8 * (1 - hc.tu);
+        h.tb.rotation.set(hc.t * 0.9 * (1 - hc.tu), 0, h.s * 0.9 * (1 - hc.tu)); h.tj.rotation.x = hc.t * 0.8 * (1 - hc.tu); h.tb.scale.setScalar(1 + hc.tu * 0.35); h.tb.position.y = 0.36 + hc.tu * 0.12;
       });
       R.rd.render(R.sc, R.cm);
     }
@@ -2140,7 +2145,7 @@ function fShow(say, happy) {
 function fHide() { F.shown = false; F.stare = false; jf.classList.remove('show', 'happy'); if (jf.classList.contains('panel')) fSleep(); }
 // resting state of the tablet panel: eyes closed, a hint, time and lights
 function fSleep() {
-  if (!F.on) { const i = fInfo(); jf.classList.remove('sleep', 'happy'); jf.querySelector('.say').textContent = i.part; jf.querySelector('.info').textContent = i.line; return; } // no camera: Jarvis is simply awake
+  if (!F.on) { const i = fInfo(); jf.classList.remove('sleep', 'happy'); jf.querySelector('.say').textContent = document.documentElement.classList.contains('lay-b2') ? '' : i.part; jf.querySelector('.info').textContent = i.line; return; } // no camera: Jarvis is simply awake
   jf.classList.add('sleep'); jf.classList.remove('happy'); const i = fInfo(); jf.querySelector('.say').textContent = F.on ? 'Look at me to start' : 'Face & look is off'; jf.querySelector('.info').textContent = i.line; }
 function fLayout() {
   // the companion always sits in the control panel (never on top of anything); smaller on narrow screens
@@ -2162,7 +2167,7 @@ function applyLayout() {
   // lights: list card on top, a separate control card below it (moved back for the classic layout)
   const side = home.querySelector('.side'), panel = side.querySelector('.panel');
   let ctl = $('#ctl');
-  if (!ctl) { ctl = document.createElement('section'); ctl.id = 'ctl'; ctl.className = 'ctl'; ctl.setAttribute('aria-label', 'Selected light'); ctl.innerHTML = '<div class="ctlh"><b id="ctln"></b><strong id="ctlv"></strong></div><div class="ctls"><svg class="sun s" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="sun l" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg></div>'; }
+  if (!ctl) { ctl = document.createElement('section'); ctl.id = 'ctl'; ctl.className = 'ctlcard'; ctl.setAttribute('aria-label', 'Selected light'); ctl.innerHTML = '<div class="ctlh"><b id="ctln"></b><strong id="ctlv"></strong></div><div class="ctls"><svg class="sun s" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="sun l" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg></div>'; }
   const moving = ['.lrow', '#chips', '#lsub', '#realrow', '#tstat'].map((q) => (q[0] === '#' ? $(q) : side.querySelector(q))).filter(Boolean);
   if (b2) { if (ctl.parentNode !== side) side.appendChild(ctl); const ss = ctl.querySelector('.ctls'); ss.insertBefore(moving[0], ss.querySelector('.sun.l')); moving.slice(1).forEach((e) => ctl.appendChild(e)); }
   else { moving.forEach((e) => panel.appendChild(e)); if (ctl.parentNode) ctl.remove(); }
