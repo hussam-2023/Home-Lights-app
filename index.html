@@ -398,29 +398,109 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--accent)}
 #jface.panel.compact .say{font-size:16px}
 #jface.panel.compact.sleep .say{font-size:14px}
 #jface.panel.compact .info{font-size:12px}
-/* v44: Jarvis layout (B2) for tablets: Jarvis column left, rooms on top, 3D room in the middle, lamp controls below */
+/* v45: tablet dashboard. Header, big room tabs, then Jarvis (23%) · 3D room (47%) · lights (30%). Classic layout via Settings */
+.tab .ri,.lc .ic,.lc small,#jface .jind,#jface .jwave,#jface .jsub,.jsug,.hclock,.chip.more{display:none}
 @media(min-width:900px){
-html.lay-b2 .home{grid-template-columns:360px minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr) auto!important}
-html.lay-b2 .home .jcol{grid-column:1;grid-row:1/4;display:flex;flex-direction:column;gap:12px;overflow:auto;min-height:0;padding-top:4px}
-html.lay-b2 .home .tabs{grid-column:2;grid-row:1;flex-direction:row!important;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:4px 0 12px!important;gap:8px;align-self:start}
-html.lay-b2 .home .tab{flex:none;min-height:44px;height:44px;border-radius:22px;padding:0 8px 0 16px;font-size:14px}
-html.lay-b2 .home .tab span{margin-left:8px}
-html.lay-b2 .home .stage{grid-column:2;grid-row:2}
-html.lay-b2 .home .side{grid-column:2;grid-row:3;margin-top:12px!important;align-self:stretch}
-html.lay-b2 .home .jcol .qsw{padding:14px;border-radius:22px;background:var(--panel);border:1px solid var(--line);display:grid;gap:10px}
-html.lay-b2 .home .jcol .qsw::before{content:'Scenes';font-size:12px;font-weight:600;color:var(--muted)}
-html.lay-b2 .home .jcol .qs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-html.lay-b2 .home .jcol .qs button,html.lay-b2 .home .jcol .qall{height:46px;border-radius:16px;justify-content:center;width:100%}
-html.lay-b2 .home .side .panel{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;column-gap:16px!important}
-html.lay-b2 .home .side .panel .lamps{grid-column:1;grid-row:1/3;max-height:112px;overflow:auto}
-html.lay-b2 .home .side .panel .lrow{grid-column:2;grid-row:1}
-html.lay-b2 .home .side .panel .chips{grid-column:2;grid-row:2}
-html.lay-b2 .home .side .panel>.sub,html.lay-b2 .home .side .panel>#realrow{grid-column:1/3}
-html.lay-b2 #jface.panel{grid-template-columns:1fr;justify-items:center;text-align:center;padding:26px 16px 18px;margin:0;gap:12px}
-html.lay-b2 #jface.panel .orb{width:124px;grid-row:auto}
-html.lay-b2 #jface.panel .say{font-size:26px}
+html.lay-b2 .app{grid-template-rows:auto minmax(0,1fr) auto}
+html.lay-b2 .top{padding:14px 22px 10px;gap:22px;justify-content:flex-start}
+html.lay-b2 .top>div:not(.hclock):not(.topbtns){flex:1;min-width:0}
+html.lay-b2 .hclock{display:grid;gap:2px;padding-right:22px;border-right:1px solid var(--line)}
+html.lay-b2 .hclock b{font:600 32px/1 'Space Grotesk',Inter,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+html.lay-b2 .hclock span{font-size:14px;color:var(--muted)}
+html.lay-b2 .top h1{font:600 28px/1.15 'Space Grotesk',Inter,sans-serif;letter-spacing:-.02em;margin:0;order:-1}
+html.lay-b2 .top>div:not(.hclock):not(.topbtns){display:flex;flex-direction:column}
+html.lay-b2 .top small{font-size:15px;margin-top:4px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+html.lay-b2 .top small .conn{display:inline-flex;align-items:center;gap:6px}
+html.lay-b2 .top small .conn::before{content:'';width:8px;height:8px;border-radius:50%;background:#e0a545}
+html.lay-b2 .top small .conn[data-s=ok]::before{background:#3ddc84;box-shadow:0 0 8px #3ddc84}
+html.lay-b2 .top small .conn[data-s=bad]::before{background:#ff6b6b}
+html.lay-b2 .allbtn{height:52px!important;padding:0 22px!important;border-radius:26px!important;font-size:16px!important;font-weight:600}
+html.lay-b2 .home{grid-template-columns:minmax(260px,23fr) minmax(0,47fr) minmax(320px,30fr)!important;grid-template-rows:auto minmax(0,1fr)!important;gap:0 16px!important;padding:0 18px 14px!important}
+html.lay-b2 .home .tabs{grid-column:1/4;grid-row:1;flex-direction:row!important;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:2px 0 14px!important;gap:10px;align-self:start}
+html.lay-b2 .home .tab{flex:none;height:60px!important;min-height:60px;border-radius:18px;padding:0 10px 0 14px!important;font-size:17px!important;gap:10px;border-color:transparent;background:#171b22;color:var(--ink)}
+html.lay-b2 .home .tab[aria-pressed=true]{background:#262016;border-color:rgba(255,180,92,.55);box-shadow:0 0 0 1px rgba(255,180,92,.25),0 8px 24px rgba(0,0,0,.25)}
+html.lay-b2 .home .tab::before{display:none!important}
+html.lay-b2 .home .tab .ri{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:#222833}
+html.lay-b2 .home .tab[data-lit=true] .ri{background:rgba(255,180,92,.16);color:#ffb45c}
+html.lay-b2 .home .tab .ri svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html.lay-b2 .home .tab span{margin-left:2px!important;font-size:14px;color:var(--muted)}
+html.lay-b2 .home .tab .rpow{width:44px;height:44px;margin-left:6px;font-size:17px}
+html.lay-b2 .home .jcol{grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:12px;overflow-y:auto;min-height:0;scrollbar-width:none}
+html.lay-b2 .home .stage{grid-column:2!important;grid-row:2!important;border-radius:26px!important;border:0!important;background:radial-gradient(120% 90% at 50% 35%,#1b212b,#0f1217)}
+html.lay-b2 .home .side{grid-column:3!important;grid-row:2!important;position:static!important;margin:0!important;align-self:stretch!important;min-height:0;display:flex;flex-direction:column}
+html.lay-b2 .home .side .panel{flex:1;min-height:0;display:flex!important;flex-direction:column;gap:14px!important;padding:16px!important;border:0;border-radius:26px;background:#151920!important}
+html.lay-b2 .home .side .panel .lamps{flex:1;min-height:96px;overflow-y:auto;display:grid!important;grid-template-columns:1fr 1fr;grid-auto-rows:max-content;gap:10px;align-content:start;padding:2px;scrollbar-width:thin}
+html.lay-b2 .lc{height:auto!important;min-height:108px;max-width:none!important;display:grid!important;grid-template-columns:auto 1fr auto;grid-template-areas:'ic . t' 'nm nm nm' 'pc pc pc';align-content:start;align-items:center;gap:4px 8px;padding:12px!important;border-radius:18px!important;border:1px solid transparent!important;background:#1d222b!important;color:var(--ink)!important;text-align:left;font-size:17px!important}
+html.lay-b2 .lc .ic{display:block;grid-area:ic;margin-bottom:6px;width:34px;height:34px;border-radius:50%;background:#2a313c;position:relative}
+html.lay-b2 .lc .ic::after{content:'';position:absolute;inset:11px;border-radius:50%;background:#56606e}
+html.lay-b2 .lc[data-on=true]{background:#262016!important}
+html.lay-b2 .lc[data-on=true] .ic{background:color-mix(in srgb,var(--c) 28%,transparent)}
+html.lay-b2 .lc[data-on=true] .ic::after{background:var(--c);box-shadow:0 0 12px var(--c)}
+html.lay-b2 .lc[aria-pressed=true]{border-color:rgba(255,180,92,.8)!important;box-shadow:0 0 0 1px rgba(255,180,92,.35)}
+html.lay-b2 .lc[data-na=true]{opacity:.55}
+html.lay-b2 .lc span{grid-area:nm;white-space:normal!important;overflow:visible!important;line-height:1.2;font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+html.lay-b2 .lc small{display:block;grid-area:pc;font-size:14px;color:var(--muted)}
+html.lay-b2 .lc[data-on=true] small{color:#ffbf73;font-weight:600}
+html.lay-b2 .lc .t{grid-area:t;align-self:start;position:relative;width:52px!important;height:30px!important;border-radius:15px!important;background:#2f3642!important;display:block!important;transition:background .2s}
+html.lay-b2 .lc .t::before{content:''!important;position:absolute;left:3px;top:3px;width:24px!important;height:24px!important;border-radius:50%;background:#8a93a0!important;box-shadow:none!important;transition:left .2s}
+html.lay-b2 .lc .t::after{content:'';position:absolute;inset:-10px -6px}
+html.lay-b2 .lc[data-on=true] .t{background:color-mix(in srgb,var(--c) 75%,#000)!important}
+html.lay-b2 .lc[data-on=true] .t::before{left:25px;background:#fff!important}
+html.lay-b2 .lc.room{min-height:52px;grid-template-columns:1fr;grid-template-areas:none;align-content:center;justify-items:center;font-size:15px!important}
+html.lay-b2 .side .panel .lrow{gap:12px}
+html.lay-b2 .side .pwr{width:60px!important;height:60px!important;border-radius:18px}
+html.lay-b2 .side .slide,html.lay-b2 .side .slide input{height:60px!important;border-radius:18px}
+html.lay-b2 .side .slabel b{font-size:18px}
+html.lay-b2 .side .slabel strong{font:600 24px 'Space Grotesk',Inter,sans-serif}
+html.lay-b2 .side .chips{display:flex;flex-wrap:wrap;gap:6px}
+html.lay-b2 .side .chip{width:40px!important;height:40px!important;flex:none}
+html.lay-b2 .side .chip.w{flex:1 0 calc(33.33% - 4px)!important;height:48px!important;font-size:15px;border-radius:14px}
+html.lay-b2 .side .chip.more{display:grid;place-items:center;width:40px!important;padding:0;border-radius:50%;letter-spacing:1px;background:#232a35;color:var(--ink);font-size:14px;font-weight:600}
+html.lay-b2 .side .panel:not(.adv) .chip.cx{display:none}
+html.lay-b2 .side .panel .sub{font-size:14px}
+html.lay-b2 .home .jcol .qsw{padding:16px;border-radius:24px;background:#151920;display:grid;gap:10px}
+html.lay-b2 .home .jcol .qsw::before{content:'Scenes';font:600 20px 'Space Grotesk',Inter,sans-serif}
+html.lay-b2 .home .jcol .qs{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;overflow:visible;padding:0}
+html.lay-b2 .home .jcol .qs button,html.lay-b2 .home .jcol .qall{height:52px!important;border-radius:16px!important;justify-content:center;width:100%;font-size:15px!important;padding:0 10px!important;white-space:normal;line-height:1.15;text-align:center}
+html.lay-b2 .jsug{display:grid;gap:12px;padding:16px;border-radius:24px;background:#221c14;border:1px solid rgba(255,180,92,.35)}
+html.lay-b2 .jsug[hidden]{display:none}
+html.lay-b2 .jsug p{margin:0;font-size:17px;line-height:1.4}
+html.lay-b2 .jsug div{display:flex;gap:8px}
+html.lay-b2 .jsug button{flex:1;min-height:48px;border-radius:24px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:15px;font-weight:600}
+html.lay-b2 .jsug button:first-child{background:#ffb45c;border:0;color:#1a1208}
+html.lay-b2 #jface.panel{grid-template-columns:1fr;justify-items:center;text-align:center;padding:16px 14px 16px;margin:0;gap:10px;border:0;border-radius:24px;background:#151920}
+html.lay-b2 #jface.panel .orb{width:92px;grid-row:auto;transition:width .5s cubic-bezier(.2,.9,.3,1.2)}
+html.lay-b2 #jface.panel:not(.sleep) .orb{width:124px}
+html.lay-b2 #jface.panel .say{font-size:24px}
+html.lay-b2 #jface.panel.sleep .say{font-size:18px}
+html.lay-b2 #jface.panel .info{font-size:15px}
 html.lay-b2 #jface.panel .acts{justify-content:center}
+html.lay-b2 #jface.panel .acts button{min-height:44px;font-size:14px}
 html.lay-b2 #jface.panel [data-ja="close"]{display:none}
+html.lay-b2 #jface .jind{display:flex;gap:6px;justify-self:stretch;justify-content:space-between;align-items:center}
+html.lay-b2 #jface .jind:has(.jst:not([hidden])) b{display:none}
+html.lay-b2 #jface .jind b{font:600 12px Inter,sans-serif;letter-spacing:.08em;color:var(--muted)}
+html.lay-b2 #jface .jind i{font-style:normal;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;background:#222833;color:var(--muted);font-size:12px;font-weight:600}
+html.lay-b2 #jface .jind i::before{content:'';width:7px;height:7px;border-radius:50%;background:#56606e}
+html.lay-b2 #jface .jind i[data-on=true]{color:#6fdc9a;background:rgba(61,220,132,.12)}
+html.lay-b2 #jface .jind i[data-on=true]::before{background:#3ddc84;box-shadow:0 0 6px #3ddc84}
+html.lay-b2 #jface .jind .jst{color:#ffbf73;background:rgba(255,180,92,.14)}
+html.lay-b2 #jface .jind .jst::before{background:#ffb45c}
+html.lay-b2 #jface .jwave{display:none;gap:4px;height:26px;align-items:center}
+html.lay-b2 #jface[data-st=listening] .jwave,html.lay-b2 #jface[data-st=speaking] .jwave,html.lay-b2 #jface[data-st=processing] .jwave{display:flex}
+html.lay-b2 #jface .jwave span{width:4px;height:30%;border-radius:2px;background:#ffb45c;animation:jwv 1s ease-in-out infinite}
+html.lay-b2 #jface .jwave span:nth-child(2){animation-delay:-.2s}html.lay-b2 #jface .jwave span:nth-child(3){animation-delay:-.4s}html.lay-b2 #jface .jwave span:nth-child(4){animation-delay:-.6s}html.lay-b2 #jface .jwave span:nth-child(5){animation-delay:-.8s}
+html.lay-b2 #jface[data-st=processing] .jwave span{animation-duration:.5s;opacity:.6}
+@keyframes jwv{0%,100%{height:25%}50%{height:100%}}
+html.lay-b2 #jface .jsub{display:block;font-size:15px;color:var(--ink);opacity:.85;min-height:0;max-width:100%}
+html.lay-b2 #jface .jsub:empty{display:none}
+html.lay-b2 #jface[data-st=detecting] .halo{opacity:.35}
+html.lay-b2 #jface[data-st=recognizing] .ring{animation-duration:1.5s}
+html.lay-b2 .dock{padding:8px 18px calc(8px + env(safe-area-inset-bottom,0px));gap:10px;justify-content:center}
+html.lay-b2 .dock button{max-width:150px;min-height:56px;font-size:13px!important;gap:4px;border-radius:16px}
+html.lay-b2 .dock button[aria-current=page]{background:#221c14;color:#ffbf73}
+html.lay-b2 .dock svg{width:26px;height:26px}
+@media(max-height:760px){html.lay-b2 .lc{min-height:92px;padding:10px!important}html.lay-b2 .lc .ic{width:28px;height:28px;margin-bottom:2px}html.lay-b2 .lc .ic::after{inset:9px}html.lay-b2 .top{padding:8px 22px 6px}html.lay-b2 .hclock b{font-size:28px}html.lay-b2 .top h1{font-size:26px}html.lay-b2 .home .tab{height:54px!important;min-height:54px}html.lay-b2 .dock button{min-height:50px}html.lay-b2 #jface.panel:not(.sleep) .orb{width:104px}}
 }
 /* v44: Jarvis has hands and answers with gestures */
 #jface .hand{position:absolute;width:44%;aspect-ratio:1;bottom:-10%;z-index:2;transition:transform .45s cubic-bezier(.2,.9,.3,1.3),opacity .4s,bottom .45s,left .45s,right .45s;filter:drop-shadow(0 0 8px rgba(255,190,120,.55));animation:jbob 3.2s ease-in-out infinite}
@@ -548,7 +628,7 @@ html.lay-b2 #jface.panel [data-ja="close"]{display:none}
     <section class="card"><div class="row"><div><h3>Face &amp; look</h3><span class="sub">The screen notices when someone looks at it and reacts, and can greet the people you add by name. Everything runs on this device: no picture leaves it, and face data is stored only here.</span></div><button class="sw sm" id="ftog" aria-pressed="false" aria-label="Face and look"></button></div>
       <div class="set"><div>People this screen knows<span class="sub" id="fpeople">Nobody added yet</span></div><button class="pill" id="faddbtn">Add person</button></div>
       <p class="sub" id="fmsg"></p></section>
-    <section class="card"><div class="row"><div><h3>Jarvis layout</h3><span class="sub">On tablets: Jarvis and scenes on the left, rooms on top, your 3D room in the middle. Off: the classic layout with the room list on the left.</span></div><button class="sw sm" id="laytog" aria-pressed="true" aria-label="Jarvis layout"></button></div></section>
+    <section class="card"><div class="row"><div><h3>Dashboard layout</h3><span class="sub">On tablets: header with time, big room tabs, Jarvis on the left, your 3D room in the middle and the lights on the right. Off: the classic layout.</span></div><button class="sw sm" id="laytog" aria-pressed="true" aria-label="Jarvis layout"></button></div></section>
     <section class="card"><h3>Wall display</h3><div class="set"><div>Clock screen when idle<span class="sub">after 2 minutes without touching, show the time, weather and quick buttons. Ideal for the wall tablet.</span></div><button class="sw sm" id="walltog" aria-pressed="false" aria-label="Clock screen when idle"></button></div></section>
     <section class="card"><div class="row"><h3>Server</h3><button class="pill" id="logbtn">Show log</button></div><pre id="logbox" hidden style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;line-height:1.45;max-height:40vh;overflow:auto;margin:8px 0 0;color:var(--muted)"></pre></section>
     <section class="card"><h3>About</h3><div class="set"><div>Home Lights 3D<span class="sub" id="m-ver"></span></div></div></section>
@@ -667,6 +747,16 @@ let room = 'living', sel = 'w1';
 const ids = Object.keys(LIGHTS);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+const RICONS = { sofa: '<path d="M4 12V9a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3M3 12h18v5H3zM5 17v2M19 17v2"/>', dine: '<path d="M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-2 6 0 8v10"/>', pot: '<path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM2 10h20M9 6V4M15 6V4"/>', bed: '<path d="M3 18V7M3 14h18v4M21 18v-6a2 2 0 0 0-2-2h-8v4M7 11.5h.01"/>', desk: '<path d="M3 5h18v11H3zM8 20h8M12 16v4"/>', star: '<path d="M12 4l2.3 4.7 5.2.8-3.8 3.6.9 5.2-4.6-2.4-4.6 2.4.9-5.2L4.5 9.5l5.2-.8z"/>', bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>' };
+function roomIcon(r) {
+  const n = (r + ' ' + ((ROOMS[r] && ROOMS[r].name) || '')).toLowerCase();
+  const k = /living|wohn|lounge/.test(n) ? 'sofa' : /dining|ess/.test(n) ? 'dine' : /kitchen|küche|kuche/.test(n) ? 'pot' : /bed|schlaf/.test(n) ? 'bed' : /office|büro|buro|work|desk/.test(n) ? 'desk' : /kid|child|guest|gast/.test(n) ? 'star' : 'bulb';
+  return '<i class="ri" aria-hidden="true"><svg viewBox="0 0 24 24">' + RICONS[k] + '</svg></i>';
+}
+function lampNA(k) { // every real bulb linked to this light reports offline
+  if (!tkey || !tdevs.length) return false;
+  const l = tlist(k); return !!l.length && l.every((id) => { const d = tdevs.find((x) => x.id === id); return d && d.online === false; });
+}
 function renderUI() {
   needsDraw = true;
   const on = ids.filter((k) => LIGHTS[k].on).length;
@@ -676,7 +766,7 @@ function renderUI() {
   $('#alltxt').textContent = on ? 'All off' : 'All on'; $('#alloff').dataset.any = !!on;
   $('#tabs').innerHTML = Object.keys(ROOMS).map((r) => {
     const inR = ids.filter((k) => LIGHTS[k].room === r);
-    return '<button class="tab" data-room="' + r + '" data-lit="' + inR.some((k) => LIGHTS[k].on) + '" aria-pressed="' + (r === room) + '">' + esc(ROOMS[r].name) + '<span>' + inR.filter((k) => LIGHTS[k].on).length + '/' + inR.length + '</span><b class="rpow" data-rpow="' + r + '" role="button" aria-label="' + esc(ROOMS[r].name) + (inR.some((k) => LIGHTS[k].on) ? ' off' : ' on') + '">⏻</b></button>';
+    return '<button class="tab" data-room="' + r + '" data-lit="' + inR.some((k) => LIGHTS[k].on) + '" aria-pressed="' + (r === room) + '">' + roomIcon(r) + esc(ROOMS[r].name) + '<span>' + inR.filter((k) => LIGHTS[k].on).length + '/' + inR.length + '</span><b class="rpow" data-rpow="' + r + '" role="button" aria-label="' + esc(ROOMS[r].name) + (inR.some((k) => LIGHTS[k].on) ? ' off' : ' on') + '">⏻</b></button>';
   }).join('');
   const l = LIGHTS[sel];
   $('#lname').textContent = l.name;
@@ -686,17 +776,20 @@ function renderUI() {
   $('#briv').textContent = l.plug ? (l.on ? 'On' : 'Off') : l.on ? l.bri + '%' : 'Off';
   document.documentElement.style.setProperty('--accent', l.color);
   $('#chips').innerHTML = WHITES.map((c) => '<button class="chip w" data-c="' + c[0] + '" aria-label="' + c[1] + '" aria-pressed="' + (l.color === c[0]) + '" style="background:' + c[0] + '">' + c[1].split(' ')[0] + '</button>').join('') +
-    COLOURS.concat((store.get('favs') || []).map((c) => [c, 'Your colour'])).map((c) => '<button class="chip" data-c="' + c[0] + '" aria-label="' + c[1] + '" aria-pressed="' + (l.color === c[0]) + '" style="background:' + c[0] + '"></button>').join('') +
-    '<label class="chip add" aria-label="Pick your own colour">+<input type="color" id="cpick" value="' + l.color + '" style="position:absolute;opacity:0;width:1px;height:1px"></label>';
+    COLOURS.concat((store.get('favs') || []).map((c) => [c, 'Your colour'])).map((c, i) => '<button class="chip' + (i >= COLOURS.length ? ' cx' : '') + '" data-c="' + c[0] + '" aria-label="' + c[1] + '" aria-pressed="' + (l.color === c[0]) + '" style="background:' + c[0] + '"></button>').join('') +
+    '<button class="chip more" id="cmore" aria-label="More colours" aria-expanded="' + !!document.querySelector('.side .panel.adv') + '">' + (document.querySelector('.side .panel.adv') ? '×' : '•••') + '</button>' +
+    '<label class="chip add cx" aria-label="Pick your own colour">+<input type="color" id="cpick" value="' + l.color + '" style="position:absolute;opacity:0;width:1px;height:1px"></label>';
   document.querySelectorAll('.tag').forEach((t) => t.setAttribute('aria-pressed', t.dataset.id === sel));
   $('#bri').disabled = !!l.plug; $('#chips').hidden = false; $('#chips').style.visibility = l.plug ? 'hidden' : '';
   // lights in this room, as big tappable chips (easier than tapping the 3D lamp)
   const inRoom = ids.filter((k) => LIGHTS[k].room === room), roomOn = inRoom.some((k) => LIGHTS[k].on);
-  $('#lamps').innerHTML = inRoom.map((k) => '<button class="lc" data-id="' + k + '" aria-pressed="' + (k === sel) + '" data-on="' + LIGHTS[k].on + '" style="--c:' + (LIGHTS[k].plug ? '#3ddc84' : LIGHTS[k].color) + '"><span>' + esc(LIGHTS[k].name) + '</span><i class="t" data-tog="' + k + '" role="button" aria-label="Switch ' + esc(LIGHTS[k].name) + (LIGHTS[k].on ? ' off' : ' on') + '"></i></button>').join('') +
+  $('#lamps').innerHTML = inRoom.map((k) => '<button class="lc" data-id="' + k + '" aria-pressed="' + (k === sel) + '" data-on="' + LIGHTS[k].on + '" style="--c:' + (LIGHTS[k].plug ? '#3ddc84' : LIGHTS[k].color) + '" data-na="' + lampNA(k) + '"><i class="ic" aria-hidden="true"></i><span>' + esc(LIGHTS[k].name) + '</span><small>' + (lampNA(k) ? 'Offline' : LIGHTS[k].plug ? (LIGHTS[k].on ? 'On' : 'Off') : LIGHTS[k].on ? LIGHTS[k].bri + '%' : 'Off') + '</small><i class="t" data-tog="' + k + '" role="button" aria-label="Switch ' + esc(LIGHTS[k].name) + (LIGHTS[k].on ? ' off' : ' on') + '"></i></button>').join('') +
     (tkey ? '<button class="lc room" id="timerbtn" aria-label="Sleep timer">⏱ Timer</button>' : '') +
     (tkey && tdevs.length && tlist(sel).length ? '<button class="lc room" id="tedit2" aria-label="Change which real bulb this light controls">⚙ Bulb</button>' : '');
   renderQS();
   renderLink();
+  if (window.hdr) hdr();
+  if (window.sugUpdate) sugUpdate();
 }
 
 $('#tabs').addEventListener('click', (e) => {
@@ -707,7 +800,9 @@ $('#tabs').addEventListener('click', (e) => {
 $('#power').addEventListener('click', () => { LIGHTS[sel].on = !LIGHTS[sel].on; applyLight(sel); sendReal(sel, 'power'); renderUI(); });
 $('#bri').addEventListener('input', (e) => { const l = LIGHTS[sel]; l.bri = +e.target.value; l.on = true; $('#briv').textContent = l.bri + '%'; e.target.style.setProperty('--p', l.bri + '%'); applyLight(sel); sendReal(sel, 'bri'); $('#power').setAttribute('aria-pressed', true); });
 $('#bri').addEventListener('change', renderUI);
-$('#chips').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (!b) return; LIGHTS[sel].color = b.dataset.c; LIGHTS[sel].on = true; applyLight(sel); sendReal(sel, 'color'); renderUI(); });
+$('#chips').addEventListener('click', (e) => { const b = e.target.closest('.chip');
+  if (b && b.id === 'cmore') { document.querySelector('.side .panel').classList.toggle('adv'); renderUI(); return; }
+  if (!b || !b.dataset.c) return; LIGHTS[sel].color = b.dataset.c; LIGHTS[sel].on = true; applyLight(sel); sendReal(sel, 'color'); renderUI(); });
 $('#chips').addEventListener('change', (e) => {
   if (e.target.id !== 'cpick') return;
   const c = e.target.value.toUpperCase(), favs = (store.get('favs') || []).filter((x) => x !== c);
@@ -1237,7 +1332,7 @@ $('#keyform').addEventListener('submit', async (e) => {
 tLoad();
 
 /* ---------- Sections (bottom bar) ---------- */
-const APP_VER = 'v44';
+const APP_VER = 'v45';
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 $('#m-ver').textContent = 'Version ' + APP_VER;
 let view = 'home';
@@ -1246,6 +1341,7 @@ function showView(v) {
   ['home', 'scenes', 'plants', 'energy', 'more'].forEach((k) => { $('#v-' + k).hidden = k !== v; });
   document.querySelectorAll('#dock button').forEach((b) => { if (b.dataset.v === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   $('#ptitle-h').textContent = v === 'energy' ? 'Energy' : v === 'more' ? 'Settings' : v === 'scenes' ? 'Scenes' : v === 'plants' ? 'Plants & sensors' : 'My Home';
+  if (window.hdr) hdr();
   if (v === 'plants') plLoad();
   if (v === 'energy') eLoad();
   if (v === 'scenes') scLoad();
@@ -1546,6 +1642,16 @@ jf.addEventListener('click', (e) => {
 });
 // Jarvis answers with its hands: wave (hello), up (thumbs up, done), stop (open palms, all off), point (towards the room)
 let jHT = 0;
+jf.insertAdjacentHTML('afterbegin', '<div class="jind"><b>JARVIS</b><span style="display:flex;gap:6px"><i class="jst" id="jst" hidden></i><i id="jcam" data-on="false">Camera</i><i id="jmic" data-on="false">Mic</i></span></div>');
+jf.querySelector('.txt').insertAdjacentHTML('beforeend', '<div class="jwave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div><div class="jsub" id="jsub" aria-live="polite"></div>');
+// assistant states: idle, detecting, recognizing, listening, processing, speaking, suggesting. jState(name, subtitle)
+const JST = { detecting: 'Someone there', recognizing: 'Recognising…', listening: 'Listening', processing: 'Thinking…', speaking: 'Speaking', suggesting: 'Suggestion' };
+function jState(st, sub) {
+  if (jf.dataset.st !== st) { jf.dataset.st = st; const e = jf.querySelector('#jst'); e.hidden = !JST[st]; e.textContent = JST[st] || ''; }
+  if (sub !== undefined) jf.querySelector('#jsub').textContent = sub;
+}
+window.jState = jState; window.jMic = (on) => jf.querySelector('#jmic').dataset.on = !!on;
+setInterval(() => { jf.querySelector('#jcam').dataset.on = !!(typeof CAM !== 'undefined' && CAM.stream); }, 1500);
 function jHand(kind, ms) {
   jf.classList.remove('h-wave', 'h-up', 'h-stop', 'h-point'); void jf.offsetWidth;
   jf.classList.add('h-' + kind); clearTimeout(jHT); jHT = setTimeout(() => jf.classList.remove('h-' + kind), ms || 2200);
@@ -1654,14 +1760,58 @@ function applyLayout() {
   const b2 = store.get('layout') !== 'classic' && matchMedia('(min-width:900px)').matches;
   document.documentElement.classList.toggle('lay-b2', b2);
   let jcol = home.querySelector('.jcol');
-  if (!jcol) { jcol = document.createElement('aside'); jcol.className = 'jcol'; jcol.setAttribute('aria-label', 'Jarvis'); home.prepend(jcol); }
+  if (!jcol) { jcol = document.createElement('aside'); jcol.className = 'jcol'; jcol.setAttribute('aria-label', 'Jarvis'); jcol.innerHTML = '<section class="jsug" id="jsug" hidden aria-label="Suggestion"><p></p><div><button data-sg="go">Apply</button><button data-sg="adj">Adjust</button><button data-sg="no">Dismiss</button></div></section>'; home.prepend(jcol); }
+  if (!$('#hclock')) document.querySelector('.top').insertAdjacentHTML('afterbegin', '<div class="hclock" id="hclock" aria-live="off"><b></b><span></span></div>');
   jcol.hidden = !b2;
   if (b2) { if (qsw.parentNode !== jcol) jcol.appendChild(qsw); }
   else if (qsw.parentNode !== home) home.insertBefore(qsw, stage);
-  fLayout(); if (typeof needsDraw !== 'undefined') needsDraw = true; window.dispatchEvent(new Event('resize'));
+  fLayout(); hdr(); if (!b2) { $('#ptitle-h').textContent = 'My Home'; renderUI(); } else sugUpdate();
+  if (typeof needsDraw !== 'undefined') needsDraw = true; window.dispatchEvent(new Event('resize'));
   const lt = $('#laytog'); if (lt) lt.setAttribute('aria-pressed', store.get('layout') !== 'classic');
 }
 matchMedia('(min-width:900px)').addEventListener('change', applyLayout);
+// header on the tablet: time and date, greeting, lights on, connection
+function hdr() { try { hdr0(); } catch (e) {} }
+function hdr0() {
+  if (!document.documentElement.classList.contains('lay-b2')) return;
+  const d = new Date(), c = $('#hclock');
+  if (c) { c.querySelector('b').textContent = d.toTimeString().slice(0, 5); c.querySelector('span').textContent = d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }); }
+  if (typeof view !== 'undefined' && view !== 'home') return;
+  const i = fInfo(), on = ids.filter((k) => LIGHTS[k].on).length;
+  $('#ptitle-h').textContent = i.part + (F.who ? ', ' + F.who : '');
+  const cs = !navigator.onLine ? ['bad', 'Offline'] : !tkey ? ['', 'Helper not linked'] : tdevs.length ? ['ok', 'Connected'] : ['', 'Connecting…'];
+  $('#summary').innerHTML = esc(on ? on + (on === 1 ? ' light on' : ' lights on') : 'All lights off') + ' · <span class="conn" data-s="' + cs[0] + '">' + esc(cs[1]) + '</span>';
+}
+window.hdr = hdr; setInterval(hdr, 20000); addEventListener('online', hdr); addEventListener('offline', hdr);
+// contextual suggestions from the real state of the lights
+let SUG = null;
+function sugPick() {
+  const h = new Date().getHours(), R = ROOMS[room]; if (!R) return null;
+  const inR = ids.filter((k) => LIGHTS[k].room === room), lit = inR.filter((k) => LIGHTS[k].on && !LIGHTS[k].plug), rn = R.name.toLowerCase();
+  const dis = store.get('sugdis') || {}, ok = (id) => !(dis[id] && Date.now() - dis[id] < 3 * 3600e3);
+  const scene = (re) => ((typeof sc !== 'undefined' && sc.scenes) || []).find((x) => !x.routine && re.test(x.name));
+  if ((h >= 23 || h < 5) && ids.some((k) => LIGHTS[k].on) && ok('night')) { const g = scene(/good ?night|night/i); return { id: 'night', text: "It's late. Shall I switch everything off for the night?", go: () => (g ? runScene(g.id) : $('#alloff').click()) }; }
+  if (h >= 21 && lit.some((k) => LIGHTS[k].bri > 45) && ok('dim-' + room)) return { id: 'dim-' + room, text: 'Would you like me to dim the ' + rn + ' lights to 40%?', go: () => { lit.forEach((k) => { LIGHTS[k].bri = 40; applyLight(k); sendReal(k, 'bri'); }); renderUI(); } };
+  if (h >= 16 && h < 23 && !inR.some((k) => LIGHTS[k].on) && ok('eve-' + room)) { const e = scene(/evening/i); if (e) return { id: 'eve-' + room, text: "It's getting dark. Start the " + e.name + ' scene?', go: () => runScene(e.id) }; }
+  return null;
+}
+let sugT = 0;
+function sugUpdate() {
+  clearTimeout(sugT); sugT = setTimeout(() => { try {
+    const box = $('#jsug'); if (!box) return;
+    SUG = sugPick(); box.hidden = !SUG;
+    if (SUG) box.querySelector('p').textContent = SUG.text;
+    if (!F.shown || jf.dataset.st === 'idle' || jf.dataset.st === 'suggesting' || !jf.dataset.st) jState(SUG ? 'suggesting' : 'idle');
+  } catch (e) {} }, 300);
+}
+window.sugUpdate = sugUpdate; setInterval(sugUpdate, 60000);
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-sg]'); if (!b || !SUG) return;
+  const a = b.dataset.sg, dis = store.get('sugdis') || {};
+  if (a === 'go') { jHand('up'); SUG.go(); }
+  if (a === 'adj') { const k = ids.find((x) => LIGHTS[x].room === room && LIGHTS[x].on) || sel; sel = k; renderUI(); const r = $('#bri'); if (r) r.focus(); return; }
+  dis[SUG.id] = Date.now(); store.set('sugdis', dis); sugUpdate();
+});
 setTimeout(applyLayout, 0);
 setInterval(() => { if (F.shown) { jf.classList.add('blink'); setTimeout(() => jf.classList.remove('blink'), 140); } }, 4200);
 let fTs = 0;
@@ -1670,7 +1820,8 @@ function fTick() {
   let r; fTs = Math.max(fTs + 1, performance.now()); try { r = F.lm.detectForVideo(F.video, fTs); } catch (e) { return; }
   const lm = r.faceLandmarks && r.faceLandmarks[0], now = Date.now();
   const calm = () => F.shown && now - F.lastSeen > 6000 && now - (F.awakeAt || 0) > 8000; // no flickering: stay a while, leave slowly
-  if (!lm) { if (calm()) fHide(); F.lookSince = 0; return; }
+  if (!lm) { if (calm()) fHide(); F.lookSince = 0; if (!F.shown && jf.dataset.st === 'detecting') jState('idle'); return; }
+  if (!F.shown && jf.dataset.st !== 'recognizing') jState('detecting');
   F.lastSeen = now;
   // looking = face turned toward the screen and close enough: nose centred between the eyes
   const L = lm[33], R = lm[263], N = lm[1], eyeDist = Math.hypot(R.x - L.x, R.y - L.y), midX = (L.x + R.x) / 2;
@@ -1684,7 +1835,9 @@ function fTick() {
   const held = now - F.lookSince;
   if (held >= 1000 && !F.shown) {
     fShow('greet', true);
-    if (F.people.length && (!F.who || now - F.whoAt > 60000)) fDescriptor().then((d) => { const n = d && fMatch(d); if (n) { F.who = n; F.whoAt = Date.now(); window.currentPerson = n; if (F.shown) fShow('greet', true); } }).catch(() => {});
+    if (F.people.length && (!F.who || now - F.whoAt > 60000)) jState('recognizing');
+    else jState(SUG ? 'suggesting' : 'idle');
+    if (F.people.length && (!F.who || now - F.whoAt > 60000)) fDescriptor().then((d) => { jState(SUG ? 'suggesting' : 'idle'); const n = d && fMatch(d); if (n) { F.who = n; F.whoAt = Date.now(); window.currentPerson = n; if (F.shown) fShow('greet', true); } }).catch(() => {});
   }
   if (held >= 4000 && F.shown && !F.stare) { F.stare = true; fShow('Need something' + (F.who ? ', ' + F.who : '') + '?', false); }
 }
