@@ -392,6 +392,14 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--accent)}
 #jface.panel.sleep .ring{opacity:.35}
 #jface.panel.sleep .say{color:var(--muted);font-size:18px}
 #jface.panel.sleep .acts{display:none}
+#jface.panel .acts button{white-space:nowrap;flex:none}
+#jface.panel.compact{grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;padding:10px 12px;margin-bottom:10px;border-radius:18px}
+#jface.panel.compact .orb{width:54px;grid-row:auto}
+#jface.panel.compact .say{font-size:16px}
+#jface.panel.compact.sleep .say{font-size:14px}
+#jface.panel.compact .info{font-size:12px}
+#jface.panel.compact .acts{grid-column:auto;flex-wrap:nowrap}
+#jface.panel.compact .acts button{padding:7px 11px;font-size:12.5px}
 .gring.hold{box-shadow:inset 0 0 0 6px #ffb45c}
 </style>
 </head>
@@ -1177,7 +1185,7 @@ $('#keyform').addEventListener('submit', async (e) => {
 tLoad();
 
 /* ---------- Sections (bottom bar) ---------- */
-const APP_VER = 'v42';
+const APP_VER = 'v43';
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 $('#m-ver').textContent = 'Version ' + APP_VER;
 let view = 'home';
@@ -1556,7 +1564,7 @@ function fShow(say, happy) {
   jf.querySelector('.say').textContent = say === 'greet' ? i.part + (F.who ? ', ' + F.who : '') : say || '';
   jf.querySelector('.info').textContent = i.line; jf.classList.toggle('happy', !!happy);
   // big and centred only on the idle clock screen; while the app is in use it docks at the top and stays out of the way
-  if (jf.classList.contains('panel')) { jf.classList.remove('sleep'); if (!$('#wall').hidden) { $('#wall').hidden = true; poke(); } F.shown = true; return; }
+  if (jf.classList.contains('panel')) { jf.classList.remove('sleep'); if (!$('#wall').hidden) { $('#wall').hidden = true; poke(); } if (!F.shown) F.awakeAt = Date.now(); F.shown = true; return; }
   jf.classList.toggle('dock', $('#wall').hidden);
   if (!F.shown) { F.shown = true; jf.classList.add('show'); }
 }
@@ -1564,7 +1572,9 @@ function fHide() { F.shown = false; F.stare = false; jf.classList.remove('show',
 // resting state of the tablet panel: eyes closed, a hint, time and lights
 function fSleep() { jf.classList.add('sleep'); jf.classList.remove('happy'); const i = fInfo(); jf.querySelector('.say').textContent = F.on ? 'Look at me to start' : 'Face & look is off'; jf.querySelector('.info').textContent = i.line; }
 function fLayout() {
-  const wide = matchMedia('(min-width:900px)').matches && F.on, side = document.querySelector('.home .side');
+  // the companion always sits in the control panel (never on top of anything); smaller on narrow screens
+  const wide = F.on, side = document.querySelector('.home .side');
+  jf.classList.toggle('compact', !matchMedia('(min-width:900px)').matches);
   if (wide && side) { if (jf.parentNode !== side) side.prepend(jf); jf.classList.add('panel'); jf.classList.remove('dock', 'show'); if (!F.shown) fSleep(); }
   else { if (jf.parentNode !== document.body) document.body.appendChild(jf); jf.classList.remove('panel', 'sleep'); if (!F.shown) jf.classList.remove('show'); }
 }
@@ -1576,7 +1586,8 @@ function fTick() {
   if (!F.lm || !F.video || F.video.readyState < 2) return;
   let r; fTs = Math.max(fTs + 1, performance.now()); try { r = F.lm.detectForVideo(F.video, fTs); } catch (e) { return; }
   const lm = r.faceLandmarks && r.faceLandmarks[0], now = Date.now();
-  if (!lm) { if (F.shown && now - F.lastSeen > 3000) fHide(); F.lookSince = 0; return; }
+  const calm = () => F.shown && now - F.lastSeen > 6000 && now - (F.awakeAt || 0) > 8000; // no flickering: stay a while, leave slowly
+  if (!lm) { if (calm()) fHide(); F.lookSince = 0; return; }
   F.lastSeen = now;
   // looking = face turned toward the screen and close enough: nose centred between the eyes
   const L = lm[33], R = lm[263], N = lm[1], eyeDist = Math.hypot(R.x - L.x, R.y - L.y), midX = (L.x + R.x) / 2;
@@ -1585,7 +1596,7 @@ function fTick() {
   // pupils follow the face (the camera image is mirrored, so left and right swap)
   const fx = Math.max(-1, Math.min(1, (0.5 - midX) * 3)), fy = Math.max(-1, Math.min(1, (N.y - 0.45) * 3));
   jf.querySelectorAll('.eye').forEach((i) => { i.style.transform = 'translate(' + (fx * 12).toFixed(1) + 'px,' + (fy * 9).toFixed(1) + 'px)'; });
-  if (!looking) { F.lookSince = 0; if (F.shown && now - F.lastSeen > 3000) fHide(); return; }
+  if (!looking) { F.lookSince = 0; return; }
   if (!F.lookSince) F.lookSince = now;
   const held = now - F.lookSince;
   if (held >= 1000 && !F.shown) {
