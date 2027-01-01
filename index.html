@@ -557,6 +557,7 @@ const ids = Object.keys(LIGHTS);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 function renderUI() {
+  needsDraw = true;
   const on = ids.filter((k) => LIGHTS[k].on).length;
   const bulbs = ids.reduce((n, k) => n + LIGHTS[k].bulbs, 0);
   const hr = new Date().getHours(), greet = hr < 5 ? 'Good night' : hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
@@ -740,6 +741,7 @@ function lightFixture(id) {
   applyLight(id);
 }
 function applyLight(id) {
+  needsDraw = true;
   const b = built[id], l = LIGHTS[id]; if (!b) return;
   const k = l.bri / 100;
   b.pls.forEach((p) => { p.color.copy(col(l.color)); p.intensity = l.on ? (l.kind === 'spots' ? 0.5 + k * 1.5 : (0.5 + k * 1.9) * Math.sqrt(l.bulbs)) : 0; p.distance = 7 + k * 5; });
@@ -750,6 +752,7 @@ function applyLight(id) {
 
 function build() {
   if (!renderer) return;
+  needsDraw = true; renderer.shadowMap.needsUpdate = true;
   if (world) { scene.remove(world); world.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); }
   world = new THREE.Group(); scene.add(world); built = {}; pickables = [];
   const R = ROOMS[room], W = R.w || 10, D = R.d || 10;
@@ -791,6 +794,7 @@ function build() {
 // growing or shrinking, or switching rooms, never changes the scale; extra height just shows more floor.
 let refW = 0, refH = 0;
 function frame3d(resetPan) {
+  needsDraw = true;
   const R = ROOMS[room], W = R.w || 10, D = R.d || 10, w = stage.clientWidth, h = stage.clientHeight;
   const side = document.querySelector('.side'), over = side && getComputedStyle(side).position === 'absolute' ? side.offsetHeight + 8 : 0;
   document.querySelector('.home').style.setProperty('--ph', over + 'px');
@@ -813,14 +817,15 @@ function frame3d(resetPan) {
   cam.left = cx - hw; cam.right = cx + hw; cam.top = cy + hh; cam.bottom = cam.top - per * Math.max(1, h); cam.updateProjectionMatrix();
   if (resetPan) controls.update();
 }
+var needsDraw = true; // var: renderUI can run before this line
 function start() {
   if (!window.THREE || !THREE.OrbitControls) { $('#msg').textContent = 'The 3D view could not load here. Check your connection and reload.'; return; }
   try {
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   } catch (e) { $('#msg').textContent = 'This device could not start the 3D view.'; return; }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5)); // sharper than 1.5 costs a lot on tablets and is hard to see
   renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false; // the flat never moves: draw its shadows once
   stage.prepend(renderer.domElement); $('#msg').remove();
   scene = new THREE.Scene();
   cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
@@ -837,7 +842,7 @@ function start() {
   sun.target.position.set(5, 0, 6); scene.add(sun, sun.target);
   const ro = new ResizeObserver(() => {
     const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
-    renderer.setSize(w, h, false); frame3d(false);
+    renderer.setSize(w, h, false); needsDraw = true; frame3d(false);
   });
   ro.observe(stage);
   renderer.setSize(stage.clientWidth, stage.clientHeight, false);
@@ -854,8 +859,13 @@ function start() {
   $('#tags').addEventListener('click', (e) => { const t = e.target.closest('.tag'); if (t) pick(t.dataset.id); });
   $('#reset').addEventListener('click', () => frame3d(true));
   const p = new THREE.Vector3();
+  controls.addEventListener('change', () => { needsDraw = true; });
   (function loop() {
-    requestAnimationFrame(loop); controls.update(); renderer.render(scene, cam);
+    requestAnimationFrame(loop);
+    // draw only when something changed (moving the plan, a light, the size) instead of 60 times a second
+    const moved = controls.update();
+    if (!moved && !needsDraw) return;
+    needsDraw = false; renderer.render(scene, cam);
     const w = stage.clientWidth, h = stage.clientHeight;
     for (const id in tagEls) { p.copy(built[id].tagAt).project(cam); const t = tagEls[id]; t.style.left = ((p.x + 1) / 2 * w).toFixed(1) + 'px'; t.style.top = ((1 - p.y) / 2 * h).toFixed(1) + 'px'; }
   })();
@@ -1113,7 +1123,7 @@ $('#keyform').addEventListener('submit', async (e) => {
 tLoad();
 
 /* ---------- Sections (bottom bar) ---------- */
-const APP_VER = 'v32';
+const APP_VER = 'v33';
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 $('#m-ver').textContent = 'Version ' + APP_VER;
 let view = 'home';
