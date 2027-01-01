@@ -353,7 +353,7 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--accent)}
 #jface .orb{position:relative;width:min(46vmin,240px);aspect-ratio:1;transform:scale(.85);transition:transform .6s cubic-bezier(.2,.9,.3,1.2)}
 #jface.show .orb{transform:scale(1)}
 #jface .halo{position:absolute;inset:-14%;border-radius:50%;background:conic-gradient(from 0deg,#ffb45c,#ff6fa5,#8b7bff,#4fd1ff,#ffb45c);filter:blur(26px);opacity:.55;animation:jspin 9s linear infinite}
-#jface .ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 90deg,#ffb45c,#ff6fa5,#8b7bff,#4fd1ff,#ffb45c);animation:jspin 6s linear infinite reverse;-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px))}
+#jface .ring{position:absolute;inset:0;width:auto;height:auto;border-radius:50%;background:conic-gradient(from 90deg,#ffb45c,#ff6fa5,#8b7bff,#4fd1ff,#ffb45c);animation:jspin 6s linear infinite reverse;-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px))}
 #jface .core{position:absolute;inset:7%;border-radius:50%;background:radial-gradient(70% 70% at 50% 30%,#242c3b,#0b0e14 75%);box-shadow:inset 0 2px 0 rgba(255,255,255,.07),inset 0 -20px 40px rgba(0,0,0,.5);display:flex;gap:15%;align-items:center;justify-content:center}
 #jface .eye{width:16%;height:30%;border-radius:999px;background:linear-gradient(180deg,#fff3e0,#ffc27a);box-shadow:0 0 16px rgba(255,194,122,.9),0 0 36px rgba(255,140,120,.45);transition:transform .3s cubic-bezier(.2,.8,.3,1),height .14s,border-radius .2s}
 #jface.blink .eye{height:3%}
@@ -502,8 +502,69 @@ html.lay-b2 .dock button[aria-current=page]{background:#221c14;color:#ffbf73}
 html.lay-b2 .dock svg{width:26px;height:26px}
 @media(max-height:760px){html.lay-b2 .lc{min-height:92px;padding:10px!important}html.lay-b2 .lc .ic{width:28px;height:28px;margin-bottom:2px}html.lay-b2 .lc .ic::after{inset:9px}html.lay-b2 .top{padding:8px 22px 6px}html.lay-b2 .hclock b{font-size:28px}html.lay-b2 .top h1{font-size:26px}html.lay-b2 .home .tab{height:54px!important;min-height:54px}html.lay-b2 .dock button{min-height:50px}html.lay-b2 #jface.panel:not(.sleep) .orb{width:104px}}
 }
+
+/* v46: calmer flow, Jarvis collapses when idle, lights as an easy list, colours on demand, compact on short screens */
+@media(min-width:900px){
+html.lay-b2 .home .side .panel .lamps{grid-template-columns:1fr;gap:8px}
+html.lay-b2 .lc{min-height:60px!important;grid-template-columns:auto minmax(0,1fr) auto auto!important;grid-template-areas:'ic nm pc t'!important;align-content:center!important;gap:0 12px!important;padding:8px 12px 8px 10px!important;border-radius:16px!important;transition:background .25s,border-color .25s,transform .15s}
+html.lay-b2 .lc .ic{margin:0!important;width:32px;height:32px}
+html.lay-b2 .lc .ic::after{inset:10px}
+html.lay-b2 .lc small{font-size:15px;justify-self:end}
+html.lay-b2 .lc .t{align-self:center!important}
+html.lay-b2 .lc:active,html.lay-b2 .tab:active,html.lay-b2 .qs button:active,html.lay-b2 .qall:active,html.lay-b2 .jsug button:active,html.lay-b2 .chip:active,html.lay-b2 .pwr:active{transform:scale(.96)}
+html.lay-b2 .tab,html.lay-b2 .qs button,html.lay-b2 .chip,html.lay-b2 .pwr{transition:background .25s,border-color .25s,box-shadow .25s,transform .15s}
+html.lay-b2 .side .panel:not(.adv) .chip:not(.w):not(.more){display:none!important}
+html.lay-b2 .side .chip.w{flex:0 0 calc((100% - 74px) / 3)!important;order:0}
+html.lay-b2 .side .chip:not(.w):not(.more){order:2}
+html.lay-b2 .side .chip.more{order:1}
+html.lay-b2 .side .chip.more{width:56px!important;height:48px!important;border-radius:14px!important;background:#232a35;font-size:0;display:grid!important;place-items:center}
+html.lay-b2 .side .chip.more::before{content:'';width:24px;height:24px;border-radius:50%;background:conic-gradient(#ff5a5a,#ffb45c,#3ddc84,#4c8dff,#9b6bff,#ff6fb5,#ff5a5a)}
+html.lay-b2 .side .panel.adv .chip.more{box-shadow:0 0 0 2px #ffb45c inset}
+html.lay-b2 .side .panel.adv .chip:not(.w):not(.more){animation:jin .25s ease-out both}
+@keyframes jin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+html.lay-b2 .home .jcol>*,html.lay-b2 .home .side,html.lay-b2 .home .stage{animation:jin .45s ease-out both}
+html.lay-b2 .home .stage{animation-delay:.06s}html.lay-b2 .home .side{animation-delay:.12s}
+html.lay-b2 .home .stage.swap{animation:jfade .35s ease-out}
+@keyframes jfade{from{opacity:.35}to{opacity:1}}
+html.lay-b2 #jface.panel{transition:padding .4s,gap .4s}
+html.lay-b2 #jface.panel.sleep{grid-template-columns:auto minmax(0,1fr);justify-items:start;align-items:center;text-align:left;padding:12px 14px;gap:6px 14px}
+html.lay-b2 #jface.panel.sleep .jind{grid-column:1/3}
+html.lay-b2 #jface.panel.sleep .orb{width:64px!important;margin:0 4px}
+html.lay-b2 #jface.panel.sleep .say{font-size:17px}
+html.lay-b2 #jface.panel.sleep .info{font-size:14px}
+html.lay-b2 #jface.panel:not(.sleep){animation:jin .4s ease-out}
+}
+@media(min-width:900px) and (max-height:700px){
+html.lay-b2 .top{padding:6px 18px 4px;gap:16px}
+html.lay-b2 .hclock{padding-right:16px}
+html.lay-b2 .hclock b{font-size:24px}
+html.lay-b2 .hclock span{font-size:12px}
+html.lay-b2 .top h1{font-size:22px}
+html.lay-b2 .top small{font-size:13px;margin-top:1px}
+html.lay-b2 .allbtn{height:44px!important}
+html.lay-b2 .home{padding:0 14px 10px!important;gap:0 12px!important}
+html.lay-b2 .home .tabs{padding:0 0 8px!important;gap:8px}
+html.lay-b2 .home .tab{height:50px!important;min-height:50px;font-size:15px!important;border-radius:14px}
+html.lay-b2 .home .tab .ri{width:30px;height:30px}
+html.lay-b2 .home .tab .rpow{width:38px;height:38px}
+html.lay-b2 .dock{padding:2px 18px calc(2px + env(safe-area-inset-bottom,0px))}
+html.lay-b2 .dock button{min-height:48px;font-size:12px!important;gap:2px}
+html.lay-b2 .dock svg{width:22px;height:22px}
+html.lay-b2 .home .side .panel{padding:10px!important;gap:10px!important}
+html.lay-b2 .side .pwr{width:52px!important;height:52px!important}
+html.lay-b2 .side .slide,html.lay-b2 .side .slide input{height:52px!important}
+html.lay-b2 .side .chip.w,html.lay-b2 .side .chip.more{height:44px!important}
+html.lay-b2 .lc{min-height:54px!important}
+html.lay-b2 .home .jcol{gap:10px}
+html.lay-b2 #jface.panel:not(.sleep) .orb{width:92px!important}
+html.lay-b2 #jface.panel:not(.sleep){padding:12px!important;gap:8px}
+html.lay-b2 #jface.panel .say{font-size:21px}
+html.lay-b2 .home .jcol .qsw{padding:12px}
+html.lay-b2 .home .jcol .qs button,html.lay-b2 .home .jcol .qall{height:48px!important}
+html.lay-b2 .home .jcol .qsw::before{font-size:17px}
+}
 /* v44: Jarvis has hands and answers with gestures */
-#jface .hand{position:absolute;width:44%;aspect-ratio:1;bottom:-10%;z-index:2;transition:transform .45s cubic-bezier(.2,.9,.3,1.3),opacity .4s,bottom .45s,left .45s,right .45s;filter:drop-shadow(0 0 8px rgba(255,190,120,.55));animation:jbob 3.2s ease-in-out infinite}
+#jface .hand{position:absolute;width:44%;aspect-ratio:1;bottom:-10%;z-index:2;transition:transform .45s cubic-bezier(.2,.9,.3,1.3),opacity .4s,bottom .45s,left .45s,right .45s;filter:drop-shadow(0 0 10px rgba(255,180,100,.6)) drop-shadow(0 4px 6px rgba(0,0,0,.35));animation:jbob 3.2s ease-in-out infinite}
 #jface .hand.l{left:-30%;transform-origin:70% 90%}
 #jface .hand.r{right:-30%;transform-origin:30% 90%;animation-delay:-1.6s}
 #jface .hand svg{width:100%;height:100%;display:block;overflow:visible}
@@ -513,7 +574,7 @@ html.lay-b2 .dock svg{width:26px;height:26px}
 @keyframes jwave{0%,100%{rotate:0deg}25%{rotate:-22deg}75%{rotate:16deg}}
 @keyframes jpop{0%{scale:.6}60%{scale:1.15}100%{scale:1}}
 @keyframes jpoke{0%,100%{translate:0 0}50%{translate:10% 0}}
-#jface.panel.sleep .hand{opacity:.3;bottom:-16%;animation:none}
+#jface.panel.sleep .hand{opacity:0;bottom:-20%;animation:none}
 #jface.panel.compact .hand{display:none}
 #jface.panel .orb{margin:0 30px}
 #jface.h-wave .hand.r{bottom:28%;right:-34%;animation:jwave .7s ease-in-out 3}
@@ -777,7 +838,7 @@ function renderUI() {
   document.documentElement.style.setProperty('--accent', l.color);
   $('#chips').innerHTML = WHITES.map((c) => '<button class="chip w" data-c="' + c[0] + '" aria-label="' + c[1] + '" aria-pressed="' + (l.color === c[0]) + '" style="background:' + c[0] + '">' + c[1].split(' ')[0] + '</button>').join('') +
     COLOURS.concat((store.get('favs') || []).map((c) => [c, 'Your colour'])).map((c, i) => '<button class="chip' + (i >= COLOURS.length ? ' cx' : '') + '" data-c="' + c[0] + '" aria-label="' + c[1] + '" aria-pressed="' + (l.color === c[0]) + '" style="background:' + c[0] + '"></button>').join('') +
-    '<button class="chip more" id="cmore" aria-label="More colours" aria-expanded="' + !!document.querySelector('.side .panel.adv') + '">' + (document.querySelector('.side .panel.adv') ? '×' : '•••') + '</button>' +
+    '<button class="chip more" id="cmore" aria-label="Colours" aria-expanded="' + !!document.querySelector('.side .panel.adv') + '">' + 'Colours' + '</button>' +
     '<label class="chip add cx" aria-label="Pick your own colour">+<input type="color" id="cpick" value="' + l.color + '" style="position:absolute;opacity:0;width:1px;height:1px"></label>';
   document.querySelectorAll('.tag').forEach((t) => t.setAttribute('aria-pressed', t.dataset.id === sel));
   $('#bri').disabled = !!l.plug; $('#chips').hidden = false; $('#chips').style.visibility = l.plug ? 'hidden' : '';
@@ -796,7 +857,7 @@ $('#tabs').addEventListener('click', (e) => {
   // the ⏻ on a room tab switches that whole room on or off without opening it
   const p = e.target.closest('[data-rpow]');
   if (p) { e.stopPropagation(); const r = p.dataset.rpow, inR = ids.filter((k) => LIGHTS[k].room === r), any = inR.some((k) => LIGHTS[k].on); inR.forEach((k) => { LIGHTS[k].on = !any; applyLight(k); sendReal(k, 'power'); }); renderUI(); return; }
-  const b = e.target.closest('.tab'); if (!b) return; room = b.dataset.room; sel = ids.find((k) => LIGHTS[k].room === room); build(); renderUI(); });
+  const b = e.target.closest('.tab'); if (!b) return; room = b.dataset.room; sel = ids.find((k) => LIGHTS[k].room === room); build(); renderUI(); stage.classList.remove('swap'); void stage.offsetWidth; stage.classList.add('swap'); b.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' }); });
 $('#power').addEventListener('click', () => { LIGHTS[sel].on = !LIGHTS[sel].on; applyLight(sel); sendReal(sel, 'power'); renderUI(); });
 $('#bri').addEventListener('input', (e) => { const l = LIGHTS[sel]; l.bri = +e.target.value; l.on = true; $('#briv').textContent = l.bri + '%'; e.target.style.setProperty('--p', l.bri + '%'); applyLight(sel); sendReal(sel, 'bri'); $('#power').setAttribute('aria-pressed', true); });
 $('#bri').addEventListener('change', renderUI);
@@ -1332,7 +1393,7 @@ $('#keyform').addEventListener('submit', async (e) => {
 tLoad();
 
 /* ---------- Sections (bottom bar) ---------- */
-const APP_VER = 'v45';
+const APP_VER = 'v46';
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 $('#m-ver').textContent = 'Version ' + APP_VER;
 let view = 'home';
@@ -1626,7 +1687,7 @@ function gTick() {
 gSync();
 /* ---------- Face & look: notices someone looking at the screen and greets known people. Runs only on this device. ---------- */
 const F = { on: !!store.get('faceon'), lm: null, timer: 0, video: null, lookSince: 0, lastSeen: 0, shown: false, stare: false, who: null, whoAt: 0, api: null, apiLoading: null, people: (() => { try { return JSON.parse(localStorage.getItem('faces') || '[]'); } catch (e) { return []; } })() };
-const jf = document.createElement('div'); jf.id = 'jface'; jf.innerHTML = '<div class="orb"><div class="halo"></div><div class="ring"></div><div class="core"><div class="eye"></div><div class="eye"></div></div><div class="hand l" aria-hidden="true"><svg viewBox="0 0 40 40"><defs><linearGradient id="jhgl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3e0"/><stop offset="1" stop-color="#ffc27a"/></linearGradient></defs><g class="open" fill="url(#jhgl)"><rect x="10" y="17" width="20" height="17" rx="8"/><rect x="10.5" y="6" width="4.2" height="15" rx="2.1"/><rect x="15.6" y="3.5" width="4.2" height="16" rx="2.1"/><rect x="20.7" y="4.5" width="4.2" height="15" rx="2.1"/><rect x="25.8" y="8" width="4" height="13" rx="2"/><rect x="3" y="18" width="4.4" height="12" rx="2.2" transform="rotate(-38 5.2 24)"/></g><g class="up" fill="url(#jhgl)"><rect x="11" y="17" width="20" height="17" rx="6"/><rect x="12" y="3" width="6.5" height="17" rx="3.2"/><path d="M19 22.5h12M19 27.5h12" stroke="rgba(120,70,20,.35)" stroke-width="1.2"/></g><g class="pt" fill="url(#jhgl)"><rect x="7" y="15" width="17" height="16" rx="6"/><rect x="18" y="16.5" width="19" height="5.2" rx="2.6"/><rect x="9" y="10.5" width="10" height="5.2" rx="2.6"/></g></svg></div><div class="hand r" aria-hidden="true"><svg viewBox="0 0 40 40"><defs><linearGradient id="jhgr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3e0"/><stop offset="1" stop-color="#ffc27a"/></linearGradient></defs><g class="open" fill="url(#jhgr)"><rect x="10" y="17" width="20" height="17" rx="8"/><rect x="10.5" y="6" width="4.2" height="15" rx="2.1"/><rect x="15.6" y="3.5" width="4.2" height="16" rx="2.1"/><rect x="20.7" y="4.5" width="4.2" height="15" rx="2.1"/><rect x="25.8" y="8" width="4" height="13" rx="2"/><rect x="3" y="18" width="4.4" height="12" rx="2.2" transform="rotate(-38 5.2 24)"/></g><g class="up" fill="url(#jhgr)"><rect x="11" y="17" width="20" height="17" rx="6"/><rect x="12" y="3" width="6.5" height="17" rx="3.2"/><path d="M19 22.5h12M19 27.5h12" stroke="rgba(120,70,20,.35)" stroke-width="1.2"/></g><g class="pt" fill="url(#jhgr)"><rect x="7" y="15" width="17" height="16" rx="6"/><rect x="18" y="16.5" width="19" height="5.2" rx="2.6"/><rect x="9" y="10.5" width="10" height="5.2" rx="2.6"/></g></svg></div></div><div class="txt"><div class="say"></div><div class="info"></div></div><div class="acts"><button data-ja="evening">Evening</button><button data-ja="off">All off</button><button data-ja="close" aria-label="Close">✕</button></div>';
+const jf = document.createElement('div'); jf.id = 'jface'; jf.innerHTML = '<div class="orb"><div class="halo"></div><div class="ring"></div><div class="core"><div class="eye"></div><div class="eye"></div></div><div class="hand l" aria-hidden="true"><svg viewBox="0 0 40 40"><defs><linearGradient id="jhgl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3e0"/><stop offset="1" stop-color="#ffc27a"/></linearGradient></defs><g class="open" fill="url(#jhgl)"><path d="M13 35c-4.5 0-7-3.2-7-7.5V16.5C6 11 9.4 7 14.5 7h5C25 7 29 11 29 16.5v3.2l3.2-3.3c1.9-1.9 5-.1 4 2.5l-4.6 8.6C29.500 31.5 26.500 35 21 35z"/></g><g class="up" fill="url(#jhgl)"><rect x="9.5" y="2.5" width="9" height="18" rx="4.5" transform="rotate(-10 14 11)"/><rect x="8" y="15" width="24" height="20" rx="8"/><path d="M22 20.5h7.5M22 25h7.5M22 29.5h7" stroke="#c98a45" stroke-width="1.1" stroke-linecap="round" opacity=".7"/></g><g class="pt" fill="url(#jhgl)"><rect x="4" y="14" width="20" height="19" rx="8"/><rect x="16" y="15" width="21" height="7.5" rx="3.75"/><path d="M8 15.5c0-3 2.5-4.5 5-3.5l4 2"/><path d="M15 26h6M15 29.5h6" stroke="#c98a45" stroke-width="1.1" stroke-linecap="round" opacity=".7"/></g></svg></div><div class="hand r" aria-hidden="true"><svg viewBox="0 0 40 40"><defs><linearGradient id="jhgr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3e0"/><stop offset="1" stop-color="#ffc27a"/></linearGradient></defs><g class="open" fill="url(#jhgr)"><path d="M13 35c-4.5 0-7-3.2-7-7.5V16.5C6 11 9.4 7 14.5 7h5C25 7 29 11 29 16.5v3.2l3.2-3.3c1.9-1.9 5-.1 4 2.5l-4.6 8.6C29.500 31.5 26.500 35 21 35z"/></g><g class="up" fill="url(#jhgr)"><rect x="9.5" y="2.5" width="9" height="18" rx="4.5" transform="rotate(-10 14 11)"/><rect x="8" y="15" width="24" height="20" rx="8"/><path d="M22 20.5h7.5M22 25h7.5M22 29.5h7" stroke="#c98a45" stroke-width="1.1" stroke-linecap="round" opacity=".7"/></g><g class="pt" fill="url(#jhgr)"><rect x="4" y="14" width="20" height="19" rx="8"/><rect x="16" y="15" width="21" height="7.5" rx="3.75"/><path d="M8 15.5c0-3 2.5-4.5 5-3.5l4 2"/><path d="M15 26h6M15 29.5h6" stroke="#c98a45" stroke-width="1.1" stroke-linecap="round" opacity=".7"/></g></svg></div></div><div class="txt"><div class="say"></div><div class="info"></div></div><div class="acts"><button data-ja="evening">Evening</button><button data-ja="off">All off</button><button data-ja="close" aria-label="Close">✕</button></div>';
 jf.addEventListener('click', (e) => {
   const b = e.target.closest('[data-ja]');
   if (b) {
