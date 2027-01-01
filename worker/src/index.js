@@ -95,6 +95,18 @@ export class Bridge {
       this.ctx.acceptWebSocket(pair[1]);
       return new Response(null, { status: 101, webSocket: pair[0] });
     }
+    // shared app settings (bulb links, wattages...) live here in the helper's own storage, so they work even while the server restarts
+    if (url.pathname === '/lepro/prefs') {
+      const KEYS = ['tuya_map', 'watts', 'price', 'plnames', 'favs'];
+      const cur = (await this.ctx.storage.get('prefs')) || {};
+      if (req.method === 'POST') {
+        const body = await req.json().catch(() => ({}));
+        for (const k of KEYS) if (body && body[k] != null) cur[k] = body[k];
+        await this.ctx.storage.put('prefs', cur);
+        return Response.json({ ok: true });
+      }
+      return Response.json({ prefs: cur });
+    }
     const ws = this.ctx.getWebSockets()[0];
     if (!ws) return Response.json({ error: 'Lepro bridge is offline' }, { status: 503 });
     const rid = crypto.randomUUID();
