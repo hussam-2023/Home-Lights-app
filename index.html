@@ -879,19 +879,18 @@ html.theme-mc .chart rect[fill="#ffb45c"],html.theme-mc svg rect[fill="#ffb45c"]
 @keyframes pfl{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 @keyframes psh{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.86);opacity:.7}}
 .pearl .hd{transition:transform .5s cubic-bezier(.3,.9,.3,1.1);transform-box:view-box;transform-origin:120px 90px}
-.pearl .aura{fill:none;stroke:#20E9F2;stroke-opacity:.12;stroke-width:10;filter:blur(6px);transition:stroke-opacity .5s}
-.pearl .pod{fill:#20E9F2;opacity:.85;transition:opacity .5s}
+.pearl .aura{fill:none;stroke:#20E9F2;stroke-opacity:.06;stroke-width:10;filter:blur(6px);transition:stroke-opacity .5s}
 .pearl .eyes{transition:transform .3s ease-out}
 .pearl .e{transition:opacity .2s}
 .pearl .e.open rect{fill:#5ff4fa;transform-box:fill-box;transform-origin:center;transition:transform .15s}
-.pearl .e.happy path,.pearl .e.shut path{fill:none;stroke:#5ff4fa;stroke-width:5;stroke-linecap:round}
+.pearl .e.happy path,.pearl .e.shut path{fill:none;stroke:#5ff4fa;stroke-width:6.5;stroke-linecap:round}
 .pearl .e.happy,.pearl .e.shut{opacity:0}
 .pearl.blink .e.open rect{transform:scaleY(.12)}
 .pearl[data-happy=true] .e.open,.pearl[data-st=wave] .e.open,.pearl[data-st=success] .e.open,.pearl[data-st=suggesting] .e.open,.pearl[data-st=idle] .e.open{opacity:0}
 .pearl[data-happy=true] .e.happy,.pearl[data-st=wave] .e.happy,.pearl[data-st=success] .e.happy,.pearl[data-st=suggesting] .e.happy,.pearl[data-st=idle] .e.happy{opacity:1}
 .pearl[data-st=sleep] .e.open,.pearl[data-st=sleep] .e.happy{opacity:0!important}
 .pearl[data-st=sleep] .e.shut{opacity:1}
-.pearl[data-st=sleep] .aura{stroke-opacity:0}.pearl[data-st=sleep] .pod{opacity:.25}
+.pearl[data-st=sleep] .aura{stroke-opacity:0}
 .pearl[data-st=sleep] .eyes{opacity:.55}
 .pearl[data-st=sleep] .hd{transform:translateY(6px) rotate(0deg)}
 .pearl[data-st=sleep] .fl{animation-duration:7s}
@@ -911,22 +910,21 @@ html.theme-mc .chart rect[fill="#ffb45c"],html.theme-mc svg rect[fill="#ffb45c"]
 /* hands: predefined poses, smooth moves */
 .pearl .ph{transition:transform .55s cubic-bezier(.3,.9,.3,1.15);transform-box:view-box;transform-origin:0 0}
 .pearl .hi{transform-box:view-box;transform-origin:0 0}
-.pearl .ph.l{transform:translate(44px,150px) rotate(12deg)}
-.pearl .ph.r{transform:translate(196px,150px) rotate(-12deg)}
+.pearl .ph.l{transform:translate(36px,148px) rotate(8deg)}
+.pearl .ph.r{transform:translate(204px,150px) rotate(-8deg)}
 .pearl .ph.r .hi{transform:scaleX(-1)}
 .pearl .hi{animation:phb 4s ease-in-out infinite}
 .pearl .ph.r .hi{animation-name:phbr;animation-delay:-2s}
 @keyframes phb{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @keyframes phbr{0%,100%{transform:scaleX(-1) translateY(0)}50%{transform:scaleX(-1) translateY(-4px)}}
-.pearl .hi rect,.pearl .hi path:not(.ln){fill:url(#pg);stroke:rgba(40,60,80,.18);stroke-width:.8}
+.pearl .hi path{fill:url(#pg);filter:url(#hs)}
 .pearl .ln{fill:none;stroke:rgba(40,60,80,.25);stroke-width:1.2;stroke-linecap:round}
 .pearl .wr{fill:none;stroke:#20E9F2;stroke-width:3;filter:drop-shadow(0 0 3px #20E9F2)}
 .pearl .pose{opacity:0;transition:opacity .2s}
 .pearl .pose.open{opacity:1}
 .pearl[data-st=sleep] .pose.open{opacity:0}.pearl[data-st=sleep] .pose.fist{opacity:1}
 .pearl[data-st=sleep] .ph.l{transform:translate(52px,162px) rotate(20deg)}.pearl[data-st=sleep] .ph.r{transform:translate(188px,162px) rotate(-20deg)}
-.pearl[data-st=sleep] .wr{stroke-opacity:.3;filter:none}
-.pearl[data-st=wave] .ph.l{transform:translate(30px,78px) rotate(-10deg)}
+.pearl[data-st=wave] .ph.l{transform:translate(32px,100px) rotate(-14deg)}
 .pearl[data-st=wave] .ph.l .hi{animation:pwave .6s ease-in-out infinite;transform-origin:0 24px}
 @keyframes pwave{0%,100%{transform:rotate(-16deg)}50%{transform:rotate(16deg)}}
 .pearl[data-st=listening] .ph.l{transform:translate(38px,108px) rotate(20deg)}.pearl[data-st=listening] .ph.r{transform:translate(202px,108px) rotate(-20deg)}
@@ -935,7 +933,7 @@ html.theme-mc .chart rect[fill="#ffb45c"],html.theme-mc svg rect[fill="#ffb45c"]
 .pearl[data-st=speaking] .ph.l .hi{animation:ptalk 1.3s ease-in-out infinite}.pearl[data-st=speaking] .ph.r .hi{animation:ptalkr 1.1s ease-in-out infinite}
 @keyframes ptalk{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-8px) rotate(-10deg)}}
 @keyframes ptalkr{0%,100%{transform:scaleX(-1) translateY(0) rotate(0)}50%{transform:scaleX(-1) translateY(-8px) rotate(-10deg)}}
-.pearl[data-st=success] .ph.r{transform:translate(196px,118px) rotate(0deg)}
+.pearl[data-st=success] .ph.r{transform:translate(200px,152px) rotate(0deg)}
 .pearl[data-st=success] .ph.r .pose.open{opacity:0}.pearl[data-st=success] .ph.r .pose.thumb{opacity:1}
 .pearl[data-st=success] .ph.r .hi{animation:ppop .45s ease-out}
 @keyframes ppop{0%{transform:scaleX(-1) scale(.7)}70%{transform:scaleX(-1) scale(1.12)}100%{transform:scaleX(-1) scale(1)}}
@@ -1832,7 +1830,7 @@ $('#keyform').addEventListener('submit', async (e) => {
 tLoad();
 
 /* ---------- Sections (bottom bar) ---------- */
-const APP_VER = 'v53';
+const APP_VER = 'v54';
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 $('#m-ver').textContent = 'Version ' + APP_VER + ' · screen ' + innerWidth + '×' + innerHeight;
 let view = 'home';
@@ -2163,27 +2161,25 @@ window.jHand = jHand;
 // ---------- JARVIS "Pearl": lightweight SVG character, CSS animations, state driven ----------
 const JB = (() => {
   let on = false, host = null, svg = null, eyesG = null, blinkT = 0, gestT = 0, st = 'idle', gest = null;
-  const HAND = (id) => '<g class="pose open"><rect x="-14" y="-6" width="28" height="27" rx="12"/><rect x="-13" y="-22" width="6" height="19" rx="3"/><rect x="-6" y="-26" width="6" height="22" rx="3"/><rect x="1" y="-25" width="6" height="21" rx="3"/><rect x="8" y="-20" width="5.5" height="16" rx="2.75"/><rect x="-24" y="0" width="6" height="15" rx="3" transform="rotate(-35 -21 7)"/></g>'
-    + '<g class="pose fist"><rect x="-14" y="-12" width="28" height="30" rx="12"/><path class="ln" d="M-8 -4v8M0 -4v8M7 -4v8"/></g>'
-    + '<g class="pose thumb"><rect x="-14" y="-10" width="28" height="28" rx="12"/><rect x="-17" y="-31" width="12" height="26" rx="6" transform="rotate(-10 -11 -6)"/><path class="ln" d="M-1 2h11M-1 9h11"/></g>'
-    + '<g class="pose point"><rect x="-14" y="-10" width="28" height="28" rx="12"/><rect x="-3" y="-38" width="8" height="32" rx="4"/><path class="ln" d="M-10 4h8M-10 10h8"/></g>'
-    + '<ellipse class="wr" cx="0" cy="24" rx="13" ry="4"/>';
+  const HAND = (id) => '<g class="pose open" transform="scale(1.25)"><path d="M-4 20C-16 20-20 8-20-4C-20-16-12-24-2-24C8-24 13-16 13-7V-3L17-9C20-13 26-10 24-5L17 8C13 16 6 20-4 20Z"/></g>'
+    + '<g class="pose fist" transform="scale(1.25)"><path d="M-16 0C-16-12-8-18 0-18C10-18 17-10 17 0C17 11 9 18 0 18C-9 18-16 11-16 0Z"/></g>'
+    + '<g class="pose thumb" transform="scale(1.25)"><path d="M-16 4C-16-6-10-11-4-11V-19C-4-27 9-27 9-19V-10C14-8 17-2 17 5C17 15 9 21 0 21C-9 21-16 14-16 4Z" transform="rotate(-8)"/></g>'
+    + '<g class="pose point" transform="scale(1.25)"><path d="M-16 4C-16-6-9-11-3-11V-30C-3-36 5-36 5-30V-10C12-8 17-2 17 5C17 15 9 21 0 21C-9 21-16 14-16 4Z"/></g>';
   const SVG = '<svg class="pearl" viewBox="0 0 240 200" role="img" aria-label="JARVIS">'
-    + '<defs><radialGradient id="pg" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#eef2f6"/><stop offset="1" stop-color="#bcc7d3"/></radialGradient>'
-    + '<linearGradient id="vg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2836"/><stop offset="1" stop-color="#04070c"/></linearGradient>'
+    + '<defs><radialGradient id="pg" cx="35%" cy="25%" r="85%"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#eef2f7"/><stop offset="1" stop-color="#c3cedb"/></radialGradient>'
+    + '<linearGradient id="vg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15202e"/><stop offset="1" stop-color="#050910"/></linearGradient>'
     + '<filter id="eg" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
+    + '<filter id="hs" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity=".35"/></filter>'
     + '<radialGradient id="sh"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>'
-    + '<ellipse class="shadow" cx="120" cy="188" rx="46" ry="7" fill="url(#sh)"/>'
+    + '<ellipse class="shadow" cx="120" cy="188" rx="52" ry="7" fill="url(#sh)"/>'
     + '<g class="fl"><g class="hd">'
-    + '<circle class="aura" cx="120" cy="86" r="66"/>'
-    + '<circle cx="62" cy="88" r="12" fill="url(#pg)"/><circle cx="62" cy="88" r="7" class="pod"/><circle cx="178" cy="88" r="12" fill="url(#pg)"/><circle cx="178" cy="88" r="7" class="pod"/>'
-    + '<circle cx="120" cy="86" r="58" fill="url(#pg)"/>'
-    + '<ellipse cx="100" cy="52" rx="20" ry="10" fill="#fff" opacity=".75" transform="rotate(-20 100 52)"/>'
-    + '<rect x="74" y="62" width="92" height="54" rx="27" fill="url(#vg)"/>'
-    + '<path d="M86 70q34-10 68 0" stroke="#fff" stroke-opacity=".16" stroke-width="5" fill="none" stroke-linecap="round"/>'
-    + '<g class="eyes" filter="url(#eg)"><g class="e open"><rect x="96" y="79" width="13" height="21" rx="6.5"/><rect x="131" y="79" width="13" height="21" rx="6.5"/></g>'
-    + '<g class="e happy"><path d="M95 93q7.5-11 15 0M130 93q7.5-11 15 0"/></g>'
-    + '<g class="e shut"><path d="M95 90h15M130 90h15"/></g></g>'
+    + '<ellipse class="aura" cx="120" cy="90" rx="80" ry="66"/>'
+    + '<ellipse cx="120" cy="90" rx="72" ry="58" fill="url(#pg)" filter="url(#hs)"/>'
+    + '<ellipse cx="86" cy="50" rx="13" ry="6" fill="#fff" opacity=".9" transform="rotate(-24 86 50)"/>'
+    + '<rect x="64" y="67" width="112" height="46" rx="23" fill="url(#vg)"/>'
+    + '<g class="eyes" filter="url(#eg)"><g class="e open"><rect x="92" y="79" width="12" height="22" rx="6"/><rect x="136" y="79" width="12" height="22" rx="6"/></g>'
+    + '<g class="e happy"><path d="M88 96q10-13 20 0M132 96q10-13 20 0"/></g>'
+    + '<g class="e shut"><path d="M88 92h20M132 92h20"/></g></g>'
     + '</g>'
     + '<g class="ph l"><g class="hi">' + HAND('l') + '</g></g>'
     + '<g class="ph r"><g class="hi">' + HAND('r') + '</g></g>'
