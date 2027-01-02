@@ -844,6 +844,7 @@ html.lay-b2 .scam[hidden]{display:none}
 html.lay-b2 .scam::before{content:'';width:9px;height:9px;border-radius:50%;background:#20E9F2;box-shadow:0 0 8px #20E9F2}
 html.lay-b2 .stage .gest{top:74px!important}
 html.lay-b2 #jface .jind b{display:flex!important;align-items:center;gap:8px;font-size:17px!important;letter-spacing:.06em!important}
+html.lay-b2 #jface .jind b{white-space:nowrap;flex-direction:row!important}
 html.lay-b2 #jface .jind b .jwv{width:18px;height:18px;fill:none;stroke:#20E9F2;stroke-width:2.2;stroke-linecap:round}
 html.lay-b2 #jface .say{font-size:20px!important;font-weight:500!important}
 html.lay-b2 .home .jcol .qsw::before{color:#ABC2D8!important;font-weight:500!important}
@@ -1756,7 +1757,7 @@ $('#keyform').addEventListener('submit', async (e) => {
 tLoad();
 
 /* ---------- Sections (bottom bar) ---------- */
-const APP_VER = 'v51';
+const APP_VER = 'v52';
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 $('#m-ver').textContent = 'Version ' + APP_VER + ' · screen ' + innerWidth + '×' + innerHeight;
 let view = 'home';
@@ -2091,10 +2092,10 @@ const JB = (() => {
   const RM = matchMedia('(prefers-reduced-motion: reduce)');
   const P = (p, r, c, t, tu) => ({ p, r, c, t, tu: tu || 0 });
   const mir = (o) => P([-o.p[0], o.p[1], o.p[2]], [o.r[0], -o.r[1], -o.r[2]], o.c, o.t, o.tu);
-  const IDLE = P([-1.75, -0.9, 0.3], [0.1, 0.3, -0.25], [0.35, 0.3, 0.35, 0.4], 0.3);
+  const IDLE = P([-1.05, -1.75, 0.7], [0.2, 0.5, -0.15], [0.55, 0.55, 0.6, 0.6], 0.5);
   const POSES = {
-    idle: { L: IDLE, R: mir(IDLE), head: [0, 0, 0, 0], eye: 'open' },
-    sleep: { L: P([-1.7, -1.4, 0.2], [0.3, 0.2, -0.4], [0.55, 0.55, 0.6, 0.6], 0.5), head: [0.28, 0, 0, -0.15], eye: 'closed' },
+    idle: { L: IDLE, R: mir(IDLE), head: [0, 0, 0, 0], eye: 'happy' },
+    sleep: { L: P([-1.0, -1.9, 0.6], [0.3, 0.4, -0.2], [0.7, 0.7, 0.75, 0.75], 0.6), head: [0.3, 0, 0, -0.2], eye: 'closed' },
     detecting: { L: P([-1.9, -0.7, 0.4], [0, 0.3, -0.15], [0.2, 0.2, 0.25, 0.3], 0.2), head: [-0.08, 0, 0, 0.05], eye: 'open' },
     recognizing: { L: P([-1.9, -0.7, 0.4], [0, 0.3, -0.15], [0.2, 0.2, 0.25, 0.3], 0.2), head: [-0.05, 0, 0, 0.05], eye: 'scan' },
     listening: { L: P([-1.55, -0.25, 0.7], [-0.2, 0.6, -0.5], [0.25, 0.25, 0.3, 0.35], 0.2), head: [0.12, 0, 0.06, 0], eye: 'open' },
@@ -2124,14 +2125,26 @@ const JB = (() => {
     const key = new THREE.DirectionalLight(0xffffff, 1.15); key.position.set(-3, 4, 6); sc.add(key);
     const rim = new THREE.PointLight(0x20e9f2, 1.3, 12); rim.position.set(0, 1.6, -3); sc.add(rim);
     const glow = new THREE.PointLight(0x20e9f2, 0.7, 4.5); glow.position.set(0, 0, 2.3); sc.add(glow);
-    const white = new THREE.MeshPhysicalMaterial({ color: 0xf3f6f9, roughness: 0.3, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.18 });
+    const white = new THREE.MeshPhysicalMaterial({ color: 0x4d535b, roughness: 0.34, metalness: 0.55, clearcoat: 0.8, clearcoatRoughness: 0.22 });
+    const shellM = new THREE.MeshPhysicalMaterial({ color: 0x5a616a, roughness: 0.3, metalness: 0.6, clearcoat: 1, clearcoatRoughness: 0.15 });
     const dark = new THREE.MeshStandardMaterial({ color: 0x1b2633, roughness: 0.45, metalness: 0.45 });
-    const visorM = new THREE.MeshPhysicalMaterial({ color: 0x06101b, roughness: 0.1, metalness: 0.25, clearcoat: 1, clearcoatRoughness: 0.04 });
+    const visorM = new THREE.MeshPhysicalMaterial({ color: 0x020408, roughness: 0.1, metalness: 0.25, clearcoat: 1, clearcoatRoughness: 0.04 });
     const metal = new THREE.MeshStandardMaterial({ color: 0xc8d1db, roughness: 0.24, metalness: 0.9 });
     const cyan = new THREE.MeshBasicMaterial({ color: 0x20e9f2 });
     const root = new THREE.Group(); sc.add(root);
-    const head = new THREE.Group(); root.add(head);
-    const shell = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), white); shell.scale.set(1.18, 1, 1.02); head.add(shell);
+    const bodyG = new THREE.Group(); root.add(bodyG);
+    const body = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 28), shellM); body.scale.set(0.82, 0.92, 0.72); body.position.y = -1.55; bodyG.add(body);
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.36, 0.3, 24), dark); neck.position.y = -0.78; bodyG.add(neck);
+    const badge = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.18, 3), new THREE.MeshStandardMaterial({ color: 0x9aa3ad, metalness: 0.8, roughness: 0.3 })); badge.rotation.x = Math.PI / 2; badge.position.set(0, -1.35, 0.72); bodyG.add(badge);
+    const arms = [-1, 1].map((s) => {
+      const sh = new THREE.Mesh(new THREE.SphereGeometry(0.24, 20, 14), shellM); sh.position.set(s * 0.72, -1.2, 0.05); bodyG.add(sh);
+      const up = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.17, 1, 16), white); root.add(up);
+      const el = new THREE.Mesh(new THREE.SphereGeometry(0.15, 14, 10), dark); root.add(el);
+      const lo = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 1, 16), white); root.add(lo);
+      return { sh, up, el, lo, s };
+    });
+    const head = new THREE.Group(); head.position.y = 0.2; root.add(head);
+    const shell = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), shellM); shell.scale.set(1.18, 1, 1.02); head.add(shell);
     const visor = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24, Math.PI / 2 - 0.95, 1.9, Math.PI / 2 - 0.6, 1.2), visorM); visor.scale.set(1.2, 1.03, 1.05); head.add(visor);
     const eyes = [], arcs = [];
     [-1, 1].forEach((s) => {
@@ -2159,7 +2172,7 @@ const JB = (() => {
       const t1 = cyl(0.065, 0.07, 0.22, white); t1.position.y = 0.14; tb.add(t1);
       const tj = new THREE.Group(); tj.position.y = 0.27; tb.add(tj); tj.add(sph(0.058, dark));
       const t2 = cyl(0.056, 0.062, 0.16, white); t2.position.y = 0.1; tj.add(t2); const tt = sph(0.056, white); tt.position.y = 0.18; tj.add(tt);
-      g.scale.setScalar(0.95);
+      g.scale.setScalar(0.78);
       const c = { p: new THREE.Vector3(s * 1.85, -0.95, 0.3), r: [0, 0, 0], c: [0.4, 0.4, 0.4, 0.4], t: 0.3, tu: 0 };
       return { g, fingers, tb, tj, s, c };
     }
@@ -2169,9 +2182,9 @@ const JB = (() => {
     function size() {
       const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
       rd.setSize(w, h, false); cm.aspect = w / h;
-      const d = Math.max(5.2 / (0.536 * cm.aspect), 3.0 / 0.536); cm.position.set(0, -0.2, d); cm.lookAt(0, -0.25, 0); cm.updateProjectionMatrix(); R && (R.dirty = true);
+      const d = Math.max(4.7 / (0.536 * cm.aspect), 3.9 / 0.536); cm.position.set(0, 0.1, d); cm.lookAt(0, -0.55, 0); cm.updateProjectionMatrix(); R && (R.dirty = true);
     }
-    return { rd, sc, cm, root, head, eyes, arcs, hands, glow, rim, cyan, cur, size, dirty: true };
+    return { rd, sc, cm, root, head, bodyG, body, arms, eyes, arcs, hands, glow, rim, cyan, cur, size, dirty: true };
   }
   const lerp = (a, b, k) => a + (b - a) * k;
   function frame(now) {
@@ -2186,8 +2199,11 @@ const JB = (() => {
       S.look[0] = lerp(S.look[0], S.lookT[0], k * 0.5); S.look[1] = lerp(S.look[1], S.lookT[1], k * 0.5);
       for (let i = 0; i < 4; i++) c.head[i] = lerp(c.head[i], po.head[i], k);
       const talk = po.talk ? Math.sin(t * 5.3) * 0.05 * calm : 0, awake = !sleeping;
-      R.head.rotation.set(c.head[0] - (awake ? S.look[1] * 0.18 : 0) + talk, c.head[1] + (awake ? S.look[0] * 0.35 : 0), c.head[2]);
-      R.root.position.y = c.head[3] + Math.sin(t * 1.3) * 0.06 * calm;
+      R.head.rotation.set(c.head[0] - (awake ? S.look[1] * 0.18 : 0) + talk, c.head[1] + (awake ? S.look[0] * 0.35 : 0), c.head[2] + Math.sin(t * 0.9) * 0.03 * calm);
+      R.root.position.y = c.head[3] * 0.4 + Math.sin(t * 1.3) * 0.06 * calm;
+      R.head.position.y = 0.2 + c.head[3] + Math.sin(t * 1.3 + 0.8) * 0.04 * calm;
+      R.bodyG.rotation.y = lerp(R.bodyG.rotation.y, awake ? S.look[0] * 0.18 : 0, k * 0.4); R.bodyG.rotation.z = Math.sin(t * 0.7) * 0.025 * calm;
+      const br = 1 + Math.sin(t * 1.6) * 0.012 * calm; R.body.scale.set(0.82 * br, 0.92, 0.72 * br);
       // eyes: blink at irregular moments, expressions blend
       if (now > S.blinkAt) { S.blinkT = now; S.blinkAt = now + 2200 + Math.random() * 4200; }
       const blink = now - S.blinkT < 150 ? 0.12 : 1;
@@ -2214,6 +2230,13 @@ const JB = (() => {
         h.g.position.copy(hc.p); h.g.rotation.set(hc.r[0], hc.r[1], hc.r[2]);
         h.fingers.forEach(([b, j], f) => { b.rotation.x = hc.c[f] * 1.5; j.rotation.x = hc.c[f] * 1.6; });
         h.tb.rotation.set(hc.t * 0.9 * (1 - hc.tu), 0, h.s * 0.9 * (1 - hc.tu)); h.tj.rotation.x = hc.t * 0.8 * (1 - hc.tu); h.tb.scale.setScalar(1 + hc.tu * 0.35); h.tb.position.y = 0.36 + hc.tu * 0.12;
+      });
+      R.root.updateMatrixWorld(true);
+      R.arms.forEach((a, i) => { // shoulder → elbow → wrist, elbow bends outwards
+        const S0 = R.root.worldToLocal(a.sh.getWorldPosition(new THREE.Vector3())), W = R.hands[i].g.position.clone(); W.y -= 0.05;
+        const mid = S0.clone().lerp(W, 0.5); mid.x += a.s * 0.28; mid.z += 0.12;
+        [[a.up, S0, mid], [a.lo, mid, W]].forEach(([m, A, B]) => { const dv = B.clone().sub(A), L = dv.length(); m.position.copy(A).add(B).multiplyScalar(0.5); m.scale.set(1, Math.max(0.01, L), 1); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dv.normalize()); });
+        a.el.position.copy(mid);
       });
       R.rd.render(R.sc, R.cm);
     }
