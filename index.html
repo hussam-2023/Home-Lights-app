@@ -2087,6 +2087,7 @@ function jHand(kind, ms) {
 window.jHand = jHand;
 // ---------- JARVIS: procedural 3D robot with articulated hands, driven by the assistant state ----------
 const JB = (() => {
+  const STY0 = (() => { try { return localStorage.getItem('jbstyle') || 'robot'; } catch (e) { return 'robot'; } })();
   let R = null, raf = 0, last = 0, t0 = performance.now();
   const S = { st: 'idle', gest: null, gestUntil: 0, look: [0, 0], lookT: [0, 0], lookAt: 0, blinkAt: 0, blinkT: -1, flash: 0 };
   const RM = matchMedia('(prefers-reduced-motion: reduce)');
@@ -2179,15 +2180,16 @@ const JB = (() => {
       return { g, fingers, tb, tj, s, c };
     }
     // butler outfit: tailcoat body, white shirt front, bow tie, white gloves (styles: butler, gent, modern, robot)
+    const OUT = STY === 'slim' ? 'butler' : STY === 'retro' ? 'gent' : STY;
     if (STY !== 'robot') {
-      const coat = new THREE.MeshPhysicalMaterial({ color: STY === 'modern' ? 0x16263d : 0x08090c, roughness: 0.62, metalness: 0.05, clearcoat: 0.25, clearcoatRoughness: 0.5 });
+      const coat = new THREE.MeshPhysicalMaterial({ color: OUT === 'modern' || STY === 'orb' ? 0x16263d : STY === 'retro' ? 0x5a1622 : 0x08090c, roughness: 0.62, metalness: 0.05, clearcoat: 0.25, clearcoatRoughness: 0.5 });
       const shirt = new THREE.MeshStandardMaterial({ color: 0xf1f3f5, roughness: 0.55 });
       body.material = coat; arms.forEach((a) => { a.up.material = coat; a.lo.material = coat; a.sh.material = coat; });
       const front = new THREE.Mesh(new THREE.SphereGeometry(1.004, 32, 20, Math.PI / 2 - 0.34, 0.68, 0.18 * Math.PI, 0.45 * Math.PI), shirt); front.scale.copy(body.scale); front.position.copy(body.position); bodyG.add(front); R0.front = front;
       badge.visible = false;
       const btn = new THREE.MeshStandardMaterial({ color: 0x20272f, roughness: 0.4 });
       [-1.42, -1.7].forEach((y) => { const b = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), btn); b.position.set(0, y, 0.7); bodyG.add(b); });
-      const tieM = STY === 'modern' ? new THREE.MeshBasicMaterial({ color: 0x20e9f2 }) : new THREE.MeshPhysicalMaterial({ color: STY === 'gent' ? 0x6b1220 : 0x0b0c0f, roughness: 0.35, clearcoat: 0.6 });
+      const tieM = OUT === 'modern' || STY === 'orb' ? new THREE.MeshBasicMaterial({ color: 0x20e9f2 }) : new THREE.MeshPhysicalMaterial({ color: OUT === 'gent' ? 0x6b1220 : 0x0b0c0f, roughness: 0.35, clearcoat: 0.6 });
       const tie = new THREE.Group(); tie.position.set(0, -1.0, 0.64); tie.scale.setScalar(1.3); bodyG.add(tie);
       [-1, 1].forEach((s) => { const w = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.24, 4), tieM); w.rotation.z = s * Math.PI / 2; w.position.x = s * 0.12; w.scale.z = 0.45; tie.add(w); });
       tie.add(new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), tieM));
@@ -2208,13 +2210,35 @@ const JB = (() => {
         const pocket = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.05, 0.02), new THREE.MeshBasicMaterial({ color: 0x20e9f2 })); pocket.position.set(-0.42, -1.3, 0.62); pocket.rotation.y = -0.5; bodyG.add(pocket);
       }
     }
+    // other figures: slim (tall, thin), orb (floating head only), retro (drum head with antenna, boxy body)
+    if (STY === 'slim') {
+      body.scale.set(0.6, 1.12, 0.52); body.position.y = -1.85; if (R0.front) { R0.front.scale.copy(body.scale); R0.front.position.copy(body.position); }
+      shell.scale.set(1.02, 1.12, 0.98); visor.scale.set(1.04, 1.12, 1.01); head.scale.setScalar(0.9);
+      arms.forEach((a) => a.sh.position.set(a.s * 0.55, -1.15, 0.05)); neck.scale.set(0.8, 1.6, 0.8); neck.position.y = -0.85;
+    }
+    if (STY === 'orb') {
+      [body, neck, badge, R0.front].forEach((m) => m && (m.visible = false)); arms.forEach((a) => { a.sh.visible = a.up.visible = a.lo.visible = a.el.visible = false; });
+      const hov = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.05, 10, 48), cyan); hov.rotation.x = Math.PI / 2; hov.position.y = -1.55; bodyG.add(hov);
+      const hov2 = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.035, 10, 40), cyan); hov2.rotation.x = Math.PI / 2; hov2.position.y = -1.8; bodyG.add(hov2);
+    }
+    if (STY === 'retro') {
+      shell.geometry.dispose(); shell.geometry = new THREE.CylinderGeometry(1, 1, 1.5, 48); shell.scale.set(1.08, 1, 0.92);
+      visor.geometry.dispose(); visor.geometry = new THREE.BoxGeometry(1.5, 0.78, 0.06); visor.scale.set(1, 1, 1); visor.position.set(0, 0.05, 0.9);
+      eyes.concat(arcs).forEach((e) => { e.position.z = 0.96; e.rotation.y = 0; });
+      const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.5, 10), dark); ant.position.y = 1.0; head.add(ant);
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.1, 16, 12), cyan); bulb.position.y = 1.3; head.add(bulb);
+      body.geometry.dispose(); body.geometry = new THREE.CylinderGeometry(0.85, 0.95, 1.5, 40); body.scale.set(1, 1, 0.8); body.position.y = -1.65;
+      if (R0.front) { R0.front.visible = false; }
+      const vestFront = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.9, 0.04), new THREE.MeshStandardMaterial({ color: 0xf1f3f5, roughness: 0.55 })); vestFront.position.set(0, -1.4, 0.77); bodyG.add(vestFront);
+      arms.forEach((a) => a.sh.position.set(a.s * 0.9, -1.1, 0.05));
+    }
     const hands = [hand(-1), hand(1)];
     const cur = { head: [0, 0, 0, 0], open: 1, happy: 0, worry: 0, up: 0, scan: 0 };
     const ro = new ResizeObserver(() => size()); ro.observe(host);
     function size() {
       const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
       rd.setSize(w, h, false); cm.aspect = w / h;
-      const hh = STY === 'gent' ? 4.6 : 3.9, d = Math.max(4.7 / (0.536 * cm.aspect), hh / 0.536); cm.position.set(0, 0.1, d); cm.lookAt(0, STY === 'gent' ? -0.3 : -0.55, 0); cm.updateProjectionMatrix(); R && (R.dirty = true);
+      const hh = { gent: 4.6, slim: 4.4, retro: 4.6, orb: 3.6 }[STY] || 3.9, ly = { gent: -0.3, retro: -0.3, orb: -0.45, slim: -0.65 }[STY] ?? -0.55, d = Math.max(4.7 / (0.536 * cm.aspect), hh / 0.536); cm.position.set(0, 0.1, d); cm.lookAt(0, ly, 0); cm.updateProjectionMatrix(); R && (R.dirty = true);
     }
     return { front: R0.front, rd, sc, cm, root, head, bodyG, body, arms, eyes, arcs, hands, glow, rim, cyan, cur, size, dirty: true };
   }
@@ -2235,7 +2259,7 @@ const JB = (() => {
       R.root.position.y = c.head[3] * 0.4 + Math.sin(t * 1.3) * 0.06 * calm;
       R.head.position.y = 0.2 + c.head[3] + Math.sin(t * 1.3 + 0.8) * 0.04 * calm;
       R.bodyG.rotation.y = lerp(R.bodyG.rotation.y, awake ? S.look[0] * 0.18 : 0, k * 0.4); R.bodyG.rotation.z = Math.sin(t * 0.7) * 0.025 * calm;
-      const br = 1 + Math.sin(t * 1.6) * 0.012 * calm; R.body.scale.set(0.82 * br, 0.92, 0.72 * br); if (R.front) R.front.scale.copy(R.body.scale);
+      const br = 1 + Math.sin(t * 1.6) * 0.012 * calm; if (STY0 === 'robot' || STY0 === 'butler' || STY0 === 'gent' || STY0 === 'modern') R.body.scale.set(0.82 * br, 0.92, 0.72 * br); if (R.front && STY0 !== 'slim') R.front.scale.copy(R.body.scale);
       // eyes: blink at irregular moments, expressions blend
       if (now > S.blinkAt) { S.blinkT = now; S.blinkAt = now + 2200 + Math.random() * 4200; }
       const blink = now - S.blinkT < 150 ? 0.12 : 1;
